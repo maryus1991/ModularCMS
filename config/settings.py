@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     # third party apps
     "django_ckeditor_5",
 
+
     # apps
     "common",
     "department",
@@ -59,6 +60,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -91,6 +93,9 @@ DATABASES = {
     }
 }
 
+
+USER_MODEL = 'user.User'
+AUTH_USER_MODEL = USER_MODEL
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
@@ -448,3 +453,20 @@ CKEDITOR_5_CONFIGS = {
 CKEDITOR_5_FILE_UPLOAD_PERMISSION = "staff"
 CKEDITOR_5_MAX_FILE_SIZE = 20
 CKEDITOR_5_IMAGE_CLEANUP = True
+
+
+if DEBUG:
+    INTERNAL_IPS = [
+
+        "127.0.0.1",
+        "localhost",
+
+    ]
+    INSTALLED_APPS = [
+        *INSTALLED_APPS,
+        "debug_toolbar",
+    ]
+    MIDDLEWARE = [
+        "debug_toolbar.middleware.DebugToolbarMiddleware",
+        *MIDDLEWARE,
+    ]
