@@ -1,0 +1,372 @@
+/* ==========================================================================
+   Basij Isfahan MPA — Deputy Detail Page Styles
+   ========================================================================== */
+
+.deputy-panel {
+  display: none;
+}
+
+.deputy-panel.is-active {
+  display: block;
+}
+
+.deputy-hero {
+  position: relative;
+  padding: 2.25rem 0 2.5rem;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.breadcrumb-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-bottom: 1.5rem;
+}
+
+.breadcrumb-row a:hover {
+  color: var(--ink-primary);
+}
+
+.deputy-hero__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .deputy-hero__grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+
+.deputy-hero__title {
+  font-size: clamp(1.75rem, 3.6vw, 2.85rem);
+  font-weight: 900;
+  color: var(--ink-strong);
+  margin: 0.75rem 0 0.85rem;
+}
+
+.deputy-hero__desc {
+  max-width: 58ch;
+  font-size: 0.94rem;
+  color: var(--ink-secondary);
+  line-height: 1.95;
+  margin-bottom: 1.5rem;
+}
+
+.deputy-hero__counters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  max-width: 460px;
+}
+
+.deputy-counter-card {
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border-default);
+  background: var(--bg-glass);
+}
+
+.deputy-counter-card__val {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--ink-strong);
+}
+
+.deputy-counter-card__label {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.deputy-hero__frame {
+  height: 250px;
+}
+
+/* Sticky Subpage Tab Bar */
+.sticky-subnav {
+  position: sticky;
+  top: var(--header-h-mobile);
+  z-index: 30;
+  background: var(--bg-nav-solid);
+  border-bottom: 1px solid var(--border-default);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+@media (min-width: 1024px) {
+  .sticky-subnav {
+    top: var(--header-h-desktop);
+  }
+}
+
+.sticky-subnav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.75rem;
+  overflow-x: auto;
+}
+
+.subnav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.subnav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--ink-muted);
+  border: 1px solid transparent;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.subnav-tab:hover {
+  color: var(--ink-primary);
+  background: var(--bg-glass);
+}
+
+.subnav-tab.is-active {
+  color: #FFFFFF;
+  background: var(--grad-indigo-emerald);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Body Content */
+.deputy-content {
+  padding: 2.5rem 0 4rem;
+}
+
+.deputy-tab-pane {
+  display: none;
+  animation: fadeSlideUp 280ms var(--ease-editorial);
+}
+
+.deputy-tab-pane.is-active {
+  display: block;
+}
+
+.deputy-about-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .deputy-about-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+
+.info-card {
+  border-radius: 22px;
+  padding: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .info-card {
+    padding: 2rem;
+  }
+}
+
+.info-card__title {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--ink-strong);
+  margin-bottom: 1rem;
+}
+
+.goals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.goals-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+  line-height: 1.85;
+}
+
+.goals-list__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent-turquoise-bright);
+  margin-top: 0.65rem;
+  flex-shrink: 0;
+}
+
+.working-groups-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.wg-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: 14px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-glass);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.wg-item__idx {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--accent-gold-bright);
+}
+
+/* Courses Grid */
+.courses-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .courses-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.course-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  background: var(--bg-glass);
+  transition: transform 220ms var(--ease-editorial), border-color 200ms ease;
+}
+
+.course-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-hover);
+}
+
+.course-card__media {
+  height: 165px;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.course-card__body {
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 1;
+}
+
+.course-card__title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--ink-strong);
+}
+
+.course-card__desc {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  line-height: 1.85;
+  flex: 1;
+}
+
+.course-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+/* Quick Deputy Switcher Footer Strip */
+.deputy-switcher {
+  padding: 2rem 0 4rem;
+  border-top: 1px solid var(--border-default);
+}
+
+.deputy-switcher__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.switcher-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-glass);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.switcher-link:hover {
+  border-color: var(--border-hover);
+  color: var(--ink-primary);
+}
+
+.switcher-link.is-active {
+  background: var(--bg-card-translucent);
+  border-color: var(--brand-indigo-bright);
+  color: var(--ink-strong);
+}
+
+/* Deputy News List */
+.deputy-news-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.deputy-news-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1.25rem;
+  border-radius: 18px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-glass);
+  cursor: pointer;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+
+@media (min-width: 768px) {
+  .deputy-news-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.deputy-news-row:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+}

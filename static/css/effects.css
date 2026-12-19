@@ -1,0 +1,482 @@
+/* ==========================================================================
+   Basij Isfahan MPA — Atmospheric Background, God Rays, Pen Cursor,
+   Scroll Reveals, 3D Tilt, Border Beam & Kinetic Animations
+   ========================================================================== */
+
+/* Persistent Root Ambient Canvas */
+.ambient-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  background-color: var(--bg-canvas);
+  transition: background-color 280ms ease;
+}
+
+.obsidian-square-pattern,
+.ambient-canvas__pattern {
+  position: absolute;
+  inset: 0;
+  background-image: url("../images/patterns/diamond-square.svg");
+  background-repeat: repeat;
+  background-size: 72px 72px;
+  background-position: center top;
+  mix-blend-mode: var(--pattern-blend);
+  opacity: var(--pattern-opacity);
+  filter: var(--pattern-filter);
+  mask-image: radial-gradient(ellipse 92% 84% at 50% 42%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.52) 60%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 92% 84% at 50% 42%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.52) 60%, transparent 100%);
+}
+
+.aurora-orb,
+.ambient-canvas__orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(120px);
+  will-change: transform;
+}
+
+.aurora-orb-1,
+.ambient-canvas__orb--1 {
+  top: -18%;
+  right: -14%;
+  width: 68vw;
+  height: 68vw;
+  max-width: 960px;
+  max-height: 960px;
+  min-width: 420px;
+  min-height: 420px;
+  opacity: var(--orb-1-opacity);
+  background: radial-gradient(circle at 46% 46%, #3B3B85 0%, rgba(59, 59, 133, 0.42) 42%, transparent 72%);
+  animation: auroraDriftOne 28s ease-in-out infinite;
+}
+
+.aurora-orb-2,
+.ambient-canvas__orb--2 {
+  top: 20%;
+  left: -18%;
+  width: 64vw;
+  height: 64vw;
+  max-width: 900px;
+  max-height: 900px;
+  min-width: 400px;
+  min-height: 400px;
+  opacity: var(--orb-2-opacity);
+  background: radial-gradient(circle at 52% 48%, #236535 0%, rgba(35, 101, 53, 0.4) 42%, transparent 72%);
+  animation: auroraDriftTwo 34s ease-in-out infinite;
+}
+
+.aurora-orb-3,
+.ambient-canvas__orb--3 {
+  bottom: -20%;
+  right: 14%;
+  width: 56vw;
+  height: 56vw;
+  max-width: 800px;
+  max-height: 800px;
+  min-width: 360px;
+  min-height: 360px;
+  opacity: var(--orb-3-opacity);
+  background: radial-gradient(circle at 50% 50%, #E1211C 0%, rgba(225, 33, 28, 0.34) 40%, transparent 72%);
+  animation: auroraDriftThree 38s ease-in-out infinite;
+}
+
+.ambient-vignette,
+.ambient-canvas__vignette {
+  position: absolute;
+  inset: 0;
+  background: var(--vignette-bg);
+}
+
+.film-grain-overlay {
+  position: absolute;
+  inset: 0;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
+.section-ambient {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  background:
+    radial-gradient(ellipse 68% 58% at 80% 18%, rgba(59, 59, 133, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 64% 54% at 18% 82%, rgba(35, 101, 53, 0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 52% 46% at 50% 50%, rgba(225, 33, 28, 0.06) 0%, transparent 70%);
+}
+
+[data-theme="light"] .section-ambient {
+  opacity: 0.45;
+}
+
+/* Keyframes */
+@keyframes auroraDriftOne {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-6%, 5%, 0) scale(1.06); }
+}
+
+@keyframes auroraDriftTwo {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.04); }
+  50% { transform: translate3d(7%, -5%, 0) scale(0.96); }
+}
+
+@keyframes auroraDriftThree {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-5%, -6%, 0) scale(1.05); }
+}
+
+@keyframes godRayDriftA {
+  0%, 100% { opacity: 0.86; transform: rotate(27deg) translate3d(0, 0, 0); }
+  50% { opacity: 1; transform: rotate(29deg) translate3d(0, 18px, 0); }
+}
+
+@keyframes godRayDriftB {
+  0%, 100% { opacity: 1; transform: rotate(35deg) translate3d(0, 0, 0); }
+  50% { opacity: 0.85; transform: rotate(33.5deg) translate3d(0, -20px, 0); }
+}
+
+@keyframes godRayDriftC {
+  0%, 100% { opacity: 0.88; transform: rotate(43deg) translate3d(0, 0, 0); }
+  50% { opacity: 1; transform: rotate(45deg) translate3d(0, 14px, 0); }
+}
+
+@keyframes godRayDriftD {
+  0%, 100% { opacity: 0.9; transform: rotate(20deg) translate3d(0, 0, 0); }
+  50% { opacity: 0.78; transform: rotate(21.5deg) translate3d(0, -14px, 0); }
+}
+
+@keyframes moteFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.25; }
+  50% { transform: translate3d(18px, 14px, 0); opacity: 0.82; }
+}
+
+@keyframes emblemFloat3D {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -8px, 0); }
+}
+
+@keyframes scrollBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+@keyframes gradientTextFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes urgentSweep {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes borderBeamSpin {
+  from { --beam-angle: 0deg; }
+  to { --beam-angle: 360deg; }
+}
+
+.god-ray-a {
+  transform-origin: top left;
+  animation: godRayDriftA 16s ease-in-out infinite;
+}
+.god-ray-b {
+  transform-origin: top left;
+  animation: godRayDriftB 20s ease-in-out infinite;
+}
+.god-ray-c {
+  transform-origin: top left;
+  animation: godRayDriftC 18s ease-in-out infinite;
+}
+.god-ray-d {
+  transform-origin: top left;
+  animation: godRayDriftD 22s ease-in-out infinite;
+}
+
+.mote-float {
+  animation: moteFloat var(--mote-dur, 14s) ease-in-out var(--mote-delay, 0s) infinite;
+}
+
+.emblem-float-3d,
+.emblem-float {
+  animation: emblemFloat3D 7s ease-in-out infinite;
+}
+
+.scroll-bounce {
+  animation: scrollBounce 1.9s ease-in-out infinite;
+}
+
+/* Flowing Kinetic Headline Text */
+.flowing-gradient-text,
+.headline-flow {
+  background-image: var(--headline-grad);
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientTextFlow 8.5s linear infinite;
+}
+
+/* Urgent Bar Sweeping Hairline */
+.urgent-border-sweep,
+.urgent-sweep {
+  position: relative;
+  overflow: hidden;
+}
+.urgent-border-sweep::after,
+.urgent-sweep::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent 0%, var(--heading-line-start) 28%, var(--heading-line-mid) 52%, var(--heading-line-end) 76%, transparent 100%);
+  animation: urgentSweep 7.5s linear infinite;
+}
+
+/* Border Beam Card Hover */
+.border-beam-card,
+.border-beam-hover {
+  position: relative;
+  isolation: isolate;
+}
+.border-beam-card::before,
+.border-beam-hover::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.2px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 235deg,
+    rgba(124, 130, 248, 0.9) 275deg,
+    rgba(52, 211, 153, 0.9) 312deg,
+    rgba(248, 113, 113, 0.9) 345deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  pointer-events: none;
+  z-index: 2;
+  animation: borderBeamSpin 4.6s linear infinite;
+}
+.border-beam-card:hover::before,
+.border-beam-card:focus-within::before,
+.border-beam-hover:hover::before,
+.border-beam-hover:focus-within::before {
+  opacity: 1;
+}
+
+/* Kinetic Magnetic Sheen Button */
+.kinetic-sheen-btn {
+  position: relative;
+  overflow: hidden;
+}
+.kinetic-sheen-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  left: -60%;
+  background: linear-gradient(115deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+  transform: skewX(-22deg);
+  transition: left 0.65s var(--ease-editorial);
+  pointer-events: none;
+}
+.kinetic-sheen-btn:hover::after {
+  left: 125%;
+}
+
+/* 3D Perspective Tilt Wrapper */
+.tilt-wrap {
+  perspective: 1200px;
+  height: 100%;
+}
+.tilt-card {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 240ms var(--ease-editorial);
+}
+.tilt-card__sheen {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  background: radial-gradient(420px circle at var(--tx, 50%) var(--ty, 50%), rgba(255, 255, 255, 0.14), rgba(124, 130, 248, 0.08) 34%, transparent 64%);
+}
+.tilt-card:hover .tilt-card__sheen {
+  opacity: 1;
+}
+
+/* Scroll Reveal Transitions */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px) scale(0.97);
+  transition: opacity 680ms var(--ease-editorial), transform 680ms var(--ease-editorial), clip-path 720ms var(--ease-editorial);
+}
+.reveal--curtain {
+  clip-path: inset(0 0 18% 0);
+}
+.reveal--fade {
+  transform: none;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  clip-path: inset(0 0 0% 0);
+}
+
+/* Kinetic Section Heading */
+.kinetic-heading {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+.kinetic-heading--center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.kinetic-heading__title {
+  color: var(--ink-strong);
+  opacity: 0;
+  transform: translateY(28px);
+  clip-path: inset(0 0 28% 0);
+  transition: opacity 740ms var(--ease-editorial), transform 740ms var(--ease-editorial), clip-path 740ms var(--ease-editorial);
+}
+.kinetic-heading.is-visible .kinetic-heading__title {
+  opacity: 1;
+  transform: translateY(0);
+  clip-path: inset(0 0 0% 0);
+}
+.kinetic-heading__line {
+  margin-top: 0.75rem;
+  height: 2.5px;
+  width: 160px;
+  max-width: 100%;
+  border-radius: 999px;
+  background: var(--grad-brand-progress);
+  transform-origin: right center;
+  transform: scaleX(0);
+  opacity: 0.4;
+  transition: transform 860ms var(--ease-editorial) 140ms, opacity 500ms ease 140ms;
+}
+.kinetic-heading--center .kinetic-heading__line {
+  transform-origin: center center;
+}
+.kinetic-heading.is-visible .kinetic-heading__line {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* Rotating Whole-Phrase Vertical Flip Slot */
+.phrase-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 1.75rem;
+  overflow: hidden;
+  vertical-align: middle;
+  perspective: 600px;
+}
+.phrase-slot__item {
+  display: inline-block;
+  line-height: 1.75rem;
+  white-space: nowrap;
+  font-weight: 800;
+  color: var(--brand-emerald-bright);
+  transition: opacity 380ms var(--ease-editorial), transform 380ms var(--ease-editorial);
+}
+.phrase-slot__item.is-exiting {
+  opacity: 0;
+  transform: translateY(-14px) rotateX(40deg);
+}
+.phrase-slot__item.is-entering {
+  opacity: 0;
+  transform: translateY(14px) rotateX(-40deg);
+}
+
+/* Desktop Pen Nib Cursor (Hidden strictly on touch/mobile) */
+.pen-cursor {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 99999;
+  will-change: transform, opacity;
+  transition: opacity 160ms ease;
+}
+
+body.has-pen-cursor .pen-cursor {
+  display: block;
+}
+
+body.has-pen-cursor .pen-cursor.is-visible {
+  opacity: 1;
+}
+
+body.has-pen-cursor .pen-cursor.is-hovering svg {
+  transform: scale(1.22);
+}
+
+@media (pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  body.has-pen-cursor,
+  body.has-pen-cursor * {
+    cursor: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-orb-1,
+  .aurora-orb-2,
+  .aurora-orb-3,
+  .god-ray-a,
+  .god-ray-b,
+  .god-ray-c,
+  .god-ray-d,
+  .mote-float,
+  .emblem-float-3d,
+  .scroll-bounce,
+  .flowing-gradient-text,
+  .urgent-border-sweep::after,
+  .border-beam-card::before {
+    animation: none !important;
+  }
+  .reveal,
+  .kinetic-heading__title,
+  .kinetic-heading__line {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

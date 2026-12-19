@@ -1,0 +1,282 @@
+/* ==========================================================================
+   Basij Isfahan MPA — News Archive Page Styles
+   ========================================================================== */
+
+.archive-hero {
+  padding: 2.5rem 0 1.75rem;
+}
+
+.archive-hero__title {
+  font-size: clamp(1.65rem, 3.2vw, 2.55rem);
+  font-weight: 900;
+  color: var(--ink-strong);
+  margin: 0.65rem 0 0.5rem;
+}
+
+.archive-hero__desc {
+  max-width: 60ch;
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+}
+
+.archive-filter-card {
+  border-radius: 22px;
+  padding: 1.25rem;
+  margin-bottom: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.archive-filter-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .archive-filter-row {
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 0.9fr) minmax(0, 0.9fr) auto;
+    align-items: center;
+  }
+}
+
+.search-field {
+  position: relative;
+}
+
+.search-field__icon {
+  position: absolute;
+  top: 50%;
+  right: 0.9rem;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.search-field__input {
+  width: 100%;
+  height: 44px;
+  padding: 0 2.6rem 0 0.95rem;
+  font-size: 0.85rem;
+}
+
+.archive-select {
+  width: 100%;
+  height: 44px;
+  padding: 0 0.9rem;
+  font-size: 0.83rem;
+}
+
+.view-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-glass);
+  gap: 0.25rem;
+}
+
+.view-toggle__btn {
+  height: 36px;
+  padding-inline: 0.85rem;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.view-toggle__btn.is-active {
+  background: var(--bg-card-translucent);
+  color: var(--ink-strong);
+  box-shadow: var(--shadow-glass);
+}
+
+.archive-tabs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.archive-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.45rem;
+  overflow-x: auto;
+}
+
+.archive-count {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+/* Grid & List Layouts */
+.archive-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  margin-bottom: 2.25rem;
+}
+
+@media (min-width: 768px) {
+  .archive-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1120px) {
+  .archive-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.archive-grid.is-list {
+  grid-template-columns: 1fr;
+}
+
+.archive-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  cursor: pointer;
+  transition: transform 220ms var(--ease-editorial), border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.archive-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-elevated);
+}
+
+.archive-card__media {
+  height: 168px;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.archive-grid.is-list .archive-card {
+  flex-direction: column;
+}
+
+@media (min-width: 768px) {
+  .archive-grid.is-list .archive-card {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  .archive-grid.is-list .archive-card__media {
+    width: 280px;
+    height: auto;
+    min-height: 180px;
+    flex-shrink: 0;
+    border-bottom: none;
+    border-left: 1px solid var(--border-default);
+  }
+}
+
+.archive-card__body {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  flex: 1;
+}
+
+.archive-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+}
+
+.archive-card__title {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--ink-strong);
+  line-height: 1.55;
+}
+
+.archive-card__excerpt {
+  font-size: 0.83rem;
+  color: var(--ink-secondary);
+  line-height: 1.85;
+  flex: 1;
+}
+
+.archive-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.archive-card__read {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 700;
+  color: var(--brand-indigo-bright);
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 1rem 0 3.5rem;
+}
+
+.pagination__btn {
+  min-width: 40px;
+  height: 40px;
+  padding-inline: 0.75rem;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-default);
+  background: var(--bg-glass);
+  color: var(--ink-primary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.pagination__btn:hover:not(:disabled) {
+  border-color: var(--border-hover);
+  background: var(--bg-glass-hover);
+}
+
+.pagination__btn.is-active {
+  background: var(--grad-indigo-emerald);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+
+.pagination__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

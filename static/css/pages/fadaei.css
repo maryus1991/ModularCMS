@@ -1,0 +1,206 @@
+/* ==========================================================================
+   Basij Isfahan MPA — Martyr Fadaei Dedicated Memorial Page Styles
+   ========================================================================== */
+
+.fadaei-hero {
+  position: relative;
+  padding: 2.5rem 0 3rem;
+  border-bottom: 1px solid rgba(225, 33, 28, 0.28);
+  background: var(--bg-fadaei-panel);
+}
+
+.fadaei-hero__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.25rem;
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .fadaei-hero__grid {
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+    gap: 3rem;
+  }
+}
+
+.fadaei-hero__portrait {
+  height: 360px;
+  border-color: rgba(213, 188, 145, 0.34);
+}
+
+.fadaei-hero__title {
+  font-size: clamp(1.9rem, 4vw, 3.1rem);
+  font-weight: 900;
+  color: var(--ink-strong);
+  margin: 0.75rem 0 0.5rem;
+}
+
+.fadaei-hero__epithet {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent-gold-bright);
+  margin-bottom: 1.15rem;
+}
+
+.fadaei-hero__lead {
+  max-width: 58ch;
+  font-size: 0.94rem;
+  color: var(--ink-secondary);
+  line-height: 2;
+  margin-bottom: 1.65rem;
+}
+
+.fadaei-timeline-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .fadaei-timeline-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.fadaei-meta-box {
+  border-radius: 16px;
+  padding: 0.95rem 1rem;
+  border: 1px solid rgba(213, 188, 145, 0.25);
+  background: var(--bg-glass);
+}
+
+.fadaei-meta-box__label {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  margin-bottom: 0.25rem;
+}
+
+.fadaei-meta-box__val {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--ink-strong);
+}
+
+.fadaei-body {
+  padding: 2.75rem 0 4.5rem;
+}
+
+.fadaei-tab-pane {
+  display: none;
+  animation: fadeSlideUp 280ms var(--ease-editorial);
+}
+
+.fadaei-tab-pane.is-active {
+  display: block;
+}
+
+.bio-editorial-card {
+  max-width: 820px;
+  margin-inline: auto;
+  border-radius: 24px;
+  padding: 1.75rem;
+  border: 1px solid rgba(213, 188, 145, 0.22);
+}
+
+@media (min-width: 640px) {
+  .bio-editorial-card {
+    padding: 2.5rem;
+  }
+}
+
+.bio-editorial-card p {
+  font-size: 0.98rem;
+  line-height: 2.15;
+  color: var(--ink-secondary);
+  margin-bottom: 1.25rem;
+}
+
+.bio-editorial-card p:last-child {
+  margin-bottom: 0;
+}
+
+.memories-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .memories-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1120px) {
+  .memories-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.memory-card {
+  border-radius: 20px;
+  padding: 1.5rem;
+  border: 1px solid var(--border-default);
+  background: var(--bg-glass);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.memory-card__text {
+  font-size: 0.9rem;
+  line-height: 1.95;
+  color: var(--ink-secondary);
+  flex: 1;
+}
+
+.memory-card__author {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--accent-gold-bright);
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.quotes-stack {
+  max-width: 820px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.quote-feature-card {
+  border-radius: 20px;
+  padding: 1.6rem 1.8rem;
+  border: 1px solid rgba(225, 33, 28, 0.25);
+  border-right: 4px solid var(--brand-crimson);
+  background: var(--bg-glass);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 2;
+  color: var(--ink-strong);
+}
+
+.fadaei-album-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.15rem;
+}
+
+@media (min-width: 640px) {
+  .fadaei-album-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.fadaei-album-tile {
+  height: 230px;
+  cursor: pointer;
+  transition: transform 200ms ease, border-color 200ms ease;
+}
+
+.fadaei-album-tile:hover {
+  transform: scale(1.015);
+  border-color: rgba(213, 188, 145, 0.55);
+}

@@ -1,0 +1,269 @@
+/* ==========================================================================
+   Basij Isfahan MPA — Martyrs Congress Secretariat Page Styles
+   ========================================================================== */
+
+.congress-hero {
+  position: relative;
+  padding: 2.5rem 0 2.75rem;
+  border-bottom: 1px solid rgba(225, 33, 28, 0.25);
+  background: var(--bg-congress-panel);
+}
+
+.congress-hero__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .congress-hero__grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+
+.congress-hero__title {
+  font-size: clamp(1.75rem, 3.6vw, 2.85rem);
+  font-weight: 900;
+  color: var(--ink-strong);
+  margin: 0.85rem 0;
+}
+
+.congress-hero__desc {
+  max-width: 60ch;
+  font-size: 0.94rem;
+  color: var(--ink-secondary);
+  line-height: 1.95;
+  margin-bottom: 1.5rem;
+}
+
+.congress-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.5rem;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.fadaei-banner-card {
+  border-radius: 22px;
+  padding: 1.35rem;
+  border: 1px solid rgba(225, 33, 28, 0.36);
+  background: var(--bg-fadaei-panel);
+  box-shadow: var(--shadow-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.fadaei-banner-card__media {
+  height: 180px;
+}
+
+.congress-body {
+  padding: 2.5rem 0 4.5rem;
+}
+
+.congress-tab-pane {
+  display: none;
+  animation: fadeSlideUp 280ms var(--ease-editorial);
+}
+
+.congress-tab-pane.is-active {
+  display: block;
+}
+
+.martyr-search-bar {
+  max-width: 440px;
+  margin-bottom: 1.5rem;
+}
+
+.martyrs-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .martyrs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .martyrs-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.martyr-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(225, 33, 28, 0.22);
+  background: var(--bg-glass);
+  transition: transform 220ms var(--ease-editorial), border-color 200ms ease;
+}
+
+.martyr-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(225, 33, 28, 0.5);
+}
+
+.martyr-card__media {
+  height: 190px;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.martyr-card__body {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex: 1;
+}
+
+.martyr-card__name {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--ink-strong);
+}
+
+.martyr-card__meta {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.martyr-card__excerpt {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  line-height: 1.8;
+  flex: 1;
+}
+
+/* Full Martyr Profile View */
+.martyr-profile-view {
+  display: none;
+  animation: fadeSlideUp 280ms var(--ease-editorial);
+}
+
+.martyr-profile-view.is-active {
+  display: block;
+}
+
+.martyr-profile-hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.75rem;
+  border-radius: 24px;
+  padding: 1.5rem;
+  border: 1px solid rgba(225, 33, 28, 0.3);
+  background: var(--bg-fadaei-panel);
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .martyr-profile-hero {
+    padding: 2rem;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    align-items: center;
+  }
+}
+
+.martyr-profile-hero__media {
+  height: 260px;
+}
+
+.martyr-quote-card {
+  border-right: 3px solid var(--brand-crimson);
+  padding: 0.85rem 1.1rem;
+  background: var(--bg-glass);
+  border-radius: 12px 0 0 12px;
+  font-size: 0.92rem;
+  color: var(--ink-primary);
+  line-height: 1.9;
+  margin-bottom: 0.85rem;
+}
+
+.committees-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .committees-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.committee-card {
+  border-radius: 16px;
+  padding: 1.25rem;
+  border: 1px solid var(--border-default);
+  background: var(--bg-glass);
+}
+
+/* Memorials 2-Col Timeline */
+.memorials-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .memorials-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.memorial-card {
+  border-radius: 20px;
+  padding: 1.4rem;
+  border: 1px solid var(--border-default);
+  background: var(--bg-glass);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.memorial-card__title {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--ink-strong);
+}
+
+.memorial-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.2rem;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.album-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .album-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.album-tile {
+  position: relative;
+  height: 200px;
+  cursor: pointer;
+  transition: transform 200ms ease;
+}
+
+.album-tile:hover {
+  transform: scale(1.015);
+}

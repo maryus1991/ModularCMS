@@ -1,0 +1,263 @@
+/* ==========================================================================
+   Basij Isfahan MPA — Local Vazirmatn Fonts & Design Tokens
+   Dark Obsidian (#070911) is the DEFAULT theme; Light Mode overrides via
+   [data-theme="light"] on <html>.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-ExtraBold.woff2") format("woff2");
+  font-weight: 800 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Core Logo-Derived Brand Palette */
+  --brand-indigo: #3B3B85;
+  --brand-indigo-bright: #7C82F8;
+  --brand-indigo-deep: #1B1E4B;
+  --brand-indigo-soft: rgba(59, 59, 133, 0.24);
+  --brand-emerald: #236535;
+  --brand-emerald-bright: #34D399;
+  --brand-emerald-soft-text: #6EE7B7;
+  --brand-emerald-deep: #123A24;
+  --brand-emerald-soft: rgba(35, 101, 53, 0.24);
+  --brand-crimson: #E1211C;
+  --brand-crimson-bright: #F87171;
+  --brand-crimson-soft-text: #FCA5A5;
+  --brand-crimson-deep: #6E1418;
+  --brand-crimson-soft: rgba(225, 33, 28, 0.2);
+
+  /* Isfahani Architectural Accents */
+  --accent-turquoise: #20B2BF;
+  --accent-turquoise-bright: #57D9E4;
+  --accent-gold: #C9A96E;
+  --accent-gold-bright: #D5BC91;
+  --accent-gold-text: #FDE68A;
+  --accent-turquoise-hairline: rgba(32, 178, 191, 0.42);
+  --accent-gold-hairline: rgba(201, 169, 110, 0.42);
+
+  /* Semantic Surfaces (Dark Obsidian Default) */
+  --bg-canvas: #070911;
+  --bg-stage: #090C16;
+  --bg-card: #0B0E18;
+  --bg-card-translucent: rgba(11, 14, 24, 0.88);
+  --bg-card-heavy: rgba(11, 14, 24, 0.94);
+  --bg-elevated: #0E1220;
+  --bg-glass: rgba(255, 255, 255, 0.05);
+  --bg-glass-hover: rgba(255, 255, 255, 0.085);
+  --bg-glass-strong: rgba(255, 255, 255, 0.12);
+  --bg-nav: rgba(11, 14, 24, 0.62);
+  --bg-nav-solid: rgba(11, 14, 24, 0.92);
+  --bg-overlay: rgba(4, 6, 12, 0.78);
+  --bg-overlay-heavy: rgba(4, 6, 12, 0.88);
+  --bg-hero-section: rgba(7, 9, 17, 0.94);
+  --bg-footer: rgba(7, 9, 17, 0.92);
+  --bg-input: rgba(255, 255, 255, 0.05);
+  --bg-input-focus: rgba(255, 255, 255, 0.08);
+  --bg-select-option: #0B0E18;
+  --bg-table-head: rgba(255, 255, 255, 0.04);
+  --bg-logo-plate: rgba(255, 255, 255, 0.94);
+  --bg-scroll-track: #070911;
+  --bg-scroll-thumb: rgba(255, 255, 255, 0.16);
+  --bg-fadaei-panel: linear-gradient(135deg, rgba(15, 12, 20, 0.92) 0%, rgba(28, 14, 18, 0.88) 52%, rgba(11, 14, 24, 0.94) 100%);
+  --bg-congress-panel: linear-gradient(125deg, rgba(225, 33, 28, 0.10), rgba(11, 14, 24, 0.85));
+
+  /* Typography Colors */
+  --ink-primary: #F8FAFC;
+  --ink-strong: #FFFFFF;
+  --ink-secondary: #CBD5E1;
+  --ink-muted: #94A3B8;
+  --ink-subtle: #64748B;
+  --ink-inverse: #070911;
+
+  /* Hairline Borders */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-default: rgba(255, 255, 255, 0.12);
+  --border-nav: rgba(255, 255, 255, 0.15);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --border-hover: rgba(255, 255, 255, 0.34);
+
+  /* Brand Signature Gradients */
+  --grad-brand: linear-gradient(135deg, #3B3B85 0%, #236535 55%, #E1211C 100%);
+  --grad-brand-progress: linear-gradient(270deg, #7C82F8 0%, #34D399 50%, #F87171 100%);
+  --grad-indigo-emerald: linear-gradient(135deg, #3B3B85 0%, #236535 100%);
+  --grad-congress: linear-gradient(270deg, #E1211C, #D5BC91);
+
+  /* Ambient Canvas */
+  --pattern-opacity: 0.14;
+  --pattern-blend: screen;
+  --pattern-filter: none;
+  --orb-1-opacity: 0.34;
+  --orb-2-opacity: 0.32;
+  --orb-3-opacity: 0.23;
+  --vignette-bg: radial-gradient(ellipse 90% 82% at 50% 45%, transparent 32%, rgba(4, 6, 12, 0.58) 100%);
+  --grain-opacity: 0.032;
+  --bridge-base-stroke: rgba(255, 255, 255, 0.14);
+  --bridge-edge-fade: linear-gradient(90deg, #070911 0%, transparent 6%, transparent 94%, #070911 100%);
+  --opening-ring-stroke: rgba(255, 255, 255, 0.055);
+  --opening-ring-strong: rgba(255, 255, 255, 0.095);
+  --opening-beam-color: rgba(255, 255, 255, 0.16);
+  --opening-mote-color: #FFFFFF;
+  --cursor-stroke: #FFFFFF;
+  --cursor-fill: rgba(11, 14, 24, 0.72);
+  --cursor-ring: rgba(255, 255, 255, 0.45);
+  --heading-line-start: #7C82F8;
+  --heading-line-mid: #34D399;
+  --heading-line-end: #F87171;
+  --headline-grad: linear-gradient(90deg, #7C82F8 0%, #34D399 35%, #F87171 68%, #7C82F8 100%);
+
+  /* Shadows */
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 20px 52px -24px rgba(0, 0, 0, 0.7);
+  --shadow-nav: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 38px -18px rgba(0, 0, 0, 0.65);
+  --shadow-elevated: 0 34px 90px -26px rgba(0, 0, 0, 0.85);
+  --shadow-dock: 0 12px 36px rgba(0, 0, 0, 0.58), inset 0 1px 1px rgba(255, 255, 255, 0.18);
+  --shadow-glass: 0 12px 36px -14px rgba(0, 0, 0, 0.52);
+
+  /* Typography */
+  --font-sans: "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --leading-body: 1.8;
+  --leading-display: 1.32;
+
+  /* Spacing & Radii */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --container-max: 1380px;
+  --header-h-desktop: 70px;
+  --header-h-mobile: 56px;
+
+  /* Motion Curves */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-theme: background-color 280ms ease, color 220ms ease, border-color 240ms ease, box-shadow 260ms ease;
+}
+
+/* ==========================================================================
+   Refined Architectural Light Theme (Toggled via header button)
+   ========================================================================== */
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Accessible Brand Accents on Light Porcelain */
+  --brand-indigo: #3B3B85;
+  --brand-indigo-bright: #3B3B85;
+  --brand-indigo-soft: rgba(59, 59, 133, 0.12);
+  --brand-emerald: #1E6031;
+  --brand-emerald-bright: #166534;
+  --brand-emerald-soft-text: #14532D;
+  --brand-emerald-soft: rgba(35, 101, 53, 0.12);
+  --brand-crimson: #C81E1A;
+  --brand-crimson-bright: #B91C1C;
+  --brand-crimson-soft-text: #991B1B;
+  --brand-crimson-soft: rgba(225, 33, 28, 0.10);
+
+  /* Isfahani Accents Tuned for Light Contrast */
+  --accent-turquoise: #0E7490;
+  --accent-turquoise-bright: #0F766E;
+  --accent-gold: #8A6A33;
+  --accent-gold-bright: #8A6A33;
+  --accent-gold-text: #78350F;
+
+  /* Semantic Surfaces (Porcelain Alabaster) */
+  --bg-canvas: #F3F5FA;
+  --bg-stage: #E9EEF6;
+  --bg-card: #FFFFFF;
+  --bg-card-translucent: rgba(255, 255, 255, 0.90);
+  --bg-card-heavy: rgba(255, 255, 255, 0.96);
+  --bg-elevated: #FFFFFF;
+  --bg-glass: rgba(255, 255, 255, 0.78);
+  --bg-glass-hover: rgba(255, 255, 255, 0.94);
+  --bg-glass-strong: rgba(255, 255, 255, 0.96);
+  --bg-nav: rgba(255, 255, 255, 0.78);
+  --bg-nav-solid: rgba(255, 255, 255, 0.96);
+  --bg-overlay: rgba(15, 23, 42, 0.48);
+  --bg-overlay-heavy: rgba(15, 23, 42, 0.62);
+  --bg-hero-section: rgba(243, 245, 250, 0.92);
+  --bg-footer: rgba(235, 240, 248, 0.94);
+  --bg-input: rgba(255, 255, 255, 0.92);
+  --bg-input-focus: #FFFFFF;
+  --bg-select-option: #FFFFFF;
+  --bg-table-head: rgba(15, 23, 42, 0.04);
+  --bg-logo-plate: #FFFFFF;
+  --bg-scroll-track: #E9EEF6;
+  --bg-scroll-thumb: rgba(15, 23, 42, 0.22);
+  --bg-fadaei-panel: linear-gradient(135deg, rgba(255, 250, 247, 0.96) 0%, rgba(253, 241, 241, 0.94) 55%, rgba(244, 246, 252, 0.96) 100%);
+  --bg-congress-panel: linear-gradient(125deg, rgba(225, 33, 28, 0.07), rgba(255, 255, 255, 0.92));
+
+  /* Typography Colors */
+  --ink-primary: #0F172A;
+  --ink-strong: #090E1A;
+  --ink-secondary: #334155;
+  --ink-muted: #526074;
+  --ink-subtle: #64748B;
+  --ink-inverse: #FFFFFF;
+
+  /* Hairline Borders */
+  --border-subtle: rgba(15, 23, 42, 0.07);
+  --border-default: rgba(15, 23, 42, 0.12);
+  --border-nav: rgba(15, 23, 42, 0.11);
+  --border-strong: rgba(15, 23, 42, 0.20);
+  --border-hover: rgba(59, 59, 133, 0.35);
+
+  /* Ambient Canvas */
+  --pattern-opacity: 0.08;
+  --pattern-blend: multiply;
+  --pattern-filter: invert(1);
+  --orb-1-opacity: 0.14;
+  --orb-2-opacity: 0.12;
+  --orb-3-opacity: 0.09;
+  --vignette-bg: radial-gradient(ellipse 90% 82% at 50% 45%, transparent 45%, rgba(215, 224, 240, 0.45) 100%);
+  --grain-opacity: 0.018;
+  --bridge-base-stroke: rgba(15, 23, 42, 0.16);
+  --bridge-edge-fade: linear-gradient(90deg, #EBF0F8 0%, transparent 6%, transparent 94%, #EBF0F8 100%);
+  --opening-ring-stroke: rgba(59, 59, 133, 0.09);
+  --opening-ring-strong: rgba(59, 59, 133, 0.16);
+  --opening-beam-color: rgba(59, 59, 133, 0.08);
+  --opening-mote-color: #3B3B85;
+  --cursor-stroke: #0F172A;
+  --cursor-fill: rgba(255, 255, 255, 0.90);
+  --cursor-ring: rgba(59, 59, 133, 0.35);
+  --heading-line-start: #3B3B85;
+  --heading-line-mid: #1E6031;
+  --heading-line-end: #C81E1A;
+  --headline-grad: linear-gradient(90deg, #3B3B85 0%, #1E6031 38%, #C81E1A 72%, #3B3B85 100%);
+
+  /* Shadows */
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 36px -18px rgba(15, 23, 42, 0.16);
+  --shadow-nav: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 28px -16px rgba(15, 23, 42, 0.16);
+  --shadow-elevated: 0 24px 64px -22px rgba(15, 23, 42, 0.22);
+  --shadow-dock: 0 10px 30px rgba(15, 23, 42, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  --shadow-glass: 0 10px 28px -14px rgba(15, 23, 42, 0.14);
+}
