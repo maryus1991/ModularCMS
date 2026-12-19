@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>پیشخوان مدیریت (دمو) | بسیج دانشجویی دانشگاه اصفهان</title>
+    <meta name="description" content="محیط نمایشی مدیریت اخبار، دوره‌ها، کنگره شهدا، فرم‌ساز پویا و پاسخ‌های ثبت‌شده." />
+    <link rel="icon" type="image/webp" href="../assets/images/basij-logo.webp" />
+    <script src="../assets/js/theme-init.js"></script>
+    <link rel="stylesheet" href="../assets/css/theme.css" />
+    <link rel="stylesheet" href="../assets/css/global.css" />
+    <link rel="stylesheet" href="../assets/css/layout.css" />
+    <link rel="stylesheet" href="../assets/css/effects.css" />
+    <link rel="stylesheet" href="../assets/css/pages/dashboard.css" />
+  </head>
+  <body>
+    
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="ambient-canvas__base"></div>
+    <div class="ambient-canvas__pattern"></div>
+    <div class="ambient-canvas__orb ambient-canvas__orb--1"></div>
+    <div class="ambient-canvas__orb ambient-canvas__orb--2"></div>
+    <div class="ambient-canvas__orb ambient-canvas__orb--3"></div>
+    <div class="ambient-canvas__vignette"></div>
+    <div class="film-grain-overlay"></div>
+  </div>
+  <div class="pen-cursor" id="pen-cursor" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M4 20 L9 6 L19 4 L17 14 Z" stroke="var(--cursor-stroke)" stroke-width="1.4" fill="var(--cursor-fill)" />
+      <circle cx="4" cy="20" r="2.2" fill="var(--cursor-stroke)" />
+    </svg>
+  </div>
+    
+    
+  <!-- Demo Login Gate -->
+  <div class="admin-login-wrap" id="admin-login-screen">
+    <div class="glass-card admin-login-card">
+      <div class="admin-login__logo"><img src="../assets/images/basij-logo.webp" alt="لوگوی بسیج دانشجویی" width="52" height="52" /></div>
+      <h1 class="admin-login__title">پیشخوان مدیریت (نسخه نمایشی)</h1>
+      <p class="admin-login__desc">این محیط جهت پیش‌نمایش رابط کاربری مدیریت محتوا و اتصال آینده به پنل Django طراحی شده است.</p>
+      <form class="admin-login-form" id="admin-login-form">
+        <div class="field-group">
+          <label class="field-label" for="demo-user">نام کاربری</label>
+          <input class="obsidian-input field-input" id="demo-user" type="text" value="admin-demo" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="demo-pass">رمز عبور نمایشی</label>
+          <input class="obsidian-input field-input" id="demo-pass" type="password" value="••••••••" />
+        </div>
+        <button type="submit" class="btn btn--primary btn--lg btn--block">ورود به پیشخوان دمو</button>
+      </form>
+      <div class="admin-login-foot">
+        <a href="index.html">بازگشت به سایت اصلی</a>
+        <button type="button" class="icon-btn theme-toggle-btn" data-theme-toggle aria-label="تغییر به حالت روشن" aria-pressed="false"><svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authenticated Shell -->
+  <div class="admin-shell" id="admin-shell" hidden>
+    <aside class="admin-sidebar" aria-label="منوی مدیریت">
+      <div class="admin-brand">
+        <div class="admin-brand__plate"><img src="../assets/images/basij-logo.webp" alt="بسیج" width="32" height="32" /></div>
+        <div><p class="admin-brand__name">پنل مدیریت</p><p class="admin-brand__sub">بسیج دانشجویی اصفهان</p></div>
+      </div>
+      <nav class="admin-nav"><button type="button" class="admin-nav-btn is-active" data-admin-tab="overview" data-tab-label="نمای کلی و آمار">نمای کلی و آمار</button><button type="button" class="admin-nav-btn" data-admin-tab="news" data-tab-label="مدیریت اخبار">مدیریت اخبار</button><button type="button" class="admin-nav-btn" data-admin-tab="courses" data-tab-label="مدیریت دوره‌ها">مدیریت دوره‌ها</button><button type="button" class="admin-nav-btn" data-admin-tab="congress" data-tab-label="کنگره شهدا و یادواره‌ها">کنگره شهدا و یادواره‌ها</button><button type="button" class="admin-nav-btn" data-admin-tab="builder" data-tab-label="فرم‌ساز پویا">فرم‌ساز پویا</button><button type="button" class="admin-nav-btn" data-admin-tab="submissions" data-tab-label="پاسخ‌ها و خروجی CSV">پاسخ‌ها و خروجی CSV</button></nav>
+      <div style="display:flex;flex-direction:column;gap:0.5rem;padding-top:0.75rem;border-top:1px solid var(--border-subtle)">
+        <a class="btn btn--glass btn--sm btn--block" href="index.html">مشاهده سایت</a>
+        <button type="button" class="btn btn--crimson btn--sm btn--block" data-admin-logout>خروج از دمو</button>
+      </div>
+    </aside>
+
+    <div class="admin-sidebar-drawer" id="admin-mobile-drawer">
+      <div class="admin-sidebar-drawer__panel">
+        <div class="admin-brand">
+          <div class="admin-brand__plate"><img src="../assets/images/basij-logo.webp" alt="بسیج" width="32" height="32" /></div>
+          <div><p class="admin-brand__name">پنل مدیریت</p><p class="admin-brand__sub">بسیج دانشجویی اصفهان</p></div>
+        </div>
+        <nav class="admin-nav"><button type="button" class="admin-nav-btn is-active" data-admin-tab="overview" data-tab-label="نمای کلی و آمار">نمای کلی و آمار</button><button type="button" class="admin-nav-btn" data-admin-tab="news" data-tab-label="مدیریت اخبار">مدیریت اخبار</button><button type="button" class="admin-nav-btn" data-admin-tab="courses" data-tab-label="مدیریت دوره‌ها">مدیریت دوره‌ها</button><button type="button" class="admin-nav-btn" data-admin-tab="congress" data-tab-label="کنگره شهدا و یادواره‌ها">کنگره شهدا و یادواره‌ها</button><button type="button" class="admin-nav-btn" data-admin-tab="builder" data-tab-label="فرم‌ساز پویا">فرم‌ساز پویا</button><button type="button" class="admin-nav-btn" data-admin-tab="submissions" data-tab-label="پاسخ‌ها و خروجی CSV">پاسخ‌ها و خروجی CSV</button></nav>
+        <a class="btn btn--glass btn--sm btn--block" href="index.html">مشاهده سایت</a>
+        <button type="button" class="btn btn--crimson btn--sm btn--block" data-admin-logout>خروج از دمو</button>
+      </div>
+    </div>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="admin-topbar__right">
+          <button type="button" class="admin-mobile-menu-btn" id="admin-mobile-menu-btn" aria-label="باز کردن منو"><svg class="icon-bars" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button>
+          <h1 id="admin-topbar-title" style="font-size:1rem;font-weight:800;color:var(--ink-strong)">نمای کلی و آمار</h1>
+        </div>
+        <div class="admin-topbar__left">
+          <button type="button" class="icon-btn theme-toggle-btn" data-theme-toggle aria-label="تغییر به حالت روشن" aria-pressed="false"><svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+          <a class="btn btn--glass btn--sm" href="forms.html">پورتال فرم‌ها</a>
+        </div>
+      </header>
+
+      <div class="admin-content">
+        <!-- Overview -->
+        <section class="admin-section is-active" data-admin-section="overview">
+          <div class="kpi-grid">
+            <div class="glass-card kpi-card"><p class="kpi-card__label">کل ثبت‌نام‌های فصل</p><p class="kpi-card__val tabular-nums">۳۸۲</p><p class="kpi-card__trend">+۱۸٪ نسبت به هفته قبل</p></div>
+            <div class="glass-card kpi-card"><p class="kpi-card__label">اخبار و بیانیه‌های فعال</p><p class="kpi-card__val tabular-nums">۸</p><p class="kpi-card__trend">۲ اطلاعیه فوری</p></div>
+            <div class="glass-card kpi-card"><p class="kpi-card__label">دوره‌ها و کارگاه‌ها</p><p class="kpi-card__val tabular-nums">۹</p><p class="kpi-card__trend">دوره آرما در حال ثبت‌نام</p></div>
+            <div class="glass-card kpi-card"><p class="kpi-card__label">فرم‌های منتشرشده</p><p class="kpi-card__val tabular-nums">۷</p><p class="kpi-card__trend">۵ فرم فعال استانی</p></div>
+          </div>
+
+          <div class="overview-grid">
+            <div class="glass-card chart-card">
+              <h2 style="font-size:1rem;font-weight:800">روند هفتگی ثبت‌نام‌ها</h2>
+              <p class="text-muted" style="font-size:0.8rem">برای مشاهده آمار دقیق هر روز، اشاره‌گر را روی ستون‌ها ببرید.</p>
+              <div class="chart-svg-wrap">
+                <div class="chart-tooltip" id="chart-tooltip"></div>
+                <svg class="chart-svg" viewBox="0 0 580 205" role="img" aria-label="نمودار هفتگی ثبت‌نام">
+                  <defs>
+                    <linearGradient id="adminBarGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#7C82F8" />
+                      <stop offset="100%" stop-color="#34D399" />
+                    </linearGradient>
+                  </defs>
+                  <g>
+      <rect class="chart-bar" x="36" y="112" width="42" height="53" rx="10" fill="url(#adminBarGrad)" data-day="شنبه" data-val="۲۴"></rect>
+      <text x="57" y="188" text-anchor="middle" fill="var(--ink-muted)" font-size="12" font-weight="600">شنبه</text>
+    </g><g>
+      <rect class="chart-bar" x="112" y="82" width="42" height="83" rx="10" fill="url(#adminBarGrad)" data-day="یکشنبه" data-val="۳۸"></rect>
+      <text x="133" y="188" text-anchor="middle" fill="var(--ink-muted)" font-size="12" font-weight="600">یکشنبه</text>
+    </g><g>
+      <rect class="chart-bar" x="188" y="97" width="42" height="68" rx="10" fill="url(#adminBarGrad)" data-day="دوشنبه" data-val="۳۱"></rect>
+      <text x="209" y="188" text-anchor="middle" fill="var(--ink-muted)" font-size="12" font-weight="600">دوشنبه</text>
+    </g><g>
+      <rect class="chart-bar" x="264" y="51" width="42" height="114" rx="10" fill="url(#adminBarGrad)" data-day="سه‌شنبه" data-val="۵۲"></rect>
+      <text x="285" y="188" text-anchor="middle" fill="var(--ink-muted)" font-size="12" font-weight="600">سه‌شنبه</text>
+    </g><g>
+      <rect class="chart-bar" x="340" y="62" width="42" height="103" rx="10" fill="url(#adminBarGrad)" data-day="چهارشنبه" data-val="۴۷"></rect>
+      <text x="361" y="188" text-anchor="middle" fill="var(--ink-muted)" font-size="12" font-weight="600">چهارشنبه</text>
+    </g><g>
+      <rect class="chart-bar" x="416" y="25" width="42" height="140" rx="10" fill="url(#adminBarGrad)" data-day="پنجشنبه" data-val="۶۴"></rect>
+      <text x="437" y="188" text-anchor="middle" fill="var(--ink-muted)" font-size="12" font-weight="600">پنجشنبه</text>
+    </g><g>
+      <rect class="chart-bar" x="492" y="75" width="42" height="90" rx="10" fill="url(#adminBarGrad)" data-day="جمعه" data-val="۴۱"></rect>
+      <text x="513" y="188" text-anchor="middle" fill="var(--ink-muted)" font-size="12" font-weight="600">جمعه</text>
+    </g>
+                </svg>
+              </div>
+            </div>
+            <div class="glass-card chart-card">
+              <h2 style="font-size:1rem;font-weight:800">آخرین فعالیت‌ها</h2>
+              <div class="recent-feed">
+                <div class="recent-item"><p class="recent-item__title">علی‌اصغر مرادی (داده نمایشی)</p><p class="recent-item__meta">BSJ-۴۸۲۱۰۴ • تایید شده</p></div><div class="recent-item"><p class="recent-item__title">زهرا رحیمی (داده نمایشی)</p><p class="recent-item__meta">BSJ-۴۸۲۱۰۹ • در انتظار بررسی</p></div><div class="recent-item"><p class="recent-item__title">حسین رضایی (داده نمایشی)</p><p class="recent-item__meta">BSJ-۵۰۱۹۲۰ • تایید شده</p></div><div class="recent-item"><p class="recent-item__title">مریم کاظمی (داده نمایشی)</p><p class="recent-item__meta">BSJ-۵۰۱۹۳۴ • در انتظار بررسی</p></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- News Management -->
+        <section class="admin-section" data-admin-section="news">
+          <div class="admin-section-head">
+            <h2>مدیریت اخبار و بیانیه‌ها</h2>
+            <button type="button" class="btn btn--primary btn--sm" id="btn-open-news-modal"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> <span>افزودن خبر جدید</span></button>
+          </div>
+          <div class="glass-card table-wrap">
+            <table class="data-table">
+              <thead><tr><th>عنوان خبر</th><th>دسته</th><th>معاونت</th><th>تاریخ</th><th>عملیات</th></tr></thead>
+              <tbody id="admin-news-tbody"><tr>
+      <td><strong>فراخوان دوره تشکیلاتی رشد و کادرسازی معلم تراز انقلاب</strong></td>
+      <td><span class="badge badge--indigo">اطلاعیه‌ها</span></td>
+      <td>رشد و کادرسازی</td>
+      <td>۲۷ آذر ۱۴۰۵</td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>بیانیه بسیج دانشجویی دانشگاه فرهنگیان اصفهان در روز دانشجو</strong></td>
+      <td><span class="badge badge--indigo">بیانیه‌ها</span></td>
+      <td>سیاست‌ورزی و مطالبه‌گری</td>
+      <td>۲۶ آذر ۱۴۰۵</td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>آغاز ثبت‌نام اردوی جهادی و فرهنگی مناطق کم‌برخوردار شرق اصفهان</strong></td>
+      <td><span class="badge badge--indigo">اطلاعیه‌ها</span></td>
+      <td>جهادی و سازندگی</td>
+      <td>۲۵ آذر ۱۴۰۵</td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>نشست تبیینی و سیاست‌ورزی دانشجویی در پردیس شهید باهنر</strong></td>
+      <td><span class="badge badge--indigo">گزارش رویدادها</span></td>
+      <td>سیاست‌ورزی و مطالبه‌گری</td>
+      <td>۲۳ آذر ۱۴۰۵</td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>افتتاح کارگاه تخصصی روایت اول و مستندسازی میدانی</strong></td>
+      <td><span class="badge badge--indigo">اخبار تشکیلاتی</span></td>
+      <td>رسانه و فضای مجازی</td>
+      <td>۲۲ آذر ۱۴۰۵</td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>گزارش تصویری و تحلیلی رویداد کتاب‌خوانی و نقد اندیشه در پردیس فاطمة‌الزهرا (س)</strong></td>
+      <td><span class="badge badge--indigo">گزارش رویدادها</span></td>
+      <td>فرهنگی و هنری</td>
+      <td>۲۰ آذر ۱۴۰۵</td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>فراخوان جمع‌آوری ایده‌ها و پژوهش‌های کاربردی ویژه مدارس اصفهان</strong></td>
+      <td><span class="badge badge--indigo">اخبار تشکیلاتی</span></td>
+      <td>علمی و پژوهشی</td>
+      <td>۱۸ آذر ۱۴۰۵</td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>پایش استانی نیازهای رفاهی، آموزشی و فرهنگی دانشجومعلمان</strong></td>
+      <td><span class="badge badge--indigo">اطلاعیه‌ها</span></td>
+      <td>رسانه و فضای مجازی</td>
+      <td>۲۴ آذر ۱۴۰۵</td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Courses Management -->
+        <section class="admin-section" data-admin-section="courses">
+          <div class="admin-section-head"><h2>مدیریت دوره‌ها و کارگاه‌ها</h2></div>
+          <form class="glass-card admin-form-card" id="admin-course-form" style="margin-bottom:1.25rem">
+            <div class="form-grid-2">
+              <input class="obsidian-input field-input" id="course-input-title" placeholder="عنوان دوره جدید" required />
+              <select class="obsidian-input field-input" id="course-input-deputy"><option value="رسانه و فضای مجازی">رسانه و فضای مجازی</option><option value="فرهنگی و هنری">فرهنگی و هنری</option><option value="علمی و پژوهشی">علمی و پژوهشی</option><option value="رشد و کادرسازی">رشد و کادرسازی</option><option value="سیاست‌ورزی و مطالبه‌گری">سیاست‌ورزی و مطالبه‌گری</option><option value="جهادی و سازندگی">جهادی و سازندگی</option></select>
+            </div>
+            <div class="form-grid-2">
+              <input class="obsidian-input field-input" id="course-input-cap" type="number" placeholder="ظرفیت (مثلاً ۶۰)" value="60" />
+              <button type="submit" class="btn btn--emerald">افزودن دوره</button>
+            </div>
+          </form>
+          <div class="glass-card table-wrap">
+            <table class="data-table">
+              <thead><tr><th>عنوان دوره</th><th>معاونت</th><th>نوع</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+              <tbody id="admin-courses-tbody"><tr>
+      <td><strong>دوره تشکیلاتی رشد و کادرسازی معلم تراز انقلاب</strong></td>
+      <td>رشد و کادرسازی</td>
+      <td>حضوری</td>
+      <td><span class="badge badge--emerald">باز</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>کارگاه عملی روایت اول، عکاسی و تدوین موبایلی</strong></td>
+      <td>رسانه و فضای مجازی</td>
+      <td>ترکیبی</td>
+      <td><span class="badge badge--emerald">باز</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>کارگاه تولید محتوای آموزشی با ابزارهای هوشمند</strong></td>
+      <td>رسانه و فضای مجازی</td>
+      <td>مجازی</td>
+      <td><span class="badge badge--muted">به‌زودی</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>حلقه کتاب‌خوانی و تحلیل اندیشه معاصر</strong></td>
+      <td>فرهنگی و هنری</td>
+      <td>حضوری</td>
+      <td><span class="badge badge--emerald">باز</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>دوره جامع علمی و توانمندسازی «آرما»</strong></td>
+      <td>علمی و پژوهشی</td>
+      <td>ترکیبی</td>
+      <td><span class="badge badge--emerald">باز</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>کارگاه طراحی درس‌پژوهی و پژوهش مسئله‌محور</strong></td>
+      <td>علمی و پژوهشی</td>
+      <td>ترکیبی</td>
+      <td><span class="badge badge--emerald">باز</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>کرسی آزاداندیشی و فن بیان در مطالبه‌گری</strong></td>
+      <td>سیاست‌ورزی و مطالبه‌گری</td>
+      <td>حضوری</td>
+      <td><span class="badge badge--muted">تکمیل ظرفیت</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>دوره توجیهی و اعزام اردوی جهادی شرق اصفهان</strong></td>
+      <td>جهادی و سازندگی</td>
+      <td>حضوری</td>
+      <td><span class="badge badge--emerald">باز</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>کارگاه هنرهای تجسمی و طراحی هویت بصری</strong></td>
+      <td>فرهنگی و هنری</td>
+      <td>حضوری</td>
+      <td><span class="badge badge--muted">به‌زودی</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Congress Management -->
+        <section class="admin-section" data-admin-section="congress">
+          <div class="admin-section-head"><h2>مدیریت کنگره شهدا و یادواره‌ها</h2></div>
+          <div class="admin-split-grid">
+            <div style="display:flex;flex-direction:column;gap:1rem">
+              <form class="glass-card admin-form-card" id="admin-martyr-form">
+                <h3 style="font-size:0.95rem;font-weight:800">افزودن شهید جدید</h3>
+                <input class="obsidian-input field-input" id="martyr-input-name" placeholder="نام و نام خانوادگی شهید" required />
+                <div class="form-grid-2">
+                  <input class="obsidian-input field-input" id="martyr-input-unit" placeholder="پردیس / واحد" />
+                  <input class="obsidian-input field-input" id="martyr-input-year" placeholder="سال شهادت" />
+                </div>
+                <button type="submit" class="btn btn--crimson btn--sm">ثبت در فهرست شهدا</button>
+              </form>
+              <div class="glass-card table-wrap">
+                <table class="data-table" style="min-width:420px">
+                  <thead><tr><th>نام شهید</th><th>پردیس</th><th>شهادت</th><th></th></tr></thead>
+                  <tbody id="admin-martyrs-tbody"><tr>
+      <td><strong>شهید محمدمهدی فدایی</strong></td>
+      <td>پردیس شهید باهنر اصفهان</td>
+      <td>ثبت تاریخ شهادت (قالب نمایشی)</td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>شهید دانشجومعلم (نمونه ۲)</strong></td>
+      <td>دانشسرای تربیت معلم اصفهان</td>
+      <td>۱۳۶۵</td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>شهید دانشجومعلم (نمونه ۳)</strong></td>
+      <td>پردیس شهید رجایی</td>
+      <td>۱۳۶۶</td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>شهید دانشجومعلم (نمونه ۴)</strong></td>
+      <td>مرکز شهید آیت نجف‌آباد</td>
+      <td>۱۳۶۴</td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>شهید دانشجومعلم (نمونه ۵)</strong></td>
+      <td>مرکز علامه طباطبایی</td>
+      <td>۱۳۶۷</td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>شهید دانشجومعلم (نمونه ۶)</strong></td>
+      <td>پردیس فاطمة‌الزهرا (س)</td>
+      <td>۱۳۶۵</td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr></tbody>
+                </table>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:1rem">
+              <form class="glass-card admin-form-card" id="admin-memorial-form">
+                <h3 style="font-size:0.95rem;font-weight:800">ثبت یادواره جدید</h3>
+                <input class="obsidian-input field-input" id="memorial-input-title" placeholder="عنوان یادواره یا نشست" required />
+                <input class="obsidian-input field-input" id="memorial-input-place" placeholder="مکان برگزاری" />
+                <button type="submit" class="btn btn--indigo btn--sm">افزودن یادواره</button>
+              </form>
+              <div class="glass-card table-wrap">
+                <table class="data-table" style="min-width:420px">
+                  <thead><tr><th>عنوان</th><th>مکان</th><th>وضعیت</th><th></th></tr></thead>
+                  <tbody id="admin-memorials-tbody"><tr>
+      <td><strong>اجلاسیه استانی کنگره شهدای دانشجومعلم استان اصفهان</strong></td>
+      <td>تالار مرکزی پردیس شهید باهنر اصفهان</td>
+      <td><span class="badge badge--crimson">پیش‌رو</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>یادواره پردیسی «لاله‌های کلاس درس»</strong></td>
+      <td>پردیس فاطمة‌الزهرا (س) اصفهان</td>
+      <td><span class="badge badge--crimson">پیش‌رو</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>شب شعر و روایت «معلمان آسمانی»</strong></td>
+      <td>مرکز آموزش عالی شهید آیت نجف‌آباد</td>
+      <td><span class="badge badge--muted">برگزار شده</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr><tr>
+      <td><strong>نشست تخصصی تاریخ شفاهی شهدای دانشجومعلم</strong></td>
+      <td>پردیس شهید رجایی</td>
+      <td><span class="badge badge--muted">برگزار شده</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td>
+    </tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dynamic Form Builder -->
+        <section class="admin-section" data-admin-section="builder">
+          <div class="admin-section-head"><h2>فرم‌ساز پویا (ذخیره در نشست جاری)</h2></div>
+          <div class="admin-split-grid">
+            <div class="glass-card admin-form-card">
+              <h3 style="font-size:0.95rem;font-weight:800">مشخصات فرم جدید</h3>
+              <input class="obsidian-input field-input" id="builder-form-title" placeholder="عنوان فرم (مثلاً: ثبت‌نام نشست نقد کتاب)" />
+              <textarea class="obsidian-input field-textarea" id="builder-form-desc" placeholder="توضیح کوتاه فرم..."></textarea>
+              <select class="obsidian-input field-input" id="builder-form-kind">
+                <option value="registration">ثبت‌نام</option>
+                <option value="survey">نظرسنجی</option>
+              </select>
+              <hr style="border:none;border-top:1px solid var(--border-subtle);margin:0.3rem 0" />
+              <h4 style="font-size:0.88rem;font-weight:700">افزودن پرسش جدید</h4>
+              <input class="obsidian-input field-input" id="builder-field-label" placeholder="متن پرسش (مثلاً: شماره دانشجویی)" />
+              <div class="form-grid-2">
+                <select class="obsidian-input field-input" id="builder-field-type">
+                  <option value="text">متن کوتاه</option>
+                  <option value="phone">شماره تماس</option>
+                  <option value="number">عدد</option>
+                </select>
+                <label class="choice-option"><input type="checkbox" id="builder-field-req" checked /> <span>پاسخ الزامی</span></label>
+              </div>
+              <button type="button" class="btn btn--glass btn--sm" id="builder-add-field"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> <span>افزودن به لیست پرسش‌ها</span></button>
+              <button type="button" class="btn btn--emerald" id="builder-publish-form">انتشار فرم در پورتال فرم‌ها</button>
+            </div>
+            <div class="glass-card admin-form-card">
+              <h3 style="font-size:0.95rem;font-weight:800">فهرست پرسش‌های فرم</h3>
+              <div id="builder-fields-list" style="display:flex;flex-direction:column;gap:0.65rem"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Submissions -->
+        <section class="admin-section" data-admin-section="submissions">
+          <div class="admin-section-head">
+            <h2>پاسخ‌های ثبت‌شده و خروجی CSV</h2>
+            <button type="button" class="btn btn--emerald btn--sm" id="btn-export-csv"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> <span>خروجی CSV (UTF-8)</span></button>
+          </div>
+          <div class="admin-filter-row">
+            <select class="obsidian-input archive-select" id="submissions-filter-select" style="max-width:280px" aria-label="فیلتر بر اساس فرم">
+              <option value="all">همه فرم‌ها</option>
+              <option value="ثبت‌نام دوره جامع ">ثبت‌نام دوره جامع علمی و توانمندسازی «آرما»</option><option value="ثبت‌نام دوره تشکیل">ثبت‌نام دوره تشکیلاتی رشد و کادرسازی معلم تراز انقلاب</option><option value="ثبت‌نام اردوی جهاد">ثبت‌نام اردوی جهادی و فرهنگی شرق اصفهان</option><option value="ثبت‌نام کارگاه عمل">ثبت‌نام کارگاه عملی روایت اول و تدوین موبایلی</option><option value="پرسشنامه جامع نیاز">پرسشنامه جامع نیازسنجی فرهنگی و صنفی پردیس‌ها</option><option value="ثبت‌نام حلقه کتاب‌">ثبت‌نام حلقه کتاب‌خوانی و تحلیل اندیشه معاصر</option><option value="نظرسنجی ارزیابی آی">نظرسنجی ارزیابی آیین گرامیداشت روز معلم</option>
+            </select>
+          </div>
+          <div class="glass-card table-wrap">
+            <table class="data-table">
+              <thead><tr><th>متقاضی</th><th>عنوان فرم</th><th>کد رهگیری</th><th>تاریخ</th><th>وضعیت</th><th>جزئیات</th></tr></thead>
+              <tbody id="admin-submissions-tbody"><tr data-applicant="علی‌اصغر مرادی (داده نمایشی)" data-form="ثبت‌نام دوره تشکیلاتی رشد و کادرسازی معلم تراز انقلاب" data-code="BSJ-۴۸۲۱۰۴" data-status="تایید شده" data-answers="{&quot;fullName&quot;:&quot;علی‌اصغر مرادی&quot;,&quot;studentId&quot;:&quot;۴۰۱۲۳۴۵۶۷&quot;,&quot;campus&quot;:&quot;پردیس شهید باهنر اصفهان&quot;,&quot;phone&quot;:&quot;۰۹۱۳۰۰۰۰۱۰۱&quot;,&quot;track&quot;:[&quot;مدیریت و کار تیمی&quot;,&quot;تحلیل سیاسی و جهاد تبیین&quot;],&quot;readiness&quot;:4,&quot;motivation&quot;:&quot;تقویت مهارت کار تشکیلاتی برای فعالیت مؤثرتر در پایگاه پردیس.&quot;}">
+      <td><strong>علی‌اصغر مرادی (داده نمایشی)</strong></td>
+      <td>ثبت‌نام دوره تشکیلاتی رشد و کادرسازی معلم تراز انقلاب</td>
+      <td class="tabular-nums">BSJ-۴۸۲۱۰۴</td>
+      <td>۲۷ آذر ۱۴۰۵</td>
+      <td><span class="badge badge--emerald" data-status-badge>تایید شده</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn" data-view-submission aria-label="مشاهده جزئیات"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td>
+    </tr><tr data-applicant="زهرا رحیمی (داده نمایشی)" data-form="ثبت‌نام دوره تشکیلاتی رشد و کادرسازی معلم تراز انقلاب" data-code="BSJ-۴۸۲۱۰۹" data-status="در انتظار بررسی" data-answers="{&quot;fullName&quot;:&quot;زهرا رحیمی&quot;,&quot;studentId&quot;:&quot;۴۰۲۳۴۵۶۷۸&quot;,&quot;campus&quot;:&quot;پردیس فاطمة‌الزهرا (س) اصفهان&quot;,&quot;phone&quot;:&quot;۰۹۱۳۰۰۰۰۱۰۲&quot;,&quot;track&quot;:[&quot;رسانه و روایت‌گری&quot;],&quot;readiness&quot;:3,&quot;motivation&quot;:&quot;آشنایی با ساختار حلقه‌های تربیتی و تولید محتوای فرهنگی.&quot;}">
+      <td><strong>زهرا رحیمی (داده نمایشی)</strong></td>
+      <td>ثبت‌نام دوره تشکیلاتی رشد و کادرسازی معلم تراز انقلاب</td>
+      <td class="tabular-nums">BSJ-۴۸۲۱۰۹</td>
+      <td>۲۶ آذر ۱۴۰۵</td>
+      <td><span class="badge badge--gold" data-status-badge>در انتظار بررسی</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn" data-view-submission aria-label="مشاهده جزئیات"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td>
+    </tr><tr data-applicant="حسین رضایی (داده نمایشی)" data-form="ثبت‌نام اردوی جهادی و فرهنگی شرق اصفهان" data-code="BSJ-۵۰۱۹۲۰" data-status="تایید شده" data-answers="{&quot;fullName&quot;:&quot;حسین رضایی&quot;,&quot;studentId&quot;:&quot;۴۰۰۹۸۷۶۵۴&quot;,&quot;campus&quot;:&quot;مرکز آموزش عالی شهید رجایی&quot;,&quot;team&quot;:&quot;گروه آموزشی و تقویتی&quot;,&quot;phone&quot;:&quot;۰۹۱۳۰۰۰۰۱۰۳&quot;,&quot;note&quot;:&quot;سابقه دو دوره حضور در اردوی جهادی تابستانه.&quot;}">
+      <td><strong>حسین رضایی (داده نمایشی)</strong></td>
+      <td>ثبت‌نام اردوی جهادی و فرهنگی شرق اصفهان</td>
+      <td class="tabular-nums">BSJ-۵۰۱۹۲۰</td>
+      <td>۲۷ آذر ۱۴۰۵</td>
+      <td><span class="badge badge--emerald" data-status-badge>تایید شده</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn" data-view-submission aria-label="مشاهده جزئیات"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td>
+    </tr><tr data-applicant="مریم کاظمی (داده نمایشی)" data-form="ثبت‌نام اردوی جهادی و فرهنگی شرق اصفهان" data-code="BSJ-۵۰۱۹۳۴" data-status="در انتظار بررسی" data-answers="{&quot;fullName&quot;:&quot;مریم کاظمی&quot;,&quot;studentId&quot;:&quot;۴۰۳۱۱۲۲۳۳&quot;,&quot;campus&quot;:&quot;پردیس فاطمة‌الزهرا (س) اصفهان&quot;,&quot;team&quot;:&quot;گروه فرهنگی و مشاوره دانش‌آموزی&quot;,&quot;phone&quot;:&quot;۰۹۱۳۰۰۰۰۱۰۴&quot;,&quot;note&quot;:&quot;علاقه‌مند به برگزاری کارگاه‌های قصه‌گویی و مشاوره.&quot;}">
+      <td><strong>مریم کاظمی (داده نمایشی)</strong></td>
+      <td>ثبت‌نام اردوی جهادی و فرهنگی شرق اصفهان</td>
+      <td class="tabular-nums">BSJ-۵۰۱۹۳۴</td>
+      <td>۲۵ آذر ۱۴۰۵</td>
+      <td><span class="badge badge--gold" data-status-badge>در انتظار بررسی</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn" data-view-submission aria-label="مشاهده جزئیات"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td>
+    </tr><tr data-applicant="امیرحسین قاسمی (داده نمایشی)" data-form="ثبت‌نام کارگاه عملی روایت اول و تدوین موبایلی" data-code="BSJ-۶۱۱۰۰۲" data-status="تایید شده" data-answers="{&quot;fullName&quot;:&quot;امیرحسین قاسمی&quot;,&quot;phone&quot;:&quot;۰۹۱۳۰۰۰۰۱۰۵&quot;,&quot;campus&quot;:&quot;مرکز آموزش عالی شهید آیت نجف‌آباد&quot;,&quot;level&quot;:4}">
+      <td><strong>امیرحسین قاسمی (داده نمایشی)</strong></td>
+      <td>ثبت‌نام کارگاه عملی روایت اول و تدوین موبایلی</td>
+      <td class="tabular-nums">BSJ-۶۱۱۰۰۲</td>
+      <td>۲۶ آذر ۱۴۰۵</td>
+      <td><span class="badge badge--emerald" data-status-badge>تایید شده</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn" data-view-submission aria-label="مشاهده جزئیات"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td>
+    </tr><tr data-applicant="پاسخ‌دهنده بدون نام" data-form="پرسشنامه جامع نیازسنجی فرهنگی و صنفی پردیس‌ها" data-code="BSJ-۷۲۹۴۰۱" data-status="تایید شده" data-answers="{&quot;campus&quot;:&quot;پردیس شهید باهنر اصفهان&quot;,&quot;priority&quot;:[&quot;کارگاه‌های مهارتی معلمی&quot;,&quot;پایش مسائل رفاهی و خوابگاهی&quot;],&quot;satisfaction&quot;:4,&quot;proposal&quot;:&quot;برگزاری منظم‌تر کارگاه‌های آمادگی کارورزی و اطلاع‌رسانی زودهنگام در ایتا.&quot;}">
+      <td><strong>پاسخ‌دهنده بدون نام</strong></td>
+      <td>پرسشنامه جامع نیازسنجی فرهنگی و صنفی پردیس‌ها</td>
+      <td class="tabular-nums">BSJ-۷۲۹۴۰۱</td>
+      <td>۲۷ آذر ۱۴۰۵</td>
+      <td><span class="badge badge--emerald" data-status-badge>تایید شده</span></td>
+      <td><div class="row-actions"><button type="button" class="table-icon-btn" data-view-submission aria-label="مشاهده جزئیات"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td>
+    </tr></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- News Create Modal -->
+  <div class="modal-backdrop" id="admin-news-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-head-pad">
+        <h3 style="font-size:1rem;font-weight:800">افزودن خبر جدید</h3>
+        <button type="button" class="modal-close-btn" data-modal-close="admin-news-modal" aria-label="بستن"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <form class="modal-body-pad" id="admin-news-form">
+        <div class="field-group"><label class="field-label" for="news-input-title">عنوان خبر</label><input class="obsidian-input field-input" id="news-input-title" required /></div>
+        <div class="field-group"><label class="field-label" for="news-input-cat">دسته‌بندی</label><select class="obsidian-input field-input" id="news-input-cat"><option>اطلاعیه‌ها</option><option>بیانیه‌ها</option><option>گزارش رویدادها</option><option>اخبار تشکیلاتی</option></select></div>
+        <div class="field-group"><label class="field-label" for="news-input-deputy">معاونت مرتبط</label><select class="obsidian-input field-input" id="news-input-deputy"><option>رسانه و فضای مجازی</option><option>فرهنگی و هنری</option><option>علمی و پژوهشی</option><option>رشد و کادرسازی</option><option>سیاست‌ورزی و مطالبه‌گری</option><option>جهادی و سازندگی</option></select></div>
+        <button type="submit" class="btn btn--primary btn--block">ذخیره خبر</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Submission Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="submission-drawer" aria-hidden="true">
+    <div class="drawer-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border-subtle);padding-bottom:0.85rem">
+        <h3 style="font-size:1.05rem;font-weight:900">جزئیات پرونده</h3>
+        <button type="button" class="modal-close-btn" id="drawer-close-btn" aria-label="بستن"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div>
+        <p style="font-size:1rem;font-weight:800" id="drawer-applicant"></p>
+        <p class="text-muted" style="font-size:0.82rem" id="drawer-form-title"></p>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
+        <span class="badge badge--indigo tabular-nums" id="drawer-tracking-code"></span>
+        <span class="badge badge--gold" id="drawer-status-badge"></span>
+      </div>
+      <div class="drawer-kv-list" id="drawer-kv-list"></div>
+      <button type="button" class="btn btn--emerald btn--block" id="drawer-toggle-status">تغییر وضعیت بررسی</button>
+    </div>
+  </div>
+
+  <!-- HTML <template> elements cloned via DOM APIs (ZERO HTML in JS) -->
+  <template id="tpl-news-row"><tr><td><strong data-tpl-title></strong></td><td><span class="badge badge--indigo" data-tpl-cat></span></td><td data-tpl-deputy></td><td data-tpl-date></td><td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td></tr></template>
+  <template id="tpl-course-row"><tr><td><strong data-tpl-title></strong></td><td data-tpl-deputy></td><td data-tpl-cap></td><td><span class="badge badge--emerald">باز</span></td><td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td></tr></template>
+  <template id="tpl-martyr-row"><tr><td><strong data-tpl-name></strong></td><td data-tpl-unit></td><td data-tpl-year></td><td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td></tr></template>
+  <template id="tpl-memorial-row"><tr><td><strong data-tpl-title></strong></td><td data-tpl-place></td><td><span class="badge badge--crimson">پیش‌رو</span></td><td><div class="row-actions"><button type="button" class="table-icon-btn table-icon-btn--danger" data-delete-row aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></td></tr></template>
+  <template id="tpl-submission-row"><tr><td><strong data-tpl-applicant></strong></td><td data-tpl-form></td><td class="tabular-nums" data-tpl-code></td><td data-tpl-date></td><td><span class="badge badge--gold" data-status-badge data-tpl-status></span></td><td><div class="row-actions"><button type="button" class="table-icon-btn" data-view-submission aria-label="مشاهده جزئیات"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td></tr></template>
+  <template id="tpl-builder-field"><div class="builder-field-row"><div class="builder-field-row__info"><p class="builder-field-row__label" data-tpl-label></p><p class="builder-field-row__meta" data-tpl-meta></p></div><div class="row-actions"><button type="button" class="table-icon-btn" data-move-up aria-label="بالا">↑</button><button type="button" class="table-icon-btn" data-move-down aria-label="پایین">↓</button><button type="button" class="table-icon-btn table-icon-btn--danger" data-remove-field aria-label="حذف"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></div></template>
+  <template id="tpl-drawer-kv"><div class="drawer-kv"><p class="drawer-kv__k" data-tpl-k></p><p class="drawer-kv__v" data-tpl-v></p></div></template>
+    
+    
+    <div class="toast-banner" id="global-toast" role="status" aria-live="polite"></div>
+    <script src="../assets/js/core.js"></script>
+    <script src="../assets/js/navigation.js"></script>
+    <script src="../assets/js/effects.js"></script>
+    <script src="../assets/js/pages/dashboard.js"></script>
+  </body>
+</html>
