@@ -26,6 +26,19 @@ wheels = [
 ]
 
 [[package]]
+name = "django-ckeditor-5"
+version = "0.2.20"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "django" },
+    { name = "pillow" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/4b/e0/2dbbf2eb59411bf063646ac541753d1cdeacdcd2bb3defb03a456369a2de/django_ckeditor_5-0.2.20.tar.gz", hash = "sha256:7c3d67cc8bbce3564108578b8fafe8e752c6ad4fbf45b1ffee821045ba2c0e96", size = 3049978, upload-time = "2026-02-21T20:40:38.923Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b0/52/e9ed3f359d06cf7c7476e274059f5318ac81e82e20de9f4fcf714a576dea/django_ckeditor_5-0.2.20-py3-none-any.whl", hash = "sha256:dfff659822fb8d42f55b43265cb51bf8b1e0797dc850e0bf5547644daeaa3fff", size = 3143416, upload-time = "2026-02-21T20:40:37.135Z" },
+]
+
+[[package]]
 name = "django-debug-toolbar"
 version = "9.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -39,16 +52,12 @@ wheels = [
 ]
 
 [[package]]
-name = "django-pictures"
-version = "2.1.1"
+name = "django-resized"
+version = "1.0.3"
 source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "django" },
-    { name = "pillow" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/83/c8/f34568cba31b9ba6ccae8089f9cbca1d05e94c49bb4ee2cfa81a3893b639/django_pictures-2.1.1.tar.gz", hash = "sha256:8387490103170e0c6126b5bd9a2cea767032f0b0387f267786f407fb3d1b674c", size = 24549, upload-time = "2026-11-28T16:09:27.006Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/fc/aa/5e83b3dec9c1ec7d336c86e83bbc93674cd4fc125879a827b932a0ec25c3/django_resized-1.0.3.tar.gz", hash = "sha256:c199f2b6e315816753df3a7a3889b923d3b73ce89fa16af93761cf2ea9bac4f7", size = 4948, upload-time = "2024-10-14T06:08:58.726Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/24/32/76e9aeef748962df4049cc89d417429734740b2a974a0ead5aa410a95f76/django_pictures-2.1.1-py3-none-any.whl", hash = "sha256:08e61449b9e77180b84db68ad7b826f412ac96d03efb28b97686d41537f30f02", size = 24499, upload-time = "2026-11-28T16:09:25.781Z" },
+    { url = "https://files.pythonhosted.org/packages/38/ac/3495743e9923a3b79a929782f63db7acd606dc94c15c296487ef6d015717/django_resized-1.0.3-py3-none-any.whl", hash = "sha256:b5b0cf0d1db4f8db43362eef121d94d63487e2bff7a59c45046a1420788db353", size = 5149, upload-time = "2024-10-14T06:08:55.665Z" },
 ]
 
 [[package]]
@@ -67,36 +76,24 @@ wheels = [
 ]
 
 [[package]]
-name = "django-tinymce-editor"
-version = "0.1.2"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "django" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/19/b4/11233edabcc31960c20d2d07b0e2d46897f7d199cd6d27197772ba8e45cd/django_tinymce_editor-0.1.2.tar.gz", hash = "sha256:aa7b5dae504518c4bee4bdd456b6cf4b0be5bf0ad0f477381bd3904ea2220073", size = 2652361, upload-time = "2026-11-23T18:43:06.677Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/da/31/52aa0f1989eda34ffb89a0363ed08353be46a6fec933836adba6f5bcc1ab/django_tinymce_editor-0.1.2-py3-none-any.whl", hash = "sha256:c0e603a5f39393406c5d6b27cf89895b8449fd1e4f29fa1b192c52bc0d162ec4", size = 2826503, upload-time = "2026-11-23T18:43:05.047Z" },
-]
-
-[[package]]
 name = "modularcms"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "django" },
+    { name = "django-ckeditor-5" },
     { name = "django-debug-toolbar" },
-    { name = "django-pictures" },
+    { name = "django-resized" },
     { name = "django-rust-templates" },
-    { name = "django-tinymce-editor" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "django", specifier = ">=5.2" },
+    { name = "django-ckeditor-5", specifier = ">=0.2.20" },
     { name = "django-debug-toolbar", specifier = ">=9.0.0" },
-    { name = "django-pictures", specifier = ">=2.1.1" },
+    { name = "django-resized", specifier = ">=1.0.3" },
     { name = "django-rust-templates", specifier = ">=0.4.3" },
-    { name = "django-tinymce-editor", specifier = ">=0.1.2" },
 ]
 
 [[package]]

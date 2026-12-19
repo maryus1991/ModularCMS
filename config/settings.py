@@ -9,7 +9,7 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
-
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -37,6 +37,18 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
+    # third party apps
+    "django_ckeditor_5",
+
+    # apps
+    "common",
+    "department",
+    "event",
+    "user",
+    "form",
+    "post",
+    "settings",
 ]
 
 MIDDLEWARE = [
@@ -49,7 +61,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'ModularCMS.urls'
+ROOT_URLCONF = 'config.urls'
 
 TEMPLATES = [
     {
@@ -66,7 +78,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'ModularCMS.wsgi.application'
+WSGI_APPLICATION = 'config.wsgi.application'
 
 
 # Database
@@ -114,7 +126,11 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+
 
 
 # Email
@@ -125,3 +141,310 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# Django Resized Image Configuration
+
+DJANGORESIZED_DEFAULT_SIZE = [1920, 1080]
+DJANGORESIZED_DEFAULT_SCALE = None
+DJANGORESIZED_DEFAULT_QUALITY = 82
+DJANGORESIZED_DEFAULT_KEEP_META = False
+DJANGORESIZED_DEFAULT_FORCE_FORMAT = "WEBP"
+DJANGORESIZED_DEFAULT_FORMAT_EXTENSIONS = {
+    "WEBP": ".webp",
+}
+DJANGORESIZED_DEFAULT_NORMALIZE_ROTATION = True
+
+
+
+
+# =========================================================
+# CKEditor 5 - ModularCMS
+# =========================================================
+
+customColorPalette = [
+    {"color": "hsl(0, 0%, 0%)", "label": "Black"},
+    {"color": "hsl(0, 0%, 35%)", "label": "Dark Gray"},
+    {"color": "hsl(0, 0%, 65%)", "label": "Gray"},
+    {"color": "hsl(0, 0%, 100%)", "label": "White"},
+    {"color": "hsl(4, 90%, 58%)", "label": "Red"},
+    {"color": "hsl(340, 82%, 52%)", "label": "Pink"},
+    {"color": "hsl(291, 64%, 42%)", "label": "Purple"},
+    {"color": "hsl(262, 52%, 47%)", "label": "Deep Purple"},
+    {"color": "hsl(231, 48%, 48%)", "label": "Indigo"},
+    {"color": "hsl(207, 90%, 54%)", "label": "Blue"},
+    {"color": "hsl(187, 100%, 42%)", "label": "Cyan"},
+    {"color": "hsl(174, 100%, 29%)", "label": "Teal"},
+    {"color": "hsl(122, 39%, 49%)", "label": "Green"},
+    {"color": "hsl(88, 50%, 53%)", "label": "Light Green"},
+    {"color": "hsl(45, 100%, 51%)", "label": "Yellow"},
+    {"color": "hsl(36, 100%, 50%)", "label": "Orange"},
+]
+
+CKEDITOR_5_CONFIGS = {
+    "default": {
+        "language": {
+            "ui": "en",
+            "content": "fa",
+        },
+        "toolbar": {
+            "items": [
+                "undo", "redo","|","heading", "style","|","fontSize", "fontFamily","|",
+                "bold", "italic", "underline","strikethrough", "code","subscript", "superscript","removeFormat","|",
+                "fontColor", "fontBackgroundColor", "highlight", "|",
+                "alignment", "outdent", "indent", "|",
+                "bulletedList", "numberedList", "todoList","|", "link", "blockQuote","insertTable", "|",
+                "uploadImage", "mediaEmbed", "codeBlock", "horizontalLine", "pageBreak","specialCharacters","|",
+                "findAndReplace", "selectAll", "showBlocks", "sourceEditing",
+            ],
+            "shouldNotGroupWhenFull": True,
+        },
+
+        "blockToolbar": [
+            "paragraph", "heading1", "heading2", "heading3","|",
+            "bulletedList", "numberedList", "todoList","|",
+            "blockQuote", "insertTable", "uploadImage",
+        ],
+
+        "heading": {
+            "options": [
+                {
+                    "model": "paragraph", "title": "Paragraph", "class": "ck-heading_paragraph",
+                },
+                {
+                    "model": "heading1",
+                    "view": "h1",
+                    "title": "Heading 1",
+                    "class": "ck-heading_heading1",
+                },
+                {
+                    "model": "heading2",
+                    "view": "h2",
+                    "title": "Heading 2",
+                    "class": "ck-heading_heading2",
+                },
+                {
+                    "model": "heading3",
+                    "view": "h3",
+                    "title": "Heading 3",
+                    "class": "ck-heading_heading3",
+                },
+                {
+                    "model": "heading4",
+                    "view": "h4",
+                    "title": "Heading 4",
+                    "class": "ck-heading_heading4",
+                },
+            ],
+        },
+
+        "fontSize": {
+            "options": [
+                10, 12, 14, "default", 18, 20, 24, 28, 32, 36,
+            ],
+            "supportAllValues": False,
+        },
+
+        "fontFamily": {
+            "options": [
+                "default",
+                "Arial",
+                "Tahoma",
+                "Verdana",
+                "Georgia",
+                "Trebuchet MS",
+            ],
+            "supportAllValues": False,
+        },
+
+        "fontColor": {
+            "colors": customColorPalette,
+        },
+
+        "fontBackgroundColor": {
+            "colors": customColorPalette,
+        },
+
+        "highlight": {
+            "options": [
+                {
+                    "model": "yellowMarker",
+                    "class": "marker-yellow",
+                    "title": "Yellow marker",
+                    "color": "hsl(60, 97%, 73%)",
+                    "type": "marker",
+                },
+                {
+                    "model": "greenMarker",
+                    "class": "marker-green",
+                    "title": "Green marker",
+                    "color": "hsl(120, 93%, 68%)",
+                    "type": "marker",
+                },
+                {
+                    "model": "pinkMarker",
+                    "class": "marker-pink",
+                    "title": "Pink marker",
+                    "color": "hsl(345, 96%, 73%)",
+                    "type": "marker",
+                },
+                {
+                    "model": "blueMarker",
+                    "class": "marker-blue",
+                    "title": "Blue marker",
+                    "color": "hsl(201, 97%, 72%)",
+                    "type": "marker",
+                },
+                {
+                    "model": "redPen",
+                    "class": "pen-red",
+                    "title": "Red pen",
+                    "color": "hsl(0, 90%, 50%)",
+                    "type": "pen",
+                },
+            ],
+        },
+
+        "image": {
+            "toolbar": [
+                "toggleImageCaption",
+                "imageTextAlternative",
+                "|",
+                "imageStyle:inline",
+                "imageStyle:wrapText",
+                "imageStyle:breakText",
+                "|",
+                "resizeImage",
+                "linkImage",
+            ],
+            "styles": [
+                "inline",
+                "wrapText",
+                "breakText",
+            ],
+            "resizeOptions": [
+                {
+                    "name": "resizeImage:original",
+                    "label": "Original",
+                    "value": None,
+                },
+                {
+                    "name": "resizeImage:25",
+                    "label": "25%",
+                    "value": "25",
+                },
+                {
+                    "name": "resizeImage:50",
+                    "label": "50%",
+                    "value": "50",
+                },
+                {
+                    "name": "resizeImage:75",
+                    "label": "75%",
+                    "value": "75",
+                },
+                {
+                    "name": "resizeImage:100",
+                    "label": "100%",
+                    "value": "100",
+                },
+            ],
+        },
+
+        "table": {
+            "contentToolbar": [
+                "tableColumn",
+                "tableRow",
+                "mergeTableCells",
+                "tableProperties",
+                "tableCellProperties",
+            ],
+            "tableProperties": {
+                "borderColors": customColorPalette,
+                "backgroundColors": customColorPalette,
+            },
+            "tableCellProperties": {
+                "borderColors": customColorPalette,
+                "backgroundColors": customColorPalette,
+            },
+        },
+
+        "link": {
+            "decorators": {
+                "openInNewTab": {
+                    "mode": "manual",
+                    "label": "Open in a new tab",
+                    "attributes": {
+                        "target": "_blank",
+                        "rel": "noopener noreferrer",
+                    },
+                },
+            },
+        },
+
+        "list": {
+            "properties": {
+                "styles": True,
+                "startIndex": True,
+                "reversed": True,
+            },
+        },
+
+        "mediaEmbed": {
+            "previewsInData": True,
+        },
+
+        "alignment": {
+            "options": [
+                "left",
+                "center",
+                "right",
+                "justify",
+            ],
+        },
+
+        "codeBlock": {
+            "languages": [
+                {"language": "plaintext", "label": "Plain text"},
+                {"language": "python", "label": "Python"},
+                {"language": "javascript", "label": "JavaScript"},
+                {"language": "typescript", "label": "TypeScript"},
+                {"language": "html", "label": "HTML"},
+                {"language": "css", "label": "CSS"},
+                {"language": "json", "label": "JSON"},
+                {"language": "bash", "label": "Bash"},
+                {"language": "sql", "label": "SQL"},
+                {"language": "django", "label": "Django"},
+            ],
+        },
+
+        "htmlSupport": {
+            "allow": [
+                {
+                    "name": "div",
+                    "classes": True,
+                    "styles": True,
+                    "attributes": True,
+                },
+                {
+                    "name": "span",
+                    "classes": True,
+                    "styles": True,
+                    "attributes": True,
+                },
+            ],
+        },
+
+        "placeholder": "محتوای مقاله خود را اینجا بنویسید...",
+
+        "wordCount": {
+            "displayWords": True,
+            "displayCharacters": True,
+            "displayCharactersWithoutSpaces": True,
+        },
+    },
+    "extends": {},
+}
+
+CKEDITOR_5_FILE_UPLOAD_PERMISSION = "staff"
+CKEDITOR_5_MAX_FILE_SIZE = 20
+CKEDITOR_5_IMAGE_CLEANUP = True
