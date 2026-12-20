@@ -1,6 +1,6 @@
 
 from django.db import models
-from django.core.validators import FileExtensionValidator, MinValueValidator
+from django.core.validators import FileExtensionValidator
 from django_resized import ResizedImageField
 from django_ckeditor_5.fields import CKEditor5Field
 

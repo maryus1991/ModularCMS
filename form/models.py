@@ -136,7 +136,13 @@ class FormField(BaseModel):
     field_type = models.CharField(max_length=30, choices=FIELD_TYPES , verbose_name="نوع فیلد")
     form = models.ForeignKey(Form, on_delete=models.CASCADE, related_name="fields", verbose_name="فرم")
     name = models.CharField(max_length=255, verbose_name="عنوان")
+    description = CKEditor5Field(verbose_name="توضیحات")
     required = models.BooleanField(default=False, verbose_name="اجباری")
+    file = models.FileField(
+        upload_to=UploadPath("form/fields/"),
+        verbose_name="ضمیمه",
+        blank=True,
+    )
 
     def __str__(self):
         return f"{self.id} - {self.name} - {self.form.name} - {self.field_type}  "
