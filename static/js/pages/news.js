@@ -1,166 +1,163 @@
-/* ==========================================================================
-   Basij Isfahan MPA — News Archive Page Controller
-   Search, category tabs, deputy select, sort, grid/list toggle, pagination.
-   ========================================================================== */
-(function () {
-  "use strict";
-
-  var Core = window.BasijCore;
-  var PAGE_SIZE = 6;
-
-  function initNewsArchive() {
-    var grid = document.getElementById("archive-news-grid");
-    var searchInput = document.getElementById("archive-search-input");
-    var deputySelect = document.getElementById("archive-deputy-select");
-    var sortSelect = document.getElementById("archive-sort-select");
-    var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-archive-tab]"));
-    var viewBtns = Array.prototype.slice.call(document.querySelectorAll("[data-view-mode]"));
-    var countEl = document.getElementById("archive-result-count");
-    var emptyEl = document.getElementById("archive-empty-state");
-    var pagWrap = document.getElementById("archive-pagination");
-    var prevBtn = document.getElementById("pag-prev");
-    var nextBtn = document.getElementById("pag-next");
-    var pageInfo = document.getElementById("pag-info");
-    if (!grid) return;
-
-    var cards = Array.prototype.slice.call(grid.querySelectorAll(".archive-card"));
-    var activeCategory = "all";
-    var page = 1;
-
-    var params = new URLSearchParams(window.location.search);
-    var paramCat = params.get("category");
-    if (paramCat) {
-      activeCategory = paramCat;
-      tabs.forEach(function (t) {
-        t.classList.toggle("is-active", t.getAttribute("data-archive-tab") === activeCategory);
-      });
-    }
-
-    function apply() {
-      var q = Core && searchInput ? Core.normalizePersian(searchInput.value) : "";
-      var dep = deputySelect ? deputySelect.value : "all";
-      var sort = sortSelect ? sortSelect.value : "newest";
-
-      var matched = cards.filter(function (card) {
-        var cat = card.getAttribute("data-category") || "";
-        var cardDep = card.getAttribute("data-deputy") || "";
-        var text = Core
-          ? Core.normalizePersian(card.getAttribute("data-search") || card.textContent)
-          : card.textContent.toLowerCase();
-
-        var okCat = activeCategory === "all" || cat === activeCategory;
-        var okDep = dep === "all" || cardDep === dep;
-        var okQ = !q || text.indexOf(q) !== -1;
-        return okCat && okDep && okQ;
-      });
-
-      matched.sort(function (a, b) {
-        if (sort === "important") {
-          var ia = a.getAttribute("data-important") === "true" ? 1 : 0;
-          var ib = b.getAttribute("data-important") === "true" ? 1 : 0;
-          if (ia !== ib) return ib - ia;
-        }
-        return (b.getAttribute("data-iso-date") || "").localeCompare(
-          a.getAttribute("data-iso-date") || ""
-        );
-      });
-
-      var totalPages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
-      if (page > totalPages) page = totalPages;
-      var start = (page - 1) * PAGE_SIZE;
-      var end = start + PAGE_SIZE;
-
-      cards.forEach(function (c) { c.hidden = true; });
-      matched.forEach(function (card, idx) {
-        grid.appendChild(card);
-        card.hidden = idx < start || idx >= end;
-      });
-
-      if (countEl) {
-        var num = Core ? Core.toPersianDigits(matched.length) : String(matched.length);
-        countEl.textContent = num + " خبر و گزارش یافت شد";
-      }
-      if (emptyEl) emptyEl.hidden = matched.length > 0;
-
-      if (pagWrap) {
-        pagWrap.hidden = totalPages <= 1;
-        if (prevBtn) prevBtn.disabled = page <= 1;
-        if (nextBtn) nextBtn.disabled = page >= totalPages;
-        if (pageInfo && Core) {
-          pageInfo.textContent =
-            "صفحه " + Core.toPersianDigits(page) + " از " + Core.toPersianDigits(totalPages);
-        }
-      }
-    }
-
-    tabs.forEach(function (tab) {
-      tab.addEventListener("click", function () {
-        activeCategory = tab.getAttribute("data-archive-tab") || "all";
-        page = 1;
-        tabs.forEach(function (t) {
-          t.classList.toggle("is-active", t === tab);
-        });
-        apply();
-      });
-    });
-
-    if (searchInput) {
-      searchInput.addEventListener("input", function () {
-        page = 1;
-        apply();
-      });
-    }
-    if (deputySelect) {
-      deputySelect.addEventListener("change", function () {
-        page = 1;
-        apply();
-      });
-    }
-    if (sortSelect) {
-      sortSelect.addEventListener("change", apply);
-    }
-
-    viewBtns.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var mode = btn.getAttribute("data-view-mode") || "grid";
-        grid.classList.toggle("is-list", mode === "list");
-        viewBtns.forEach(function (b) {
-          b.classList.toggle("is-active", b === btn);
-        });
-      });
-    });
-
-    if (prevBtn) {
-      prevBtn.addEventListener("click", function () {
-        if (page > 1) {
-          page -= 1;
-          apply();
-          window.scrollTo({ top: 180, behavior: "smooth" });
-        }
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener("click", function () {
-        page += 1;
-        apply();
-        window.scrollTo({ top: 180, behavior: "smooth" });
-      });
-    }
-
-    apply();
-
-    var articleParam = params.get("article");
-    if (articleParam && window.BasijNav && typeof window.BasijNav.openArticle === "function") {
-      var targetCard = cards.find(function (c) {
-        return c.getAttribute("data-id") === articleParam;
-      });
-      if (targetCard) window.BasijNav.openArticle(targetCard);
-    }
+(() => {
+  const CATEGORIES = ["همه", "اخبار تشکیلاتی", "اطلاعیه‌ها", "بیانیه‌ها", "گزارش رویدادها"];
+  const PAGE_SIZE = 6;
+  function NewsArchiveView({ news, deputies, initialCategory = "همه", onSelectArticle }) {
+    const query = initial("page", "query", "");
+    const setQuery = change("page", "query");
+    const category = initial("page", "category", initialCategory);
+    const setCategory = change("page", "category");
+    const deputySlug = initial("page", "deputySlug", "all");
+    const setDeputySlug = change("page", "deputySlug");
+    const sort = initial("page", "sort", "newest");
+    const setSort = change("page", "sort");
+    const layout = initial("page", "layout", "grid");
+    const setLayout = change("page", "layout");
+    const page = initial("page", "page", 1);
+    const setPage = change("page", "page");
+    const filtered = (() => filterNewsItems(news, { query, category, deputySlug, sort }))();
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    const safePage = Math.min(page, totalPages);
+    const pageItems = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+    const updateFilter = (fn) => {
+      fn();
+      setPage(1);
+    };
+    return cloneBlock(
+      "tpl-news-archive-archive",
+      [
+        { value: query, onChange: (e) => updateFilter(() => setQuery(e.target.value)) },
+        { value: deputySlug, onChange: (e) => updateFilter(() => setDeputySlug(e.target.value)) },
+        { value: sort, onChange: (e) => updateFilter(() => setSort(e.target.value)) },
+        {
+          onClick: () => setLayout("grid"),
+          "aria-pressed": layout === "grid",
+          class: `flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${layout === "grid" ? "bg-white/15 text-white" : "text-slate-400 hover:text-white"}`,
+        },
+        {
+          onClick: () => setLayout("list"),
+          "aria-pressed": layout === "list",
+          class: `flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${layout === "list" ? "bg-white/15 text-white" : "text-slate-400 hover:text-white"}`,
+        },
+      ],
+      [
+        ScrollReveal({ children: [cloneBlock("tpl-news-archive-heading")] }),
+        Search({
+          className: "pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400",
+        }),
+        deputies.map((d) =>
+          cloneBlock("tpl-news-archive-deputy", [{ identity: d.id, value: d.slug }], [d.shortName]),
+        ),
+        LayoutGrid({ className: "h-4 w-4" }),
+        List({ className: "h-4 w-4" }),
+        CATEGORIES.map((cat) => {
+          const active = category === cat;
+          return cloneBlock(
+            "tpl-news-archive-category",
+            [
+              {
+                identity: cat,
+                "aria-selected": active,
+                onClick: () => updateFilter(() => setCategory(cat)),
+                class: `relative rounded-lg px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors whitespace-nowrap ${active ? "text-white" : "text-slate-300 hover:bg-white/[0.06] hover:text-white"}`,
+              },
+            ],
+            [active && cloneBlock("tpl-news-archive-active"), cat],
+          );
+        }),
+        toPersianDigits(filtered.length),
+        pageItems.length === 0
+          ? cloneBlock("tpl-news-archive-empty", [
+              {
+                onClick: () =>
+                  updateFilter(() => {
+                    setQuery("");
+                    setCategory("همه");
+                    setDeputySlug("all");
+                  }),
+              },
+            ])
+          : layout === "grid"
+            ? cloneBlock(
+                "tpl-news-archive-grid",
+                [],
+                [
+                  pageItems.map((item) => {
+                    const dep = deputies.find((d) => d.slug === item.deputySlug);
+                    return cloneBlock(
+                      "tpl-news-archive-card",
+                      [{ identity: item.id }, { onClick: () => onSelectArticle(item) }],
+                      [
+                        ArchMediaFrame({
+                          label: item.aspectTag,
+                          accent: dep?.accentColor,
+                          secondary: dep?.secondaryColor,
+                          className: "h-[168px] w-full",
+                        }),
+                        item.category,
+                        formatJalaliShort(item.dateISO),
+                        item.title,
+                        item.excerpt,
+                        ArrowLeft({ className: "h-4 w-4" }),
+                        dep?.shortName,
+                      ],
+                    );
+                  }),
+                ],
+              )
+            : cloneBlock(
+                "tpl-news-archive-list",
+                [],
+                [
+                  pageItems.map((item) => {
+                    const dep = deputies.find((d) => d.slug === item.deputySlug);
+                    return cloneBlock(
+                      "tpl-news-archive-row",
+                      [{ identity: item.id }, { onClick: () => onSelectArticle(item) }],
+                      [
+                        item.category,
+                        dep?.shortName,
+                        formatJalaliDate(item.dateISO),
+                        item.title,
+                        item.excerpt,
+                        Clock({ className: "h-3.5 w-3.5" }),
+                        toPersianDigits(item.readMinutes),
+                        ArrowLeft({ className: "h-3.5 w-3.5" }),
+                      ],
+                    );
+                  }),
+                ],
+              ),
+        totalPages > 1 &&
+          cloneBlock(
+            "tpl-news-archive-pagination",
+            [],
+            [
+              Array.from({ length: totalPages }, (_, i) => i + 1).map((p) =>
+                cloneBlock(
+                  "tpl-news-archive-page-button",
+                  [
+                    {
+                      identity: p,
+                      onClick: () => setPage(p),
+                      class: `flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-[13px] font-bold tabular-nums transition-colors ${p === safePage ? "border-white/30 bg-[linear-gradient(135deg,#3B3B85,#236535)] text-white" : "border-white/12 bg-white/[0.05] text-slate-300 hover:border-white/30 hover:text-white"}`,
+                    },
+                  ],
+                  [toPersianDigits(p)],
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initNewsArchive);
-  } else {
-    initNewsArchive();
-  }
+  mount("page", () =>
+    NewsArchiveView({
+      ...store,
+      initialCategory: CATEGORIES.includes(query.get("category")) ? query.get("category") : "همه",
+      onSelectArticle: showArticle,
+    }),
+  );
+  const linked = store.news.find((n) => n.id === query.get("id"));
+  if (linked) showArticle(linked);
 })();

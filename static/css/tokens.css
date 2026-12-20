@@ -1,0 +1,71 @@
+/* Centralized Unified Dark Obsidian design tokens for بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان */
+
+:root {
+  /* Core Logo-Derived Brand Palette */
+  --brand-indigo: #3B3B85;
+  --brand-indigo-bright: #7C82F8;
+  --brand-indigo-deep: #1B1E4B;
+  --brand-indigo-soft: rgba(59, 59, 133, 0.24);
+  --brand-emerald: #236535;
+  --brand-emerald-bright: #34D399;
+  --brand-emerald-deep: #123A24;
+  --brand-emerald-soft: rgba(35, 101, 53, 0.24);
+  --brand-crimson: #E1211C;
+  --brand-crimson-bright: #F87171;
+  --brand-crimson-deep: #6E1418;
+  --brand-crimson-soft: rgba(225, 33, 28, 0.2);
+
+  /* Isfahani Architectural Accents */
+  --accent-turquoise: #20B2BF;
+  --accent-turquoise-bright: #57D9E4;
+  --accent-gold: #C9A96E;
+  --accent-gold-bright: #D5BC91;
+  --accent-turquoise-hairline: rgba(32, 178, 191, 0.42);
+  --accent-gold-hairline: rgba(201, 169, 110, 0.42);
+
+  /* Unified Dark Obsidian Surfaces */
+  --obsidian: #070911;
+  --obsidian-stage: #090C16;
+  --obsidian-card: #0B0E18;
+  --obsidian-elevated: #0E1220;
+
+  /* Typography Colors */
+  --ink-on-dark: #F8FAFC;
+  --ink-on-dark-secondary: #CBD5E1;
+  --ink-on-dark-muted: #94A3B8;
+
+  /* Dark Hairline Borders */
+  --border-dark: rgba(255, 255, 255, 0.12);
+  --border-dark-nav: rgba(255, 255, 255, 0.15);
+  --border-dark-strong: rgba(255, 255, 255, 0.24);
+
+  /* Unified Dark Translucent Frosted Liquid Glass Surfaces */
+  --glass-dark-nav: rgba(11, 14, 24, 0.45);
+  --glass-dark-card: rgba(255, 255, 255, 0.05);
+  --glass-dark-card-hover: rgba(255, 255, 255, 0.085);
+  --glass-dark-rail: rgba(11, 14, 24, 0.45);
+  --glass-dark-strong: rgba(11, 14, 24, 0.86);
+
+  /* Brand Signature Gradients */
+  --grad-brand: linear-gradient(135deg, #3B3B85 0%, #236535 55%, #E1211C 100%);
+  --grad-brand-progress: linear-gradient(270deg, #3B3B85 0%, #236535 50%, #E1211C 100%);
+  --grad-indigo-emerald: linear-gradient(135deg, #3B3B85 0%, #236535 100%);
+
+  /* Typography */
+  --font-sans: "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --leading-body: 1.8;
+  --leading-display: 1.32;
+
+  /* Spacing & Radii */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+
+  /* Shadows */
+  --shadow-dark: 0 28px 70px -28px rgba(0, 0, 0, 0.78);
+  --shadow-glass: 0 12px 36px -14px rgba(0, 0, 0, 0.52);
+
+  /* Motion Curves */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-curtain: cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -1,295 +1,289 @@
-/* ==========================================================================
-   Basij Isfahan MPA — Shared Navigation, Search Modal, Reader Modal & Scroll
-   Behavior only: manipulates pre-rendered HTML elements via DOM APIs.
-   ========================================================================== */
-(function () {
-  "use strict";
+function HorizontalNavbar({
+  route,
+  deputies,
+  openFormsCount,
+  onNavigate,
+  onOpenSearch,
+  onReplayCurtain,
+  hidden = false,
+}) {
+  const scrolled = initial("header", "scrolled", false);
+  const setScrolled = change("header", "scrolled");
+  const megaOpen = initial("header", "megaOpen", false);
+  const setMegaOpen = change("header", "megaOpen");
+  const mobileOpen = initial("header", "mobileOpen", false);
+  const setMobileOpen = change("header", "mobileOpen");
+  const navGo = (next) => {
+    setMegaOpen(false);
+    setMobileOpen(false);
+    onNavigate(next);
+  };
+  return cloneBlock(
+    "horizontal-navbar-9",
+    [
+      {
+        class: `fixed top-0 inset-x-0 z-40 w-full bg-[#0B0E18]/55 backdrop-blur-2xl border-b border-white/15 shadow-[0_14px_38px_-18px_rgba(0,0,0,0.65)] transition-all duration-500 ${scrolled ? "lg:py-2.5" : "lg:py-3.5"} ${hidden ? "opacity-0 -translate-y-4 pointer-events-none" : "opacity-100 translate-y-0"}`,
+      },
+      { href: routeURL({ name: "home" }) },
+      {
+        class: `relative px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${route.name === "home" ? "text-white font-bold" : "text-slate-300 hover:text-white"}`,
+        href: routeURL({ name: "home" }),
+      },
+      {
+        class: `relative px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${route.name === "news" ? "text-white font-bold" : "text-slate-300 hover:text-white"}`,
+        href: routeURL({ name: "news" }),
+      },
+      {
+        "aria-expanded": megaOpen,
+        onClick: () => setMegaOpen((v) => !v),
+        class: `relative inline-flex items-center gap-1.5 px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${route.name === "deputy" || route.name === "course" || route.name === "congress" || route.name === "fadaei" ? "text-white font-bold" : "text-slate-300 hover:text-white"}`,
+      },
+      {
+        class: `kinetic-sheen-btn mr-1 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[13px] font-bold backdrop-blur-xl whitespace-nowrap shrink-0 transition-all ${route.name === "forms" ? "border-[#34D399]/70 bg-[#236535]/75 text-white shadow-[0_0_20px_rgba(52,211,153,0.28)]" : "border-white/20 bg-white/[0.07] text-[#6EE7B7] hover:border-[#34D399]/60 hover:bg-[#236535]/70 hover:text-white"}`,
+        href: routeURL({ name: "forms" }),
+      },
+      { onClick: onOpenSearch },
+      { href: routeURL({ name: "admin" }) },
+      {
+        onClick: () => setMobileOpen((v) => !v),
+        "aria-label": mobileOpen ? "بستن منو" : "باز کردن منو",
+        "aria-expanded": mobileOpen,
+      },
+    ],
+    [
+      BrandLogo({
+        className: "h-full w-auto object-contain transition-transform duration-200 group-hover:scale-[1.04]",
+      }),
+      route.name === "home" && cloneBlock("horizontal-navbar-1"),
+      route.name === "news" && cloneBlock("horizontal-navbar-2"),
+      ChevronDown({
+        className: `h-3.5 w-3.5 transition-transform duration-200 ${megaOpen ? "rotate-180" : ""}`,
+      }),
+      (route.name === "deputy" ||
+        route.name === "course" ||
+        route.name === "congress" ||
+        route.name === "fadaei") &&
+        cloneBlock("horizontal-navbar-3"),
+      [
+        megaOpen &&
+          cloneBlock(
+            "horizontal-navbar-5",
+            [{ href: routeURL({ name: "congress", tab: "martyrs" }) }],
+            [
+              deputies.map((dep) =>
+                cloneBlock(
+                  "horizontal-navbar-4",
+                  [
+                    { identity: dep.id, href: routeURL({ name: "deputy", slug: dep.slug }) },
+                    { accent: dep.accentColor },
+                  ],
+                  [
+                    DeputyIcon({ iconKey: dep.iconKey, className: "h-4 w-4" }),
+                    dep.index,
+                    dep.shortName,
+                    dep.mission,
+                  ],
+                ),
+              ),
+              TulipEmblem({ className: "h-4.5 w-4.5" }),
+            ],
+          ),
+      ],
+      toPersianDigits(openFormsCount),
+      SocialIconLinks({ variant: "dark", className: "hidden xl:flex pl-2 border-l border-white/15" }),
+      onReplayCurtain &&
+        cloneBlock(
+          "horizontal-navbar-6",
+          [{ onClick: onReplayCurtain }],
+          [Sparkles({ className: "h-4 w-4" })],
+        ),
+      Search({ className: "h-4 w-4" }),
+      ShieldCheck({ className: "h-3.5 w-3.5" }),
+      mobileOpen ? X({ className: "h-4 w-4" }) : Menu({ className: "h-4 w-4" }),
+      [
+        mobileOpen &&
+          cloneBlock(
+            "horizontal-navbar-8",
+            [
+              { href: routeURL({ name: "home" }) },
+              { href: routeURL({ name: "news" }) },
+              { href: routeURL({ name: "forms" }) },
+              { href: routeURL({ name: "admin" }) },
+              { href: routeURL({ name: "congress", tab: "martyrs" }) },
+              { href: routeURL({ name: "fadaei" }) },
+            ],
+            [
+              toPersianDigits(openFormsCount),
+              deputies.map((dep) =>
+                cloneBlock(
+                  "horizontal-navbar-7",
+                  [{ identity: dep.id, href: routeURL({ name: "deputy", slug: dep.slug }) }],
+                  [DeputyIcon({ iconKey: dep.iconKey, className: "h-3.5 w-3.5 shrink-0" }), dep.shortName],
+                ),
+              ),
+              TulipEmblem({ className: "h-3.5 w-3.5 shrink-0 text-[#F87171]" }),
+              TulipEmblem({ className: "h-3.5 w-3.5 shrink-0 text-[#D5BC91]" }),
+              SocialIconLinks({ variant: "dark", showLabels: true }),
+            ],
+          ),
+      ],
+    ],
+  );
+}
 
-  var Core = window.BasijCore;
-
-  function initHeaderScroll() {
-    var header = document.getElementById("site-header");
-    var progress = document.getElementById("header-progress");
-    var scrollTopBtn = document.getElementById("scroll-top-btn");
-    var ringProgress = document.getElementById("scroll-top-progress");
-    var circumference = 113.1; // 2 * pi * 18
-
-    function update() {
-      var y = window.scrollY || document.documentElement.scrollTop || 0;
-      var maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
-      var ratio = Math.min(1, Math.max(0, y / maxScroll));
-
-      if (header) {
-        header.classList.toggle("is-scrolled", y > 24);
-      }
-      if (progress) {
-        progress.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
-      }
-      if (scrollTopBtn) {
-        scrollTopBtn.classList.toggle("is-visible", y > 420);
-      }
-      if (ringProgress) {
-        ringProgress.style.strokeDashoffset = String(
-          (circumference * (1 - ratio)).toFixed(2)
-        );
-      }
+function VerticalQuickRail({ route, openFormsCount, searchOpen = false, onQuickNavigate, hidden = false }) {
+  const percent = 0;
+  const showScrollTop = initial("dock", "showScrollTop", false);
+  const setShowScrollTop = change("dock", "showScrollTop");
+  const homeSection = initial("dock", "homeSection", "home");
+  const setHomeSection = change("dock", "homeSection");
+  const clickedHighlight = initial("dock", "clickedHighlight", null);
+  const setClickedHighlight = change("dock", "clickedHighlight");
+  const activeId = (() => {
+    if (searchOpen) return "search";
+    if (clickedHighlight && clickedHighlight !== "search") return clickedHighlight;
+    if (route.name === "news") return "news";
+    if (
+      route.name === "deputy" ||
+      route.name === "course" ||
+      route.name === "congress" ||
+      route.name === "fadaei"
+    ) {
+      return "deputies";
     }
+    if (route.name === "forms") return "forms";
+    if (route.name === "admin") return "admin";
+    return homeSection;
+  })();
+  const handlePress = onQuickNavigate;
+  const circumference = 2 * Math.PI * 19;
+  const strokeDashoffset = circumference * (1 - percent);
+  const topBtnVisible = showScrollTop && !hidden;
+  const items = [
+    { id: "home", label: "خانه", shortLabel: "خانه", icon: Home },
+    { id: "news", label: "اخبار و اطلاعیه‌ها", shortLabel: "اخبار", icon: Newspaper },
+    { id: "deputies", label: "معاونت‌ها و کنگره", shortLabel: "معاونت‌ها", icon: Layers },
+    {
+      id: "forms",
+      label: "ثبت‌نام و پرسشنامه‌ها",
+      shortLabel: "ثبت‌نام",
+      icon: ClipboardCheck,
+      badge: openFormsCount,
+    },
+    { id: "search", label: "جستجو", shortLabel: "جستجو", icon: Search },
+    { id: "admin", label: "پنل مدیریت", shortLabel: "مدیریت", icon: ShieldCheck },
+  ];
+  return [
+    cloneBlock(
+      "vertical-quick-rail-1",
+      [
+        {
+          onClick: () => window.scrollTo({ top: 0, behavior: "smooth" }),
+          class: `group fixed bottom-6 left-6 z-50 hidden h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#0B0E18]/35 text-white/90 shadow-[0_8px_28px_rgba(0,0,0,0.28),inset_0_1px_1px_rgba(255,255,255,0.45)] backdrop-blur-2xl transition-all duration-300 hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/20 hover:text-white lg:flex ${topBtnVisible ? "pointer-events-auto scale-100 opacity-100" : "pointer-events-none scale-90 opacity-0"}`,
+        },
+        { "stroke-dasharray": circumference, "stroke-dashoffset": strokeDashoffset },
+      ],
+      [
+        ArrowUp({
+          className: "relative z-10 h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5",
+        }),
+      ],
+    ),
+    cloneBlock(
+      "vertical-quick-rail-5",
+      [
+        {
+          class: `fixed bottom-3 inset-x-3 z-50 flex h-14 items-center justify-around gap-0.5 rounded-2xl border border-white/20 bg-[#0B0E18]/55 px-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.58),inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-2xl transition-all duration-500 lg:hidden ${hidden ? "opacity-0 translate-y-6 pointer-events-none" : "opacity-100 translate-y-0"}`,
+        },
+      ],
+      [
+        items.map((item) => {
+          const Icon = item.icon;
+          const active = activeId === item.id;
+          return cloneBlock(
+            "vertical-quick-rail-4",
+            [
+              {
+                identity: `m-${item.id}`,
+                "data-nav": item.id,
+                onClick: () => handlePress(item.id),
+                "aria-current": active ? "page" : void 0,
+                class: `relative flex h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl border border-transparent px-1 text-[10px] font-semibold transition-colors ${active ? "text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`,
+              },
+            ],
+            [
+              active && cloneBlock("vertical-quick-rail-2"),
+              Icon({ className: "h-4 w-4" }),
+              typeof item.badge === "number" &&
+                item.badge > 0 &&
+                cloneBlock("vertical-quick-rail-3", [], [toPersianDigits(item.badge)]),
+              item.shortLabel,
+            ],
+          );
+        }),
+      ],
+    ),
+  ];
+}
 
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update, { passive: true });
-    update();
-
-    if (scrollTopBtn) {
-      scrollTopBtn.addEventListener("click", function () {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    }
-  }
-
-  function initMegaMenu() {
-    var trigger = document.getElementById("deputies-mega-trigger");
-    var menu = document.getElementById("deputies-mega-menu");
-    if (!trigger || !menu) return;
-
-    function setOpen(open) {
-      menu.classList.toggle("is-open", open);
-      trigger.setAttribute("aria-expanded", open ? "true" : "false");
-    }
-
-    trigger.addEventListener("click", function (e) {
-      e.stopPropagation();
-      setOpen(!menu.classList.contains("is-open"));
-    });
-
-    document.addEventListener("click", function (e) {
-      if (!menu.contains(e.target) && !trigger.contains(e.target)) {
-        setOpen(false);
-      }
-    });
-
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") setOpen(false);
-    });
-  }
-
-  function initMobileDrawer() {
-    var btn = document.getElementById("mobile-menu-toggle");
-    var drawer = document.getElementById("mobile-drawer");
-    if (!btn || !drawer) return;
-
-    function setOpen(open) {
-      drawer.classList.toggle("is-open", open);
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-      drawer.setAttribute("aria-hidden", open ? "false" : "true");
-    }
-
-    btn.addEventListener("click", function () {
-      setOpen(!drawer.classList.contains("is-open"));
-    });
-
-    drawer.querySelectorAll("a, [data-close-drawer]").forEach(function (el) {
-      el.addEventListener("click", function () {
-        setOpen(false);
-      });
-    });
-
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") setOpen(false);
-    });
-  }
-
-  function initQuickSearch() {
-    var triggers = document.querySelectorAll("[data-open-search]");
-    var modal = document.getElementById("quick-search-modal");
-    var input = document.getElementById("quick-search-input");
-    var emptyMsg = document.getElementById("search-empty-state");
-    if (!modal || !input) return;
-
-    var items = Array.prototype.slice.call(
-      modal.querySelectorAll("[data-search-item]")
-    );
-    var groups = Array.prototype.slice.call(
-      modal.querySelectorAll("[data-search-group]")
-    );
-
-    function filterResults() {
-      var q = Core ? Core.normalizePersian(input.value) : input.value.trim().toLowerCase();
-      var totalVisible = 0;
-
-      groups.forEach(function (group) {
-        var groupVisible = 0;
-        group.querySelectorAll("[data-search-item]").forEach(function (item) {
-          var haystack = Core
-            ? Core.normalizePersian(item.getAttribute("data-search-text") || item.textContent)
-            : (item.getAttribute("data-search-text") || item.textContent).toLowerCase();
-          var match = !q || haystack.indexOf(q) !== -1;
-          item.hidden = !match;
-          if (match) {
-            groupVisible += 1;
-            totalVisible += 1;
-          }
-        });
-        group.hidden = groupVisible === 0;
-      });
-
-      if (emptyMsg) {
-        emptyMsg.hidden = totalVisible > 0;
-      }
-    }
-
-    function openSearch() {
-      if (Core) Core.openModal("quick-search-modal");
-      filterResults();
-    }
-
-    triggers.forEach(function (btn) {
-      btn.addEventListener("click", openSearch);
-    });
-
-    input.addEventListener("input", filterResults);
-
-    document.addEventListener("keydown", function (e) {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        openSearch();
-      }
-    });
-
-    items.forEach(function (item) {
-      if (item.hasAttribute("data-article-trigger")) {
-        item.addEventListener("click", function () {
-          if (Core) Core.closeModal("quick-search-modal");
-        });
-      }
-    });
-  }
-
-  function initArticleReader() {
-    var modal = document.getElementById("article-reader-modal");
-    if (!modal) return;
-
-    var barProgress = document.getElementById("reader-scroll-progress");
-    var scrollBody = document.getElementById("reader-scroll-body");
-    var badgeEl = document.getElementById("reader-badge");
-    var deputyEl = document.getElementById("reader-deputy");
-    var dateEl = document.getElementById("reader-date");
-    var readTimeEl = document.getElementById("reader-readtime");
-    var titleEl = document.getElementById("reader-title");
-    var excerptEl = document.getElementById("reader-excerpt");
-    var mediaEl = document.getElementById("reader-media");
-    var mediaTagEl = document.getElementById("reader-media-tag");
-    var mediaCaptionEl = document.getElementById("reader-media-caption");
-    var pContainer = document.getElementById("reader-paragraphs");
-    var pNodes = pContainer
-      ? Array.prototype.slice.call(pContainer.querySelectorAll("[data-reader-p]"))
-      : [];
-    var ctaBox = document.getElementById("reader-cta-box");
-    var ctaTitle = document.getElementById("reader-cta-title");
-    var ctaLink = document.getElementById("reader-cta-link");
-    var copyBtn = document.getElementById("reader-copy-link");
-
-    var currentArticleId = "";
-
-    function openArticle(sourceEl) {
-      var ds = sourceEl.dataset;
-      currentArticleId = ds.id || "";
-
-      if (badgeEl) badgeEl.textContent = ds.category || "خبر";
-      if (deputyEl) deputyEl.textContent = ds.deputyName || "";
-      if (dateEl) dateEl.textContent = ds.date || "";
-      if (readTimeEl) readTimeEl.textContent = ds.readTime || "۳ دقیقه مطالعه";
-      if (titleEl) titleEl.textContent = ds.title || "";
-      if (excerptEl) excerptEl.textContent = ds.excerpt || "";
-      if (mediaTagEl) mediaTagEl.textContent = ds.category || "گزارش تصویری";
-      if (mediaCaptionEl) mediaCaptionEl.textContent = ds.mediaCaption || ds.title || "";
-
-      if (mediaEl) {
-        mediaEl.className = "arch-frame reader-media arch-frame--" + (ds.tone || "media");
-      }
-
-      var parts = (ds.body || ds.excerpt || "").split("||").map(function (s) {
-        return s.trim();
-      }).filter(Boolean);
-
-      pNodes.forEach(function (node, idx) {
-        if (idx < parts.length) {
-          node.textContent = parts[idx];
-          node.hidden = false;
-        } else {
-          node.textContent = "";
-          node.hidden = true;
-        }
-      });
-
-      if (ctaBox && ctaTitle && ctaLink) {
-        if (ds.ctaHref) {
-          ctaBox.hidden = false;
-          ctaTitle.textContent = ds.ctaLabel || "تکمیل فرم یا ثبت‌نام مرتبط";
-          ctaLink.setAttribute("href", ds.ctaHref);
-        } else {
-          ctaBox.hidden = true;
-        }
-      }
-
-      if (scrollBody) scrollBody.scrollTop = 0;
-      if (barProgress) barProgress.style.transform = "scaleX(0)";
-      if (Core) Core.openModal("article-reader-modal");
-    }
-
-    document.querySelectorAll("[data-article-trigger]").forEach(function (el) {
-      el.addEventListener("click", function () {
-        openArticle(el);
-      });
-      el.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openArticle(el);
-        }
-      });
-    });
-
-    if (scrollBody && barProgress) {
-      scrollBody.addEventListener("scroll", function () {
-        var max = Math.max(1, scrollBody.scrollHeight - scrollBody.clientHeight);
-        var ratio = Math.min(1, Math.max(0, scrollBody.scrollTop / max));
-        barProgress.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
-      }, { passive: true });
-    }
-
-    if (copyBtn) {
-      copyBtn.addEventListener("click", function () {
-        var url = window.location.origin + window.location.pathname.replace(/[^/]*$/, "news.html");
-        if (currentArticleId) url += "?article=" + encodeURIComponent(currentArticleId);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(function () {
-            if (Core) Core.showToast("لینک خبر در حافظه کپی شد.");
-          }).catch(function () {
-            if (Core) Core.showToast("امکان کپی خودکار لینک نبود.");
-          });
-        } else if (Core) {
-          Core.showToast("آدرس خبر: " + url);
-        }
-      });
-    }
-
-    window.BasijNav = window.BasijNav || {};
-    window.BasijNav.openArticle = openArticle;
-  }
-
-  function initNavigation() {
-    initHeaderScroll();
-    initMegaMenu();
-    initMobileDrawer();
-    initQuickSearch();
-    initArticleReader();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initNavigation);
-  } else {
-    initNavigation();
-  }
-})();
+function quickURL(target) {
+  return routeURL(target === "deputies" ? { name: "home", section: "deputies-showcase" } : { name: target });
+}
+function quickNavigate(target) {
+  if (target === "search") showSearch();
+  else location.assign(quickURL(target));
+}
+function closeMenus() {
+  change("header", "megaOpen")(false);
+  change("header", "mobileOpen")(false);
+}
+function replay() {
+  if (route.name === "home") moveToTop();
+  else location.assign("index.html");
+}
+mount("header", () =>
+  HorizontalNavbar({
+    route,
+    deputies: store.deputies,
+    openFormsCount: openFormCount(),
+    onNavigate,
+    onOpenSearch: () => {
+      closeMenus();
+      showSearch();
+    },
+    onReplayCurtain: replay,
+  }),
+);
+mount(
+  "dock",
+  () =>
+    VerticalQuickRail({ route, openFormsCount: openFormCount(), searchOpen, onQuickNavigate: quickNavigate }),
+  updateProgress,
+);
+document.addEventListener("pointerdown", (e) => {
+  if (!e.target.closest("[data-mega]")) change("header", "megaOpen")(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeMenus();
+});
+document.addEventListener("click", (event) => {
+  if (event.target.closest("#header a")) closeMenus();
+});
+function updateProgress() {
+  const progress = Math.max(
+    0,
+    Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)),
+  );
+  document.documentElement.style.setProperty("--scroll", progress);
+  document
+    .querySelector("#dock [stroke-dashoffset]")
+    ?.setAttribute("stroke-dashoffset", 2 * Math.PI * 19 * (1 - progress));
+}
+function trackPage() {
+  change("header", "scrolled")(scrollY > 36);
+  change("dock", "showScrollTop")(scrollY > 240);
+  updateProgress();
+}
+addEventListener("scroll", trackPage, { passive: true });
+addEventListener("resize", trackPage, { passive: true });
+trackPage();

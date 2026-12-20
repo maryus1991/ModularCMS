@@ -1,387 +1,409 @@
-/* ==========================================================================
-   Basij Isfahan MPA — Forms & Surveys Portal Controller
-   Filter by kind, multi-step studio, validation, file selection,
-   tracking code generation, sessionStorage persistence, and <template>
-   cloning for custom forms published from Admin Dashboard.
-   ========================================================================== */
-(function () {
-  "use strict";
+(() => {
+  function FormsPortalView({
+    forms,
+    deputies,
+    initialFormId,
+    initialFilter = "all",
+    onNavigate,
+    onSubmitForm,
+  }) {
+    const selectedFormId = initial("page", "selectedFormId", initialFormId ?? null);
+    const setSelectedFormId = change("page", "selectedFormId");
+    const filterKind = initial("page", "filterKind", initialFilter);
+    const setFilterKind = change("page", "filterKind");
+    const stepIdx = initial("page", "stepIdx", 0);
+    const setStepIdx = change("page", "stepIdx");
+    const direction = initial("page", "direction", 1);
+    const setDirection = change("page", "direction");
+    const answers = initial("page", "answers", {});
+    const setAnswers = change("page", "answers");
+    const errors = initial("page", "errors", {});
+    const setErrors = change("page", "errors");
+    const submittedCode = initial("page", "submittedCode", null);
+    const setSubmittedCode = change("page", "submittedCode");
 
-  var Core = window.BasijCore;
-  var STORAGE_SUBMISSIONS = "basij-demo-submissions";
-  var STORAGE_CUSTOM_FORMS = "basij-demo-forms";
-
-  function initCustomFormsFromSession(grid) {
-    if (!Core || !grid) return;
-    var tpl = document.getElementById("tpl-custom-form-card");
-    if (!tpl || !("content" in tpl)) return;
-
-    var customForms = Core.readSessionJson(STORAGE_CUSTOM_FORMS, []);
-    if (!Array.isArray(customForms) || !customForms.length) return;
-
-    customForms.forEach(function (form) {
-      var frag = tpl.content.cloneNode(true);
-      var card = frag.querySelector("[data-form-card]");
-      if (card) {
-        card.setAttribute("data-kind", form.kind || "survey");
-        card.setAttribute("data-custom-id", form.id || "");
-      }
-      var titleEl = frag.querySelector("[data-tpl-title]");
-      if (titleEl) titleEl.textContent = form.title || "فرم جدید";
-      var descEl = frag.querySelector("[data-tpl-desc]");
-      if (descEl) descEl.textContent = form.description || "فرم ایجادشده در پنل مدیریت دمو";
-      var kindEl = frag.querySelector("[data-tpl-kind]");
-      if (kindEl) kindEl.textContent = form.kind === "registration" ? "ثبت‌نام" : "نظرسنجی";
-      var countEl = frag.querySelector("[data-tpl-count]");
-      if (countEl) {
-        var cnt = Array.isArray(form.fields) ? form.fields.length : 0;
-        countEl.textContent = Core.toPersianDigits(cnt) + " پرسش";
-      }
-      var btn = frag.querySelector("[data-open-custom-form]");
-      if (btn) {
-        btn.addEventListener("click", function () {
-          openDynamicCustomForm(form);
+    const activeForm = (() => forms.find((f) => f.id === selectedFormId) ?? null)();
+    const stepGroups = (() => (activeForm ? groupFieldsByStep(activeForm.fields) : []))();
+    const visibleForms = (() => {
+      return forms.filter((f) => (filterKind === "all" ? true : f.kind === filterKind));
+    })();
+    const openForm = (form) => {
+      const status = computePortalFormStatus(form);
+      if (status !== "باز") return;
+      selectForm(form.id);
+      setSelectedFormId(form.id);
+      setStepIdx(0);
+      setDirection(1);
+      setAnswers({});
+      setErrors({});
+      setSubmittedCode(null);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    const setAnswerValue = (fieldId, value) => {
+      setAnswers((prev) => ({ ...prev, [fieldId]: value }));
+      if (errors[fieldId]) {
+        setErrors((prev) => {
+          const next = { ...prev };
+          delete next[fieldId];
+          return next;
         });
       }
-      grid.appendChild(frag);
-    });
-  }
-
-  function openDynamicCustomForm(form) {
-    var indexView = document.getElementById("forms-index-view");
-    var studioWrap = document.getElementById("forms-studio-view");
-    var customPanel = document.getElementById("custom-form-studio");
-    var fieldContainer = document.getElementById("custom-form-fields");
-    var fieldTpl = document.getElementById("tpl-custom-field");
-    var titleEl = document.getElementById("custom-form-title");
-    var descEl = document.getElementById("custom-form-desc");
-    var submitBtn = document.getElementById("custom-form-submit");
-    var successBox = document.getElementById("custom-form-success");
-    var formEl = document.getElementById("custom-form-el");
-    var codeEl = document.getElementById("custom-tracking-code");
-    if (!customPanel || !fieldContainer || !fieldTpl) return;
-
-    document.querySelectorAll("[data-form-studio]").forEach(function (p) {
-      p.hidden = true;
-    });
-    if (indexView) indexView.hidden = true;
-    if (studioWrap) studioWrap.hidden = false;
-    customPanel.hidden = false;
-    if (successBox) successBox.hidden = true;
-    if (formEl) formEl.hidden = false;
-
-    if (titleEl) titleEl.textContent = form.title || "فرم جدید";
-    if (descEl) descEl.textContent = form.description || "";
-
-    while (fieldContainer.firstChild) {
-      fieldContainer.removeChild(fieldContainer.firstChild);
-    }
-
-    (form.fields || []).forEach(function (f, idx) {
-      var frag = fieldTpl.content.cloneNode(true);
-      var label = frag.querySelector("label");
-      var input = frag.querySelector("input");
-      var inputId = "custom-q-" + idx;
-      if (label) {
-        label.setAttribute("for", inputId);
-        label.textContent = f.label || "پرسش " + Core.toPersianDigits(idx + 1);
+    };
+    const toggleMultiOption = (fieldId, option) => {
+      const current = Array.isArray(answers[fieldId]) ? answers[fieldId] : [];
+      const next = current.includes(option) ? current.filter((v) => v !== option) : [...current, option];
+      setAnswerValue(fieldId, next);
+    };
+    const handleNextOrSubmit = () => {
+      if (!activeForm || computePortalFormStatus(activeForm) !== "باز") return;
+      const currentFields = stepGroups[stepIdx] ?? [];
+      const stepErrors = validateFormStepFields(currentFields, answers);
+      if (Object.keys(stepErrors).length > 0) {
+        setErrors(stepErrors);
+        return;
       }
-      if (input) {
-        input.id = inputId;
-        input.name = f.label || inputId;
-        input.required = Boolean(f.required);
-        input.type = f.type === "phone" ? "tel" : f.type === "number" ? "number" : "text";
-        input.placeholder = f.placeholder || "پاسخ خود را وارد کنید";
+      if (stepIdx < stepGroups.length - 1) {
+        setDirection(1);
+        setStepIdx((s) => s + 1);
+        return;
       }
-      fieldContainer.appendChild(frag);
-    });
-
-    if (submitBtn && formEl) {
-      formEl.onsubmit = function (e) {
-        e.preventDefault();
-        var answers = {};
-        fieldContainer.querySelectorAll("input").forEach(function (inp) {
-          answers[inp.name] = inp.value.trim();
-        });
-        var code = Core.generateTrackingCode("FRM");
-        var list = Core.readSessionJson(STORAGE_SUBMISSIONS, []);
-        list.unshift({
-          id: "sub-" + Date.now(),
-          formId: form.id,
-          formTitle: form.title,
-          applicant: answers["نام و نام خانوادگی"] || Object.values(answers)[0] || "کاربر مهمان",
-          code: code,
-          date: Core.formatJalaliDate(new Date().toISOString()),
-          status: "بررسی‌نشده",
-          answers: answers
-        });
-        Core.writeSessionJson(STORAGE_SUBMISSIONS, list);
-        if (codeEl) codeEl.textContent = code;
-        formEl.hidden = true;
-        if (successBox) successBox.hidden = false;
-        Core.showToast("پاسخ شما با موفقیت ثبت شد.");
-      };
-    }
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function validateStep(stepEl) {
-    var alertBox = stepEl.closest("[data-form-studio]").querySelector("[data-studio-alert]");
-    var errors = [];
-    stepEl.querySelectorAll("[data-field-group]").forEach(function (group) {
-      var errEl = group.querySelector("[data-field-error]");
-      if (errEl) {
-        errEl.textContent = "";
-        errEl.hidden = true;
-      }
-      var rule = group.getAttribute("data-validate") || "";
-      var required = group.getAttribute("data-required") === "true";
-      var controls = Array.prototype.slice.call(
-        group.querySelectorAll("input, select, textarea")
+      const code = generateTrackingCode();
+      const respondentLabel = activeForm.anonymous
+        ? "پاسخ‌دهنده بدون نام"
+        : String(answers.fullName || "ثبت‌نامی جدید");
+      const campus = String(answers.campus || "تعیین‌نشده");
+      onSubmitForm({
+        formId: activeForm.id,
+        trackingCode: code,
+        respondentLabel,
+        campus,
+        answers: canonicalAnswers(answers),
+      });
+      setSubmittedCode(code);
+      setAnswers({});
+    };
+    const handleBackStep = () => {
+      if (stepIdx === 0) return;
+      setDirection(-1);
+      setStepIdx((s) => s - 1);
+    };
+    const renderField = (field) => {
+      const val = answers[field.id];
+      const error = errors[field.id];
+      return cloneBlock(
+        "tpl-forms-portal-field",
+        [{ identity: field.id }, { for: `field-${field.id}` }],
+        [
+          field.label,
+          field.required && cloneBlock("tpl-forms-portal-required"),
+          !field.required && cloneBlock("tpl-forms-portal-optional"),
+          field.type === "text" &&
+            cloneBlock("tpl-forms-portal-text", [
+              {
+                id: `field-${field.id}`,
+                value: String(val ?? ""),
+                onChange: (e) => setAnswerValue(field.id, e.target.value),
+                placeholder: field.placeholder ?? "پاسخ خود را بنویسید...",
+                class: `obsidian-input h-12 w-full rounded-xl px-4 text-[14.5px] ${error ? "!border-[#F87171]" : ""}`,
+              },
+            ]),
+          field.type === "textarea" &&
+            cloneBlock("tpl-forms-portal-textarea", [
+              {
+                id: `field-${field.id}`,
+                value: String(val ?? ""),
+                onChange: (e) => setAnswerValue(field.id, e.target.value),
+                placeholder: field.placeholder ?? "توضیحات خود را وارد کنید...",
+                class: `obsidian-input w-full rounded-xl p-4 text-[14.5px] leading-[1.85] ${error ? "!border-[#F87171]" : ""}`,
+              },
+            ]),
+          field.type === "single" &&
+            cloneBlock(
+              "tpl-forms-portal-single",
+              [{ "aria-label": field.label }],
+              [
+                (field.options ?? []).map((opt) => {
+                  const selected = val === opt;
+                  return cloneBlock(
+                    "tpl-forms-portal-radio",
+                    [
+                      {
+                        identity: opt,
+                        "aria-checked": selected,
+                        onClick: () => setAnswerValue(field.id, opt),
+                        class: `flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-right text-[13.5px] font-semibold transition-all duration-200 hover:-translate-y-0.5 ${selected ? "border-[#7C82F8] bg-[linear-gradient(135deg,rgba(59,59,133,0.9)_0%,rgba(35,101,53,0.85)_100%)] text-white shadow-[0_14px_30px_-14px_rgba(59,59,133,0.65)]" : "border-white/12 bg-white/[0.05] text-slate-200 hover:border-white/30 hover:bg-white/[0.09] hover:text-white"}`,
+                      },
+                      {
+                        class: `flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selected ? "border-white bg-white text-[#3B3B85]" : "border-white/30"}`,
+                      },
+                    ],
+                    [opt, selected && Check({ className: "h-3 w-3 stroke-[3]" })],
+                  );
+                }),
+              ],
+            ),
+          field.type === "multi" &&
+            cloneBlock(
+              "tpl-forms-portal-multi",
+              [{ "aria-label": field.label }],
+              [
+                (field.options ?? []).map((opt) => {
+                  const selected = Array.isArray(val) && val.includes(opt);
+                  return cloneBlock(
+                    "tpl-forms-portal-checkbox",
+                    [
+                      {
+                        identity: opt,
+                        "aria-checked": selected,
+                        onClick: () => toggleMultiOption(field.id, opt),
+                        class: `flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-right text-[13.5px] font-semibold transition-all duration-200 hover:-translate-y-0.5 ${selected ? "border-[#34D399] bg-[linear-gradient(135deg,rgba(35,101,53,0.9)_0%,rgba(59,59,133,0.85)_100%)] text-white shadow-[0_14px_30px_-14px_rgba(35,101,53,0.6)]" : "border-white/12 bg-white/[0.05] text-slate-200 hover:border-white/30 hover:bg-white/[0.09] hover:text-white"}`,
+                      },
+                      {
+                        class: `flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${selected ? "border-white bg-white text-[#236535]" : "border-white/30"}`,
+                      },
+                    ],
+                    [opt, selected && Check({ className: "h-3 w-3 stroke-[3]" })],
+                  );
+                }),
+              ],
+            ),
+          field.type === "rating" &&
+            cloneBlock(
+              "tpl-forms-portal-rating",
+              [{ "aria-label": field.label }],
+              [
+                [1, 2, 3, 4, 5].map((num) => {
+                  const selected = val === num;
+                  return cloneBlock(
+                    "tpl-forms-portal-score",
+                    [
+                      {
+                        identity: num,
+                        "aria-checked": selected,
+                        onClick: () => setAnswerValue(field.id, num),
+                        class: `flex h-12 flex-1 items-center justify-center rounded-xl border text-[15px] font-extrabold tabular-nums transition-all ${selected ? "border-[#7C82F8] bg-[linear-gradient(135deg,#3B3B85,#236535)] text-white shadow-md -translate-y-0.5" : "border-white/12 bg-white/[0.05] text-slate-200 hover:border-white/35 hover:text-white"}`,
+                      },
+                    ],
+                    [toPersianDigits(num)],
+                  );
+                }),
+              ],
+            ),
+          field.type === "file" &&
+            cloneBlock(
+              "tpl-forms-portal-attachment",
+              [
+                { for: `field-${field.id}` },
+                {
+                  id: `field-${field.id}`,
+                  onChange: (e) => {
+                    const file = e.target.files?.[0];
+                    if (file) setAnswerValue(field.id, file.name);
+                  },
+                },
+              ],
+              [
+                FileUp({ className: "h-6 w-6 text-[#7C82F8]" }),
+                val ? `فایل انتخاب‌شده: ${String(val)}` : "برای انتخاب فایل کلیک کنید (حالت نمایشی)",
+              ],
+            ),
+          error && cloneBlock("tpl-forms-portal-error", [], [error]),
+        ],
       );
-      var msg = "";
-
-      var first = controls[0];
-      if (!first) return;
-
-      if (first.type === "radio") {
-        var checkedRadio = controls.some(function (c) { return c.checked; });
-        if (required && !checkedRadio) msg = "انتخاب یکی از گزینه‌ها الزامی است.";
-      } else if (first.type === "checkbox") {
-        var checkedBox = controls.some(function (c) { return c.checked; });
-        if (required && !checkedBox) msg = "حداقل یک گزینه را انتخاب کنید.";
-      } else if (first.type === "hidden" && group.hasAttribute("data-rating-group")) {
-        if (required && !first.value) msg = "لطفاً امتیاز خود را انتخاب کنید.";
-      } else if (first.type === "file") {
-        if (required && (!first.files || !first.files.length)) {
-          msg = "بارگذاری فایل الزامی است.";
-        }
-      } else {
-        var val = first.value.trim();
-        if (required && !val) {
-          msg = "تکمیل این فیلد الزامی است.";
-        } else if (val && rule === "phone" && Core && !Core.validateIranianPhone(val)) {
-          msg = "شماره همراه باید ۱۱ رقم و با ۰۹ شروع شود.";
-        } else if (val && rule === "studentId" && Core && !Core.validateStudentId(val)) {
-          msg = "شماره دانشجویی باید بین ۷ تا ۱۲ رقم باشد.";
-        }
-      }
-
-      if (msg) {
-        errors.push(msg);
-        if (errEl) {
-          errEl.textContent = msg;
-          errEl.hidden = false;
-        }
-        first.classList.add("is-error");
-      } else {
-        first.classList.remove("is-error");
-      }
-    });
-
-    if (alertBox) {
-      if (errors.length) {
-        alertBox.textContent =
-          "لطفاً " + (Core ? Core.toPersianDigits(errors.length) : errors.length) +
-          " مورد مشخص‌شده را اصلاح کنید.";
-        alertBox.hidden = false;
-      } else {
-        alertBox.hidden = true;
-      }
-    }
-    return errors.length === 0;
+    };
+    const progressPct = stepGroups.length > 0 ? Math.round(((stepIdx + 1) / stepGroups.length) * 100) : 0;
+    return cloneBlock(
+      "tpl-forms-portal-portal",
+      [],
+      [
+        !activeForm
+          ? /* PORTAL INDEX */
+            cloneBlock(
+              "tpl-forms-portal-catalog",
+              [],
+              [
+                Lock({ className: "h-3.5 w-3.5" }),
+                [
+                  { id: "all", label: "همه" },
+                  { id: "registration", label: "ثبت‌نام دوره و اردو" },
+                  { id: "survey", label: "پرسشنامه و نظرسنجی" },
+                ].map((tab) => {
+                  const active = filterKind === tab.id;
+                  return cloneBlock(
+                    "tpl-forms-portal-filter",
+                    [
+                      {
+                        identity: tab.id,
+                        onClick: () => setFilterKind(tab.id),
+                        class: `relative rounded-lg px-4 py-2 text-[12.5px] font-semibold transition-colors whitespace-nowrap ${active ? "text-white" : "text-slate-300 hover:text-white"}`,
+                      },
+                    ],
+                    [active && cloneBlock("tpl-forms-portal-highlight"), tab.label],
+                  );
+                }),
+                visibleForms.map((form) => {
+                  const status = computePortalFormStatus(form);
+                  const dep = deputies.find((d) => d.slug === form.deputySlug);
+                  const isOpen = status === "باز";
+                  return cloneBlock(
+                    "tpl-forms-portal-card",
+                    [
+                      {
+                        identity: form.id,
+                        class: `border-beam-card liquid-glass-card flex h-full flex-col rounded-2xl p-4 sm:p-6 transition-all duration-200 ${isOpen ? "hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.07]" : "opacity-65"}`,
+                      },
+                      {
+                        class: `font-bold ${status === "باز" ? "text-[#34D399]" : status === "به‌زودی" ? "text-[#7C82F8]" : "text-slate-400"}`,
+                      },
+                      {
+                        disabled: !isOpen,
+                        onClick: () => openForm(form),
+                        class: `inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl text-[13px] font-bold transition-colors ${isOpen ? "bg-[linear-gradient(135deg,#3B3B85,#236535)] text-white hover:brightness-110" : "border border-white/10 bg-white/[0.04] text-slate-400 cursor-not-allowed"}`,
+                      },
+                    ],
+                    [
+                      status,
+                      form.kind === "survey" ? "پرسشنامه" : "ثبت‌نام",
+                      form.title,
+                      form.subtitle,
+                      dep?.shortName,
+                      Clock({ className: "h-3 w-3" }),
+                      toPersianDigits(form.estimatedMinutes),
+                      isOpen
+                        ? form.kind === "survey"
+                          ? "شروع پرسشنامه"
+                          : "تکمیل فرم ثبت‌نام"
+                        : status === "به‌زودی"
+                          ? "به‌زودی فعال می‌شود"
+                          : "مهلت به پایان رسیده",
+                      isOpen && ArrowLeft({ className: "h-4 w-4" }),
+                      isOpen &&
+                        cloneBlock(
+                          "tpl-forms-portal-status",
+                          [],
+                          [formatDeadlineCountdown(form.deadlineISO)],
+                        ),
+                    ],
+                  );
+                }),
+              ],
+            )
+          : submittedCode
+            ? /* SUCCESS CONFIRMATION SCREEN */
+              cloneBlock(
+                "tpl-forms-portal-receipt",
+                [
+                  {
+                    onClick: () => {
+                      selectForm(null);
+                      setSelectedFormId(null);
+                      setSubmittedCode(null);
+                    },
+                  },
+                  { href: routeURL({ name: "home" }) },
+                ],
+                [
+                  MinimalPointedArchSVG({
+                    animateDraw: true,
+                    solidColor: "#34D399",
+                    strokeWidth: 1.2,
+                    className:
+                      "pointer-events-none absolute inset-2 h-[calc(100%-16px)] w-[calc(100%-16px)] opacity-35",
+                  }),
+                  submittedCode,
+                ],
+              )
+            : cloneBlock(
+                "tpl-forms-portal-wizard",
+                [
+                  {
+                    onClick: () => {
+                      selectForm(null);
+                      setSelectedFormId(null);
+                    },
+                  },
+                  { progress: progressPct },
+                  {
+                    disabled: stepIdx === 0,
+                    onClick: handleBackStep,
+                    class: `inline-flex h-11 items-center gap-1.5 rounded-xl px-4 text-[13.5px] font-semibold transition-colors ${stepIdx === 0 ? "text-slate-600 cursor-not-allowed" : "border border-white/15 bg-white/[0.06] text-white hover:border-white/35 hover:bg-white/[0.12]"}`,
+                  },
+                  { onClick: handleNextOrSubmit },
+                ],
+                [
+                  ArrowRight({ className: "h-4 w-4" }),
+                  activeForm.kind === "survey" ? "پرسشنامه بدون نام" : "ثبت‌نام مستقیم",
+                  toPersianDigits(stepIdx + 1),
+                  toPersianDigits(stepGroups.length),
+                  activeForm.title,
+                  activeForm.subtitle,
+                  [
+                    cloneBlock(
+                      "tpl-forms-portal-step",
+                      [{ identity: stepIdx, step: direction }],
+                      [(stepGroups[stepIdx] ?? []).map(renderField)],
+                    ),
+                  ],
+                  ArrowRight({ className: "h-4 w-4" }),
+                  stepIdx < stepGroups.length - 1
+                    ? [cloneBlock("tpl-forms-portal-next"), ArrowLeft({ className: "h-4 w-4" })]
+                    : [Sparkles({ className: "h-4 w-4" }), cloneBlock("tpl-forms-portal-submit")],
+                ],
+              ),
+      ],
+    );
   }
 
-  function bindStudio(studio) {
-    var form = studio.querySelector("form");
-    var steps = Array.prototype.slice.call(studio.querySelectorAll("[data-step]"));
-    var progressFill = studio.querySelector("[data-progress-fill]");
-    var stepLabel = studio.querySelector("[data-step-label]");
-    var pctLabel = studio.querySelector("[data-pct-label]");
-    var nextBtns = studio.querySelectorAll("[data-step-next]");
-    var prevBtns = studio.querySelectorAll("[data-step-prev]");
-    var successBox = studio.querySelector("[data-studio-success]");
-    var trackingEl = studio.querySelector("[data-tracking-code]");
-    var currentStep = 0;
-
-    function updateStepView() {
-      steps.forEach(function (s, idx) {
-        s.hidden = idx !== currentStep;
-      });
-      var pct = Math.round(((currentStep + 1) / Math.max(1, steps.length)) * 100);
-      if (progressFill) progressFill.style.width = pct + "%";
-      if (stepLabel && Core) {
-        stepLabel.textContent =
-          "گام " + Core.toPersianDigits(currentStep + 1) +
-          " از " + Core.toPersianDigits(steps.length);
-      }
-      if (pctLabel && Core) {
-        pctLabel.textContent = Core.toPersianDigits(pct) + "٪";
-      }
-    }
-
-    /* Rating Buttons */
-    studio.querySelectorAll("[data-rating-group]").forEach(function (group) {
-      var hiddenInput = group.querySelector("input[type='hidden']");
-      var buttons = Array.prototype.slice.call(group.querySelectorAll("[data-rating-val]"));
-      buttons.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var val = btn.getAttribute("data-rating-val") || "";
-          if (hiddenInput) hiddenInput.value = val;
-          buttons.forEach(function (b) {
-            b.classList.toggle("is-selected", b === btn);
-          });
-        });
-      });
-    });
-
-    /* File Input Display */
-    studio.querySelectorAll("input[type='file']").forEach(function (input) {
-      input.addEventListener("change", function () {
-        var box = input.closest(".file-drop");
-        var nameEl = box ? box.querySelector("[data-file-name]") : null;
-        if (nameEl) {
-          nameEl.textContent =
-            input.files && input.files.length
-              ? "فایل انتخاب‌شده: " + input.files[0].name
-              : "هنوز فایلی انتخاب نشده است";
-        }
-      });
-    });
-
-    nextBtns.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        if (validateStep(steps[currentStep])) {
-          currentStep = Math.min(steps.length - 1, currentStep + 1);
-          updateStepView();
-          window.scrollTo({ top: 120, behavior: "smooth" });
-        }
-      });
-    });
-
-    prevBtns.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        currentStep = Math.max(0, currentStep - 1);
-        updateStepView();
-      });
-    });
-
-    if (form) {
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-        if (!validateStep(steps[currentStep])) return;
-
-        var data = new FormData(form);
-        var answers = {};
-        data.forEach(function (v, k) {
-          if (v instanceof File) {
-            answers[k] = v.name || "بدون فایل";
-          } else if (answers[k]) {
-            answers[k] = answers[k] + "، " + String(v);
-          } else {
-            answers[k] = String(v);
-          }
-        });
-
-        var prefix = studio.getAttribute("data-form-prefix") || "BSJ";
-        var code = Core ? Core.generateTrackingCode(prefix) : prefix + "-100420";
-        if (trackingEl) trackingEl.textContent = code;
-
-        if (Core) {
-          var existing = Core.readSessionJson(STORAGE_SUBMISSIONS, []);
-          existing.unshift({
-            id: "sub-" + Date.now(),
-            formId: studio.getAttribute("data-form-studio"),
-            formTitle: studio.getAttribute("data-form-title") || "فرم ثبت‌نام",
-            applicant: answers["fullName"] || answers["name"] || "دانشجوی شرکت‌کننده",
-            code: code,
-            date: Core.formatJalaliDate(new Date().toISOString()),
-            status: "بررسی‌نشده",
-            answers: answers
-          });
-          Core.writeSessionJson(STORAGE_SUBMISSIONS, existing);
-          Core.showToast("اطلاعات شما با موفقیت ثبت شد. کد رهگیری: " + code);
-        }
-
-        form.hidden = true;
-        if (successBox) successBox.hidden = false;
-        window.scrollTo({ top: 120, behavior: "smooth" });
-      });
-    }
-
-    updateStepView();
+  function canonicalAnswers(answers) {
+    const clean = (s) => String(s).trim().replace(/[يى]/g, "ی").replace(/ك/g, "ک");
+    return Object.fromEntries(
+      Object.entries(answers).map(([key, v]) => [
+        key,
+        typeof v === "string"
+          ? ["studentId", "phone"].includes(key)
+            ? toLatinDigits(clean(v))
+            : clean(v)
+          : v,
+      ]),
+    );
   }
-
-  function initFormsPortal() {
-    var indexView = document.getElementById("forms-index-view");
-    var studioView = document.getElementById("forms-studio-view");
-    var grid = document.getElementById("portal-forms-grid");
-    var filterTabs = Array.prototype.slice.call(document.querySelectorAll("[data-forms-filter]"));
-    var studios = Array.prototype.slice.call(document.querySelectorAll("[data-form-studio]"));
-
-    initCustomFormsFromSession(grid);
-
-    function applyFilter(kind) {
-      filterTabs.forEach(function (t) {
-        t.classList.toggle("is-active", t.getAttribute("data-forms-filter") === kind);
-      });
-      if (!grid) return;
-      grid.querySelectorAll("[data-form-card]").forEach(function (card) {
-        var cKind = card.getAttribute("data-kind") || "";
-        card.hidden = !(kind === "all" || cKind === kind);
-      });
-    }
-
-    function openStudio(formId) {
-      var target = studios.find(function (s) {
-        return s.getAttribute("data-form-studio") === formId;
-      });
-      if (!target) return;
-      if (indexView) indexView.hidden = true;
-      if (studioView) studioView.hidden = false;
-      studios.forEach(function (s) {
-        s.hidden = s !== target;
-      });
-      var custom = document.getElementById("custom-form-studio");
-      if (custom) custom.hidden = true;
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function backToIndex() {
-      if (studioView) studioView.hidden = true;
-      if (indexView) indexView.hidden = false;
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    filterTabs.forEach(function (tab) {
-      tab.addEventListener("click", function () {
-        applyFilter(tab.getAttribute("data-forms-filter") || "all");
-      });
+  function onSubmitForm(payload) {
+    const now = new Date();
+    store.submissions.unshift({
+      ...payload,
+      id: "s-" + now.getTime(),
+      submittedAtISO: now.toISOString(),
+      status: "در انتظار بررسی",
     });
-
-    document.querySelectorAll("[data-open-form]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        openStudio(btn.getAttribute("data-open-form"));
-      });
-    });
-
-    document.querySelectorAll("[data-back-forms]").forEach(function (btn) {
-      btn.addEventListener("click", backToIndex);
-    });
-
-    studios.forEach(bindStudio);
-
-    var params = new URLSearchParams(window.location.search);
-    var filterParam = params.get("filter");
-    if (filterParam) applyFilter(filterParam);
-    var formParam = params.get("form");
-    if (formParam) openStudio(formParam);
+    store.forms.find((f) => f.id === payload.formId).registeredCount++;
+    saveData();
+    refresh("dock");
+    refresh("header");
   }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initFormsPortal);
-  } else {
-    initFormsPortal();
+  function selectForm(id) {
+    setParam("id", id);
   }
+  const requested = query.get("id");
+  const initialFormId = store.forms.find(
+    (f) => (f.id === requested || f.id === "f-" + requested) && computePortalFormStatus(f) === "باز",
+  )?.id;
+  mount("page", () =>
+    FormsPortalView({
+      ...store,
+      initialFormId,
+      initialFilter: allowed("filter", ["all", "registration", "survey"]),
+      onNavigate,
+      onSubmitForm,
+    }),
+  );
+  byId("page").addEventListener("submit", (event) => {
+    event.preventDefault();
+    event.target.querySelector("button.kinetic-sheen-btn")?.click();
+  });
+  byId("page").addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing && event.target.matches("input[type=text]")) {
+      event.preventDefault();
+      event.target.closest("form")?.requestSubmit();
+    }
+  });
 })();
