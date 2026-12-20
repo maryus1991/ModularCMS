@@ -125,6 +125,7 @@ class DepartmentAdmin(BaseModelAdmin):
                 'id',
                 'created_at',
                 'updated_at',
+                'show_in_main_page',
             )
         }),
     )

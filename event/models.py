@@ -5,6 +5,9 @@ from django_ckeditor_5.fields import CKEditor5Field
 from django_resized import ResizedImageField
 from department.models import Department
 
+from django.core.validators import FileExtensionValidator
+from common.validators import validate_image_size
+
 # from django.db.models import (
 #     OuterRef,
 # )
@@ -18,7 +21,14 @@ class Event(BaseModel):
     location = models.CharField(max_length=200, verbose_name="محل برگذاری")
     start_date = models.CharField(max_length=200, verbose_name="زمان شروع")
     presenter = models.CharField(max_length=200, verbose_name="برگذار کننده")
-    logo = ResizedImageField(upload_to=UploadPath('event/logo'), verbose_name="لوگو")
+    logo = ResizedImageField(
+        upload_to=UploadPath('events/logo'),
+        verbose_name="لوگو",
+        validators=[
+            FileExtensionValidator(allowed_extensions=["png", "jpg", "jpeg"]),
+            validate_image_size
+        ],
+    )
     department = models.ForeignKey(Department, on_delete=models.CASCADE, related_name='events', null=True, blank=True, verbose_name="معاونت (می تواند خالی باشد)")
 
     # @classmethod
@@ -94,7 +104,14 @@ class EventComment(BaseModel):
 
 class EventGallery(BaseModel):
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='gallery', verbose_name="رویداد")
-    image = ResizedImageField(upload_to=UploadPath('event/logo'), verbose_name="عکس")
+    image = ResizedImageField(
+        upload_to=UploadPath('event/logo'),
+        verbose_name="عکس",
+        validators=[
+            FileExtensionValidator(allowed_extensions=["png", "jpg", "jpeg"]),
+            validate_image_size
+        ],
+    )
 
     class Meta:
         verbose_name_plural = "گالری"

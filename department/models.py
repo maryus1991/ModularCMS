@@ -16,6 +16,7 @@ class Department(BaseModel):
             validate_image_size
         ],
     )
+    show_in_main_page = models.BooleanField("نمایش در صفحه اصلی", default=False)
     short_description = models.CharField("توضیحات کوتاه", max_length=250)
     description = CKEditor5Field("معرفی نامه")
     parent = models.ForeignKey("self", null=True, blank=True, related_name="children", verbose_name="والد",  on_delete=models.CASCADE)
