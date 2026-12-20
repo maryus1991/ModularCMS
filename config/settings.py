@@ -40,6 +40,7 @@ INSTALLED_APPS = [
 
     # third party apps
     "django_ckeditor_5",
+    "nested_admin",
 
 
     # apps
