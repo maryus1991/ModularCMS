@@ -1,6 +1,8 @@
 from django.db import models
 from common.models import BaseModel
 from django_ckeditor_5.fields import CKEditor5Field
+
+from common.path import UploadPath
 from department.models import Department
 from event.models import Event
 
@@ -145,8 +147,8 @@ class FormField(BaseModel):
         ordering = ("sort_number", "id")
 
 class FormFieldOptions(BaseModel):
-    name = models.CharField(max_length=255 )
-    field = models.ForeignKey(FormField, on_delete=models.CASCADE, related_name="options")
+    name = models.CharField(max_length=255 , verbose_name="نام")
+    field = models.ForeignKey(FormField, on_delete=models.CASCADE, related_name="options", verbose_name="فیلد")
 
     def __str__(self):
         return f"{self.id} - {self.name} - {self.field.name} "
@@ -154,3 +156,35 @@ class FormFieldOptions(BaseModel):
     class Meta:
         verbose_name = "گزینه"
         verbose_name_plural = " گزینه ها"
+
+class FormAnswer(BaseModel):
+    field = models.ForeignKey(
+        FormField,
+        on_delete=models.CASCADE,
+        related_name="answers",
+        verbose_name="فیلد",
+    )
+
+    json = models.JSONField(
+        verbose_name="پاسخ JSON",
+        default=dict,
+        blank=True,
+    )
+
+    description = models.TextField(
+        verbose_name="توضیحات",
+        blank=True,
+    )
+
+    file = models.FileField(
+        upload_to=UploadPath("form/answers/"),
+        verbose_name="ضمیمه",
+        blank=True,
+    )
+
+    def __str__(self):
+        return f"{self.id} - {self.field.name}"
+
+    class Meta:
+        verbose_name = "پاسخ"
+        verbose_name_plural = "پاسخ‌ها"

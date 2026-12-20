@@ -1,16 +1,27 @@
 
+import json
+
+import nested_admin
+
 from django.contrib import admin
-from django.utils.html import format_html
 from django.db.models import Count
+from django.utils.html import format_html
+from django.utils.text import Truncator
 
 from common.admin import BaseModelAdmin
+
 from .models import (
     FormCategory,
     Form,
     FormField,
     FormFieldOptions,
+    FormAnswer,
 )
 
+
+# =========================================================
+# Form Category
+# =========================================================
 
 @admin.register(FormCategory)
 class FormCategoryAdmin(BaseModelAdmin):
@@ -56,12 +67,39 @@ class FormCategoryAdmin(BaseModelAdmin):
         return obj._forms_count
 
     def get_queryset(self, request):
-        return super().get_queryset(request).annotate(
-            _forms_count=Count("forms")
+        return (
+            super()
+            .get_queryset(request)
+            .annotate(_forms_count=Count("posts"))
         )
 
 
-class FormFieldInline(admin.TabularInline):
+# =========================================================
+# Form Field Options - Nested Inline
+# =========================================================
+
+class FormFieldOptionsInline(nested_admin.NestedTabularInline):
+    model = FormFieldOptions
+    extra = 0
+    min_num = 0
+
+    fields = (
+        "name",
+        "is_active",
+        "sort_number",
+    )
+
+    ordering = (
+        "sort_number",
+        "id",
+    )
+
+
+# =========================================================
+# Form Fields - Nested Inline
+# =========================================================
+
+class FormFieldInline(nested_admin.NestedStackedInline):
     model = FormField
     extra = 0
     show_change_link = True
@@ -74,11 +112,23 @@ class FormFieldInline(admin.TabularInline):
         "sort_number",
     )
 
-    ordering = ("sort_number", "id")
+    ordering = (
+        "sort_number",
+        "id",
+    )
 
+    inlines = (
+        FormFieldOptionsInline,
+    )
+
+
+# =========================================================
+# Form
+# =========================================================
 
 @admin.register(Form)
-class FormAdmin(BaseModelAdmin):
+class FormAdmin(nested_admin.NestedModelAdmin, BaseModelAdmin):
+
     list_display = (
         "name",
         "category",
@@ -88,6 +138,7 @@ class FormAdmin(BaseModelAdmin):
         "published_at",
         "finished_at",
         "fields_count",
+        "answers_count",
         "seo_status",
         "is_active",
         "is_deleted",
@@ -140,6 +191,7 @@ class FormAdmin(BaseModelAdmin):
         "created_at",
         "updated_at",
         "fields_count",
+        "answers_count",
         "seo_preview",
     )
 
@@ -174,7 +226,7 @@ class FormAdmin(BaseModelAdmin):
             )
         }),
 
-        ("بهینه‌سازی موتورهای جستجو (SEO)", {
+        ("بهینه‌سازی موتورهای جستجو", {
             "fields": (
                 "seo_title",
                 "seo_description",
@@ -187,6 +239,7 @@ class FormAdmin(BaseModelAdmin):
             "fields": (
                 "id",
                 "fields_count",
+                "answers_count",
                 "created_at",
                 "updated_at",
                 "is_active",
@@ -199,6 +252,10 @@ class FormAdmin(BaseModelAdmin):
     @admin.display(description="تعداد فیلدها", ordering="_fields_count")
     def fields_count(self, obj):
         return obj._fields_count
+
+    @admin.display(description="تعداد پاسخ‌ها", ordering="_answers_count")
+    def answers_count(self, obj):
+        return obj._answers_count
 
     @admin.display(description="وضعیت سئو")
     def seo_status(self, obj):
@@ -245,29 +302,26 @@ class FormAdmin(BaseModelAdmin):
                 "event",
             )
             .annotate(
-                _fields_count=Count("fields", distinct=True)
+                _fields_count=Count("fields", distinct=True),
+                _answers_count=Count("fields__answers", distinct=True),
             )
         )
 
 
-class FormFieldOptionsInline(admin.TabularInline):
-    model = FormFieldOptions
-    extra = 1
-    fields = (
-        "name",
-        "is_active",
-        "sort_number",
-    )
-
+# =========================================================
+# Form Field
+# =========================================================
 
 @admin.register(FormField)
-class FormFieldAdmin(BaseModelAdmin):
+class FormFieldAdmin(nested_admin.NestedModelAdmin, BaseModelAdmin):
+
     list_display = (
         "name",
         "form",
         "field_type",
         "required",
         "options_count",
+        "answers_count",
         "is_active",
         "is_deleted",
         "sort_number",
@@ -303,6 +357,7 @@ class FormFieldAdmin(BaseModelAdmin):
         "created_at",
         "updated_at",
         "options_count",
+        "answers_count",
     )
 
     inlines = (
@@ -323,6 +378,7 @@ class FormFieldAdmin(BaseModelAdmin):
             "fields": (
                 "id",
                 "options_count",
+                "answers_count",
                 "created_at",
                 "updated_at",
                 "is_active",
@@ -336,19 +392,29 @@ class FormFieldAdmin(BaseModelAdmin):
     def options_count(self, obj):
         return obj._options_count
 
+    @admin.display(description="تعداد پاسخ‌ها", ordering="_answers_count")
+    def answers_count(self, obj):
+        return obj._answers_count
+
     def get_queryset(self, request):
         return (
             super()
             .get_queryset(request)
             .select_related("form")
             .annotate(
-                _options_count=Count("options", distinct=True)
+                _options_count=Count("options", distinct=True),
+                _answers_count=Count("answers", distinct=True),
             )
         )
 
 
+# =========================================================
+# Form Field Options
+# =========================================================
+
 @admin.register(FormFieldOptions)
 class FormFieldOptionsAdmin(BaseModelAdmin):
+
     list_display = (
         "name",
         "field",
@@ -393,7 +459,134 @@ class FormFieldOptionsAdmin(BaseModelAdmin):
         return obj.field.form.name
 
     def get_queryset(self, request):
-        return super().get_queryset(request).select_related(
-            "field",
-            "field__form",
+        return (
+            super()
+            .get_queryset(request)
+            .select_related(
+                "field",
+                "field__form",
+            )
+        )
+
+
+# =========================================================
+# Form Answers
+# =========================================================
+
+@admin.register(FormAnswer)
+class FormAnswerAdmin(BaseModelAdmin):
+
+    list_display = (
+        "id",
+        "form_name",
+        "field",
+        "field_type",
+        "answer_preview",
+        "file_link",
+        "created_at",
+        "is_active",
+        "is_deleted",
+    )
+
+    list_display_links = (
+        "id",
+        "field",
+    )
+
+    list_filter = (
+        "field__form",
+        "field__field_type",
+        "is_active",
+        "is_deleted",
+        "created_at",
+    )
+
+    search_fields = (
+        "field__name",
+        "field__form__name",
+        "description",
+    )
+
+    autocomplete_fields = (
+        "field",
+    )
+
+    readonly_fields = (
+        "id",
+        "created_at",
+        "updated_at",
+        "answer_preview",
+        "file_link",
+    )
+
+    fieldsets = (
+        ("اطلاعات پاسخ", {
+            "fields": (
+                "field",
+                "json",
+                "description",
+                "file",
+            )
+        }),
+
+        ("پیش‌نمایش", {
+            "fields": (
+                "answer_preview",
+                "file_link",
+            )
+        }),
+
+        ("اطلاعات سیستمی", {
+            "fields": (
+                "id",
+                "created_at",
+                "updated_at",
+                "is_active",
+                "is_deleted",
+                "sort_number",
+            )
+        }),
+    )
+
+    @admin.display(description="فرم")
+    def form_name(self, obj):
+        return obj.field.form.name
+
+    @admin.display(description="نوع فیلد")
+    def field_type(self, obj):
+        return obj.field.get_field_type_display()
+
+    @admin.display(description="پاسخ")
+    def answer_preview(self, obj):
+        if obj.json is not None:
+            value = json.dumps(
+                obj.json,
+                ensure_ascii=False,
+            )
+        else:
+            value = obj.description or "-"
+
+        return Truncator(value).chars(150)
+
+    @admin.display(description="فایل ضمیمه")
+    def file_link(self, obj):
+        if not obj.file:
+            return "-"
+
+        try:
+            return format_html(
+                '<a href="{}" target="_blank" rel="noopener noreferrer">مشاهده فایل</a>',
+                obj.file.url,
+            )
+        except (ValueError, OSError):
+            return "-"
+
+    def get_queryset(self, request):
+        return (
+            super()
+            .get_queryset(request)
+            .select_related(
+                "field",
+                "field__form",
+            )
         )
