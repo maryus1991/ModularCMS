@@ -1,5 +1,5 @@
-from django.views.generic import DetailView
-from msilib.schema import ListView
+from django.views.generic import DetailView, ListView
+
 from .models import Department
 
 
