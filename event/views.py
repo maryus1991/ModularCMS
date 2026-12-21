@@ -1,11 +1,11 @@
-from django.views.generic import DetailView
-from msilib.schema import ListView
+from django.views.generic import DetailView, ListView
+
 from .models import Event
 
 
 class EventListView(ListView):
     """
-    Return all active departments
+    Return all active event
     """
 
     queryset = Event.active.all()
@@ -15,7 +15,7 @@ class EventListView(ListView):
 
 class EventDetailView(DetailView):
     """
-    Return the active departments object
+    Return the active event object
     """
 
     queryset = Event.active.prefetch_related( "comments", "gallery", "notifications", "goals","modules").all()
