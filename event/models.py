@@ -135,7 +135,7 @@ class EventNotification(BaseModel):
 class EventGoals(BaseModel):
     name = models.CharField("نام", max_length=255)
     short_description = models.CharField("توضیحات", max_length=500)
-    department = models.ForeignKey(Department, on_delete=models.CASCADE, verbose_name="معاونت")
+    department = models.ForeignKey(Department, on_delete=models.CASCADE, verbose_name="هدف", related_name="goals")
 
     def __str__(self):
         return f"{self.id} - {self.name} - {self.department.name}"
@@ -147,7 +147,7 @@ class EventGoals(BaseModel):
 class EventModules(BaseModel):
     title = models.CharField(max_length=255, verbose_name="عنوان")
     description = models.CharField(blank=True, verbose_name="توضیحات", max_length=500)
-    department = models.ForeignKey(Department, on_delete=models.CASCADE, verbose_name="معاونت")
+    department = models.ForeignKey(Department, on_delete=models.CASCADE, verbose_name="ماژول", related_name="modules")
 
     class Meta:
         verbose_name = "ماژول"
