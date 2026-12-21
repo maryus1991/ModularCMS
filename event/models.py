@@ -25,7 +25,7 @@ class Event(BaseModel):
         upload_to=UploadPath('events/logo'),
         verbose_name="لوگو",
         validators=[
-            FileExtensionValidator(allowed_extensions=["png", "jpg", "jpeg"]),
+            FileExtensionValidator(allowed_extensions=["png", "jpg", "jpeg", "webp"]),
             validate_image_size
         ],
     )
@@ -108,7 +108,7 @@ class EventGallery(BaseModel):
         upload_to=UploadPath('event/logo'),
         verbose_name="عکس",
         validators=[
-            FileExtensionValidator(allowed_extensions=["png", "jpg", "jpeg"]),
+            FileExtensionValidator(allowed_extensions=["png", "jpg", "jpeg", "webp"]),
             validate_image_size
         ],
     )

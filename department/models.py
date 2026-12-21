@@ -14,7 +14,7 @@ class Department(BaseModel):
         verbose_name="لوگو ( نسبت عکس باید ۱۶ به ۹ باشد و حد اکثر سایز ۵۰ کیلوبایت میباشد)",
         upload_to=UploadPath("logo/departments"),
         validators=[
-            FileExtensionValidator(allowed_extensions=["png", "jpg", "jpeg"]),
+            FileExtensionValidator(allowed_extensions=["png", "jpg", "jpeg", "webp"]),
             validate_image_size
         ],
     )

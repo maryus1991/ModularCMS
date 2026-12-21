@@ -45,7 +45,7 @@ class Site(BaseModel):
         upload_to=UploadPath("posts/logo"),
         validators=[
             FileExtensionValidator(
-                allowed_extensions=["png", "jpg", "jpeg"]
+                allowed_extensions=["png", "jpg", "jpeg", "webp"]
             ),
             validate_image_size,
         ],
