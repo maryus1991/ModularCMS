@@ -8,7 +8,7 @@ class EventListView(ListView):
     Return all active event
     """
 
-    queryset = Event.active.all()
+    queryset = Event.active.select_related("department").prefetch_related().all()
     context_object_name = "items"
     template_name = "event/list.html"
 
@@ -18,7 +18,7 @@ class EventDetailView(DetailView):
     Return the active event object
     """
 
-    queryset = Event.active.prefetch_related( "comments", "gallery", "notifications", "goals","modules").all()
+    queryset = Event.active.prefetch_related( "comments", "gallery", "notifications").all()
 
     context_object_name = "items"
     template_name = "event/details.html"

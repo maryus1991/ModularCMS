@@ -1,0 +1,229 @@
+{% extends "Base/base.html" %}
+{% block title %}{{ items.name }} | رویدادها | بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان{% endblock %}
+{% block meta_description %}{{ items.short_description }}{% endblock %}
+{% block data_page %}course{% endblock %}
+{% block data_section %}course{% endblock %}
+{% block content %}
+<div class="min-h-[82vh] bg-transparent pb-24 lg:pb-12" data-block="course-detail-23" data-tab-root="">
+  <section class="relative overflow-hidden border-b border-white/10 py-10 sm:py-14 lg:py-20">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden select-none" data-block="ambient-brand-background-1">
+      <div class="absolute inset-0 detail-27"></div>
+    </div>
+    <div aria-hidden="true" class="pointer-events-none absolute -top-28 right-1/4 h-[380px] w-[380px] rounded-full opacity-25 unit-glow accent-3B3B85"></div>
+    <div class="relative z-10 mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
+      <div class="mb-6 flex flex-wrap items-center gap-3 text-xs sm:text-[13px]" data-block="course-detail-1">
+        <a class="inline-flex items-center gap-1.5 font-medium text-slate-300 transition-colors hover:text-white" href="{% url 'event:list' %}">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-4 w-4" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          <span>بازگشت به همه رویدادها</span>
+        </a>
+        {% if items.department %}
+        <span aria-hidden="true" class="text-white/30">·</span>
+        <a class="font-medium text-[#D5BC91] transition-colors hover:text-white" href="{% url 'department:detail' items.department.pk %}">{{ items.department.name }}</a>
+        {% endif %}
+      </div>
+      <div class="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+        <div class="lg:col-span-7 space-y-4 sm:space-y-5">
+          <div class="flex flex-wrap items-center gap-2.5 text-xs">
+            {% if items.department %}
+            <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 font-semibold text-slate-200">{{ items.department.name }}</span>
+            {% endif %}
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-[#34D399]/40 bg-[#236535]/35 px-3 py-1 font-bold text-[#6EE7B7]">دوره و رویداد</span>
+          </div>
+          <h1 class="text-2xl font-black leading-[1.35] text-white sm:text-3xl lg:text-[2.6rem]">{{ items.name }}</h1>
+          <p class="max-w-2xl text-sm leading-[1.9] text-slate-300 sm:text-[15.5px]">{{ items.short_description }}</p>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2.5 border-y border-white/10 py-4 text-xs text-slate-300 sm:text-[13px]">
+            {% if items.location %}
+            <span class="inline-flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin h-4 w-4 text-[#57D9E4]" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              <span>{{ items.location }}</span>
+            </span>
+            {% endif %}
+            {% if items.start_date %}
+            <span class="inline-flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar h-4 w-4 text-[#D5BC91]" aria-hidden="true"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg>
+              <span>{{ items.start_date }}</span>
+            </span>
+            {% endif %}
+            {% if items.presenter %}
+            <span class="inline-flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-check h-4 w-4 text-[#34D399]" aria-hidden="true"><path d="m16 11 2 2 4-4"></path><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+              <span>{{ items.presenter }}</span>
+            </span>
+            {% endif %}
+          </div>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            {% with first_form=items.forms.all|first %}
+              {% if first_form and first_form.is_active and not first_form.is_deleted %}
+              <a class="kinetic-sheen-btn group inline-flex h-11 items-center gap-2 rounded-xl bg-[linear-gradient(135deg,#3B3B85_0%,#236535_100%)] px-6 text-xs font-bold text-white shadow-[0_14px_34px_-14px_rgba(35,101,53,0.65)] transition-transform hover:-translate-y-0.5 sm:text-sm" href="{% url 'form:detail' first_form.pk %}">
+                <span>ثبت‌نام در این رویداد</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-4 w-4" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+              </a>
+              {% endif %}
+            {% endwith %}
+            <button type="button" data-tab-jump="announcements" class="liquid-glass-card inline-flex h-11 items-center gap-2 rounded-xl px-5 text-xs font-semibold text-slate-200 transition-colors hover:border-white/30 hover:text-white sm:text-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bell h-4 w-4 text-[#D5BC91]" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg>
+              <span>مشاهده اطلاعیه‌ها</span>
+            </button>
+          </div>
+        </div>
+        <div class="lg:col-span-5">
+          <div class="liquid-glass-card overflow-hidden rounded-3xl p-3 sm:p-4">
+            <div class="relative overflow-hidden select-none rounded-2xl bg-[#0B0E18] border border-white/12 h-[200px] w-full sm:h-[260px]" data-block="arch-media-frame-2">
+              {% if items.logo %}
+                <img src="{{ items.logo.url }}" alt="{{ items.name }}" class="relative z-10 h-full w-full object-contain p-2">
+              {% else %}
+                <div aria-hidden="true" class="absolute inset-0 frame-fill accent-3B3B85 secondary-236535"></div>
+                <div aria-hidden="true" class="pointer-events-none absolute inset-0 detail-73"></div>
+                <div aria-hidden="true" class="pointer-events-none absolute inset-3 rounded-xl border border-white/12"></div>
+                <div class="relative z-10 flex h-full w-full flex-col items-center justify-center gap-2 p-5 text-center">
+                  <span class="rounded-full border border-white/20 bg-white/[0.08] px-3.5 py-1 text-[11px] font-semibold text-white/90 tabular-nums backdrop-blur-md">{{ items.name }}</span>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="liquid-glass-nav sticky top-[58px] z-20 sm:top-[64px]" data-tab-bar="">
+    <div class="mx-auto flex max-w-[1380px] items-center gap-1 overflow-x-auto no-scrollbar px-4 sm:gap-2 sm:px-6 lg:px-8">
+      <button type="button" role="tab" data-tab-btn="about" aria-selected="true" class="relative flex shrink-0 items-center gap-2 px-3 py-3.5 text-xs font-bold whitespace-nowrap transition-colors sm:px-4 sm:py-4 sm:text-[13.5px] text-white" data-block="course-detail-9">
+        <span>معرفی و سرفصل‌ها</span>
+        <span data-tab-indicator="" class="active-glass absolute right-0 bottom-0 left-0 h-[2.5px] rounded-full bg-[linear-gradient(270deg,#7C82F8,#34D399)]"></span>
+      </button>
+      <button type="button" role="tab" data-tab-btn="announcements" aria-selected="false" class="relative flex shrink-0 items-center gap-2 px-3 py-3.5 text-xs font-bold whitespace-nowrap transition-colors sm:px-4 sm:py-4 sm:text-[13.5px] text-slate-400 hover:text-white" data-block="course-detail-9">
+        <span>اطلاعیه‌های دوره</span>
+        <span class="text-[11px] font-medium text-slate-400 tabular-nums">({{ items.notifications.count }})</span>
+        <span data-tab-indicator="" class="hidden active-glass absolute right-0 bottom-0 left-0 h-[2.5px] rounded-full bg-[linear-gradient(270deg,#7C82F8,#34D399)]"></span>
+      </button>
+      <button type="button" role="tab" data-tab-btn="stories" aria-selected="false" class="relative flex shrink-0 items-center gap-2 px-3 py-3.5 text-xs font-bold whitespace-nowrap transition-colors sm:px-4 sm:py-4 sm:text-[13.5px] text-slate-400 hover:text-white" data-block="course-detail-9">
+        <span>داستان‌ها و روایت‌ها</span>
+        <span class="text-[11px] font-medium text-slate-400 tabular-nums">({{ items.comments.count }})</span>
+        <span data-tab-indicator="" class="hidden active-glass absolute right-0 bottom-0 left-0 h-[2.5px] rounded-full bg-[linear-gradient(270deg,#7C82F8,#34D399)]"></span>
+      </button>
+      <button type="button" role="tab" data-tab-btn="gallery" aria-selected="false" class="relative flex shrink-0 items-center gap-2 px-3 py-3.5 text-xs font-bold whitespace-nowrap transition-colors sm:px-4 sm:py-4 sm:text-[13.5px] text-slate-400 hover:text-white" data-block="course-detail-9">
+        <span>گزارش و گالری</span>
+        <span class="text-[11px] font-medium text-slate-400 tabular-nums">({{ items.gallery.count }})</span>
+        <span data-tab-indicator="" class="hidden active-glass absolute right-0 bottom-0 left-0 h-[2.5px] rounded-full bg-[linear-gradient(270deg,#7C82F8,#34D399)]"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-[1380px] px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+    <div data-tab-panel="about" class="lift-in detail-77 grid gap-8 lg:grid-cols-12 lg:gap-10" data-block="course-detail-12">
+      <div class="space-y-6 lg:col-span-7">
+        <div class="liquid-glass-card rounded-2xl p-5 sm:p-7">
+          <h2 class="text-lg font-extrabold text-white sm:text-xl">درباره رویداد و چشم‌انداز</h2>
+          <div class="mt-3 space-y-4 text-sm leading-[1.95] text-slate-300 sm:text-[15px] overflow-hidden">{{ items.description|safe }}</div>
+        </div>
+        {% if items.department %}
+        {% with rows=items.department.goals.all %}
+        {% if rows %}
+        <div class="liquid-glass-card rounded-2xl p-5 sm:p-7">
+          <h2 class="text-lg font-extrabold text-white sm:text-xl">اهداف و دستاوردها</h2>
+          <ul class="mt-4 space-y-3">
+            {% for g in rows %}
+              {% if g.is_active and not g.is_deleted %}
+              <li class="flex items-start gap-2.5 text-sm leading-[1.85] text-slate-200" data-block="course-detail-10">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check mt-1 h-4 w-4 shrink-0 text-[#34D399]" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+                <div>
+                  <div class="font-bold text-white">{{ g.name }}</div>
+                  {% if g.short_description %}<p class="text-[13px] text-slate-300">{{ g.short_description }}</p>{% endif %}
+                </div>
+              </li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% endif %}
+
+        {% with forms=items.forms.all %}
+        {% if forms %}
+        <div class="liquid-glass-card rounded-2xl p-5 sm:p-7 space-y-3">
+          <h2 class="text-lg font-extrabold text-white sm:text-xl">فرم‌های ثبت‌نام مرتبط</h2>
+          <div class="flex flex-wrap gap-2">
+            {% for f in forms %}
+              {% if f.is_active and not f.is_deleted %}
+              <a href="{% url 'form:detail' f.pk %}" class="kinetic-sheen-btn inline-flex items-center gap-2 rounded-xl bg-[linear-gradient(135deg,#3B3B85,#236535)] px-4 py-2.5 text-[13px] font-bold text-white hover:brightness-110">{{ f.name }}</a>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% endwith %}
+      </div>
+
+      <div class="space-y-4 lg:col-span-5">
+        <h2 class="text-lg font-extrabold text-white sm:text-xl">سرفصل‌ها و کارگاه‌ها</h2>
+        <div class="space-y-3">
+          {% if items.department %}
+            {% for m in items.department.modules.all %}
+              {% if m.is_active and not m.is_deleted %}
+              <div class="liquid-glass-card rounded-2xl p-4 transition-colors hover:border-white/25 sm:p-5" data-block="course-detail-11">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11.5px] font-bold text-[#7C82F8] tabular-nums">ماژول {{ forloop.counter|stringformat:"02d" }}</span>
+                </div>
+                <h3 class="mt-1.5 text-sm font-bold text-white sm:text-[15px]">{{ m.title }}</h3>
+                {% if m.description %}<p class="mt-1.5 text-xs leading-[1.8] text-slate-300 sm:text-[13px]">{{ m.description }}</p>{% endif %}
+              </div>
+              {% endif %}
+            {% empty %}
+              <div class="liquid-glass-card rounded-2xl p-5 text-[13.5px] text-slate-400">سرفصلی ثبت نشده است.</div>
+            {% endfor %}
+          {% else %}
+            <div class="liquid-glass-card rounded-2xl p-5 text-[13.5px] text-slate-400">سرفصلی ثبت نشده است.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div data-tab-panel="announcements" class="hidden lift-in detail-77 space-y-4">
+      {% for n in items.notifications.all %}
+        {% if n.is_active and not n.is_deleted %}
+        <div class="liquid-glass-card rounded-2xl p-5 sm:p-6 space-y-2 {% if n.importance %}border-[#E1211C]/40 bg-[#E1211C]/[0.08]{% endif %}">
+          <div class="flex flex-wrap items-center gap-2">
+            {% if n.importance %}<span class="rounded-full border border-[#E1211C]/40 bg-[#E1211C]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#FCA5A5]">مهم</span>{% endif %}
+            <h3 class="text-[15.5px] font-bold text-white">{{ n.name }}</h3>
+          </div>
+          <div class="text-[14px] leading-[1.9] text-slate-300 overflow-hidden">{{ n.text|safe }}</div>
+        </div>
+        {% endif %}
+      {% empty %}
+        <div class="liquid-glass-card rounded-2xl p-8 text-center text-sm text-slate-400">اطلاعیه‌ای برای این رویداد ثبت نشده است.</div>
+      {% endfor %}
+    </div>
+
+    <div data-tab-panel="stories" class="hidden lift-in detail-77 grid gap-5 md:grid-cols-2">
+      {% for c in items.comments.all %}
+        {% if c.is_active and not c.is_deleted %}
+        <div class="liquid-glass-card rounded-2xl p-5 sm:p-6 space-y-3">
+          <h3 class="text-[15.5px] font-bold text-white">{{ c.name }}</h3>
+          <p class="text-[14px] leading-[1.9] text-slate-300">{{ c.text }}</p>
+          <div class="border-t border-white/10 pt-3 text-[12px] text-[#D5BC91]">
+            <span class="font-bold">{{ c.person }}</span>
+            {% if c.person_title %} · {{ c.person_title }}{% endif %}
+          </div>
+        </div>
+        {% endif %}
+      {% empty %}
+        <div class="liquid-glass-card md:col-span-2 rounded-2xl p-8 text-center text-sm text-slate-400">هنوز روایتی برای این رویداد ثبت نشده است.</div>
+      {% endfor %}
+    </div>
+
+    <div data-tab-panel="gallery" class="hidden lift-in detail-77 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {% for img in items.gallery.all %}
+        {% if img.is_active and not img.is_deleted and img.image %}
+        <div class="liquid-glass-card overflow-hidden rounded-2xl p-2.5">
+          <img src="{{ img.image.url }}" alt="{{ items.name }}" loading="lazy" class="h-[220px] w-full rounded-xl object-contain">
+        </div>
+        {% endif %}
+      {% empty %}
+        <div class="liquid-glass-card sm:col-span-2 lg:col-span-3 rounded-2xl p-8 text-center text-sm text-slate-400">تصویری در گالری این رویداد ثبت نشده است.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
