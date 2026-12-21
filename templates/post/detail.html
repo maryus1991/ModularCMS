@@ -1,0 +1,92 @@
+{% extends "Base/base.html" %}
+{% block title %}{{ items.seo_title|default:items.name }} | بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان{% endblock %}
+{% block meta_description %}{{ items.seo_description|default:items.short_description }}{% endblock %}
+{% block og_title %}{{ items.seo_title|default:items.name }}{% endblock %}
+{% block og_description %}{{ items.seo_description|default:items.short_description }}{% endblock %}
+{% block data_page %}news-detail{% endblock %}
+{% block data_section %}news{% endblock %}
+{% block content %}
+<article class="min-h-[80vh] bg-transparent pb-24">
+  <section class="relative overflow-hidden border-b border-white/10 py-12 text-white lg:py-16">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden select-none" data-block="ambient-brand-background-1">
+      <div class="absolute inset-0 detail-27"></div>
+    </div>
+    <div aria-hidden="true" class="pointer-events-none absolute -top-28 right-1/4 h-[380px] w-[380px] rounded-full opacity-25 unit-glow accent-3B3B85"></div>
+    <div class="relative z-10 mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 space-y-5">
+      <div class="flex flex-wrap items-center gap-2 text-xs sm:text-[13px]">
+        <a class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 font-semibold text-slate-200 transition-colors hover:border-white/30 hover:text-white" href="{% url 'post:list' %}">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          <span>همه مطالب</span>
+        </a>
+        <a class="rounded-full border border-[#D5BC91]/35 bg-[#D5BC91]/10 px-3.5 py-1.5 font-semibold text-[#D5BC91] transition-colors hover:text-white" href="{% url 'post:list-by-category' items.category.pk %}">{{ items.category.name }}</a>
+        {% if items.department %}
+          <a class="rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 font-semibold text-slate-200 transition-colors hover:text-white" href="{% url 'department:detail' items.department.pk %}">{{ items.department.name }}</a>
+        {% endif %}
+        {% if items.tag %}
+          <span class="rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 font-medium text-slate-300">#{{ items.tag }}</span>
+        {% endif %}
+      </div>
+      <h1 class="text-2xl font-black leading-[1.45] text-white sm:text-3xl lg:text-[2.5rem]">{{ items.name }}</h1>
+      <p class="max-w-3xl text-sm leading-[1.9] text-slate-300 sm:text-[15.5px]">{{ items.short_description }}</p>
+      <div class="flex flex-wrap items-center gap-4 border-t border-white/10 pt-4 text-xs text-slate-400 sm:text-[13px]">
+        <span class="inline-flex items-center gap-1.5 tabular-nums">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[#D5BC91]" aria-hidden="true"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg>
+          <span>{{ items.published_at|default:items.created_at|date:"Y/m/d" }}</span>
+        </span>
+        {% if items.reading_time %}
+        <span class="inline-flex items-center gap-1.5 tabular-nums">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[#57D9E4]" aria-hidden="true"><path d="M12 6v6l4 2"></path><circle cx="12" cy="12" r="10"></circle></svg>
+          <span>زمان مطالعه: {{ items.reading_time }} دقیقه</span>
+        </span>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-[1160px] px-4 py-10 sm:px-6 lg:px-8 space-y-6">
+    {% if items.image %}
+    <div class="liquid-glass-card overflow-hidden rounded-3xl p-3 sm:p-4">
+      <img src="{{ items.image.url }}" alt="{{ items.image_alt|default:items.name }}" class="h-auto w-full rounded-2xl border border-white/12 object-contain">
+    </div>
+    {% elif items.logo %}
+    <div class="liquid-glass-card overflow-hidden rounded-3xl p-3 sm:p-4">
+      <img src="{{ items.logo.url }}" alt="{{ items.logo_alt|default:items.name }}" class="h-auto max-h-[85vh] w-full rounded-2xl border border-white/12 object-contain">
+    </div>
+    {% endif %}
+
+    <div class="liquid-glass-card rounded-3xl p-6 sm:p-10">
+      <div class="mx-auto max-w-[66ch] space-y-5 text-[15.5px] leading-[2.05] text-slate-200 overflow-hidden">{{ items.description|safe }}</div>
+    </div>
+
+    {% if items.link or items.file %}
+    <div class="grid gap-4 {% if items.link and items.file %}md:grid-cols-2{% endif %}">
+      {% if items.link %}
+      <div class="liquid-glass-card flex flex-col justify-between gap-4 rounded-2xl border border-[#34D399]/30 bg-[#236535]/20 p-5">
+        <div class="space-y-1.5">
+          <div class="text-[12px] font-bold text-[#34D399]">پیوند مرتبط</div>
+          <div class="text-[15px] font-bold text-white">{{ items.link_name|default:"مشاهده لینک مرتبط" }}</div>
+          {% if items.link_description %}<p class="text-[13px] leading-[1.8] text-slate-300">{{ items.link_description }}</p>{% endif %}
+        </div>
+        <a href="{{ items.link }}" target="_blank" rel="noopener noreferrer" class="kinetic-sheen-btn inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#236535] px-5 text-[13px] font-bold text-white transition-colors hover:bg-[#2d8244]">
+          <span>{{ items.link_name|default:"ورود به پیوند" }}</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+        </a>
+      </div>
+      {% endif %}
+
+      {% if items.file %}
+      <div class="liquid-glass-card flex flex-col justify-between gap-4 rounded-2xl p-5">
+        <div class="space-y-1.5">
+          <div class="text-[12px] font-bold text-[#D5BC91]">فایل ضمیمه</div>
+          <div class="text-[15px] font-bold text-white">دریافت مستندات همراه مطلب</div>
+        </div>
+        <a href="{{ items.file.url }}" download class="kinetic-sheen-btn inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/[0.10] px-5 text-[13px] font-bold text-white transition-colors hover:bg-white/[0.12]">
+          <span>دانلود فایل ضمیمه</span>
+        </a>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

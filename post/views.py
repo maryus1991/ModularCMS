@@ -8,7 +8,7 @@ class PostListView(ListView):
     Return all active posts
     """
 
-    queryset = Post.active
+    queryset = Post.active.select_related("department", "category")
     context_object_name = "items"
     template_name = "post/list.html"
 
