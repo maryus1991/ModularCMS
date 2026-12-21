@@ -1,3 +1,4 @@
+{% load static %}
 <footer class="relative z-10 overflow-hidden bg-[#070911]/92 text-[#F8FAFC] border-t border-white/10 pb-24 xl:pb-0"
         id="page-footer">
     <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden select-none ">
@@ -8,7 +9,7 @@
             <div class="h-[1px] flex-1 bg-[linear-gradient(90deg,rgba(255,255,255,0.2),transparent)]"></div>
             <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/[0.08] p-2.5 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.3)] backdrop-blur-xl">
                 <div class="flex h-full w-full items-center justify-center rounded-full bg-white/[0.94] p-2"><img
-                        src="../assets/images/basij-logo.webp" alt="لوگوی بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان"
+                        src="{% static 'images/basij-logo.webp' %}" alt="لوگوی بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان"
                         class="h-full w-auto object-contain"></div>
             </div>
             <div class="h-[1px] flex-1 bg-[linear-gradient(270deg,rgba(255,255,255,0.2),transparent)]"></div>
@@ -31,12 +32,12 @@
                                                                         aria-label="کانال رسمی بسیج دانشجویی در ایتا"
                                                                         title="ایتا (@bsofisf)"
                                                                         class="group inline-flex items-center gap-2 rounded-lg transition-all duration-200 px-3 py-2 text-xs font-medium border border-white/12 bg-white/[0.06] text-white/80 hover:border-white/30 hover:bg-white/[0.12] hover:text-white"><img
-                            src="../assets/icons/eitaa-logo.webp" alt="" aria-hidden="true"
+                            src="{% static 'icons/eitaa-logo.webp' %}" alt="" aria-hidden="true"
                             class="h-4 w-4 sm:h-5 sm:w-5 object-contain transition-transform duration-200 group-hover:scale-105"><span>ایتا</span></a>
                         <a href="http://ble.ir/bsofisf" target="_blank" rel="noopener noreferrer"
                            aria-label="کانال رسمی بسیج دانشجویی در بله" title="بله (@bsofisf)"
                            class="group inline-flex items-center gap-2 rounded-lg transition-all duration-200 px-3 py-2 text-xs font-medium border border-white/12 bg-white/[0.06] text-white/80 hover:border-white/30 hover:bg-white/[0.12] hover:text-white"><img
-                                src="../assets/icons/bale-logo.webp" alt="" aria-hidden="true"
+                                src="{% static 'icons/bale-logo.webp' %}" alt="" aria-hidden="true"
                                 class="h-4 w-4 sm:h-5 sm:w-5 object-contain transition-transform duration-200 group-hover:scale-105"><span>بله</span></a>
                         <a href="https://www.instagram.com/jarian.media.ir/" target="_blank" rel="noopener noreferrer"
                            aria-label="صفحه جریان مدیا در اینستاگرام" title="اینستاگرام (@jarian.media.ir)"
@@ -54,12 +55,10 @@
             <div class="lg:col-span-2 space-y-4">
                 <h3 class="text-sm font-bold text-white">دسترسی سریع</h3>
                 <ul class="space-y-2.5 text-[13px] text-slate-300">
-                    <li><a class="transition-colors hover:text-white" href="index.html#home-hero">صفحه اصلی</a></li>
-                    <li><a class="transition-colors hover:text-white" href="news.html">آرشیو اخبار و اطلاعیه‌ها</a></li>
-                    <li><a class="transition-colors hover:text-white"
-                           href="news.html?category=%D8%A8%DB%8C%D8%A7%D9%86%DB%8C%D9%87%E2%80%8C%D9%87%D8%A7">بیانیه‌ها
-                        و مواضع</a></li>
-                    <li><a class="transition-colors hover:text-[#57D9E4]" href="admin-login.html">قالب پنل مدیریت</a>
+                    <li><a class="transition-colors hover:text-white" href="/">صفحه اصلی</a></li>
+                    <li><a class="transition-colors hover:text-white" href="{% url 'post:list' %}">آرشیو اخبار و اطلاعیه‌ها</a></li>
+                    <li><a class="transition-colors hover:text-white" href="{% url 'event:list' %}">دوره‌ها و رویدادها</a></li>
+                    <li><a class="transition-colors hover:text-[#57D9E4]" href="{% url 'admin:index' %}">پنل مدیریت</a>
                     </li>
                 </ul>
             </div>
@@ -67,26 +66,26 @@
                 <h3 class="text-sm font-bold text-white">معاونت‌های شش‌گانه</h3>
                 <ul class="space-y-2.5 text-[13px] text-slate-300">
                     <li><a class="inline-flex items-center gap-2 transition-colors hover:text-white"
-                           href="deputy.html?slug=media"><span class="text-[11px] text-[#D5BC91] tabular-nums">۰۱</span><span>معاونت رسانه و فضای مجازی</span></a>
+                           href="{% url 'department:list' %}"><span class="text-[11px] text-[#D5BC91] tabular-nums">۰۱</span><span>معاونت رسانه و فضای مجازی</span></a>
                     </li>
                     <li><a class="inline-flex items-center gap-2 transition-colors hover:text-white"
-                           href="deputy.html?slug=cultural"><span
+                           href="{% url 'department:list' %}"><span
                             class="text-[11px] text-[#D5BC91] tabular-nums">۰۲</span><span>معاونت فرهنگی و هنری</span></a>
                     </li>
                     <li><a class="inline-flex items-center gap-2 transition-colors hover:text-white"
-                           href="deputy.html?slug=scientific"><span
+                           href="{% url 'department:list' %}"><span
                             class="text-[11px] text-[#D5BC91] tabular-nums">۰۳</span><span>معاونت علمی و پژوهشی</span></a>
                     </li>
                     <li><a class="inline-flex items-center gap-2 transition-colors hover:text-white"
-                           href="deputy.html?slug=growth"><span
+                           href="{% url 'department:list' %}"><span
                             class="text-[11px] text-[#D5BC91] tabular-nums">۰۴</span><span>معاونت رشد و کادرسازی</span></a>
                     </li>
                     <li><a class="inline-flex items-center gap-2 transition-colors hover:text-white"
-                           href="deputy.html?slug=political"><span
+                           href="{% url 'department:list' %}"><span
                             class="text-[11px] text-[#D5BC91] tabular-nums">۰۵</span><span>معاونت سیاست‌ورزی و مطالبه‌گری</span></a>
                     </li>
                     <li><a class="inline-flex items-center gap-2 transition-colors hover:text-white"
-                           href="deputy.html?slug=jihadi"><span
+                           href="{% url 'department:list' %}"><span
                             class="text-[11px] text-[#D5BC91] tabular-nums">۰۶</span><span>معاونت جهادی و سازندگی</span></a>
                     </li>
                 </ul>
@@ -99,9 +98,9 @@
             <div class="lg:col-span-3 space-y-4">
                 <h3 class="text-sm font-bold text-white">سامانه فرم‌ها و ثبت‌نام</h3>
                 <ul class="space-y-2.5 text-[13px] text-slate-300">
-                    <li><a class="transition-colors hover:text-white" href="forms.html?filter=registration">ثبت‌نام
+                    <li><a class="transition-colors hover:text-white" href="{% url 'form:list' %}">ثبت‌نام
                         دوره‌ها و اردوهای فعال</a></li>
-                    <li><a class="transition-colors hover:text-white" href="forms.html?filter=survey">پرسشنامه‌ها و
+                    <li><a class="transition-colors hover:text-white" href="{% url 'form:list' %}">پرسشنامه‌ها و
                         نظرسنجی‌های بی‌نام</a></li>
                     <li class="pt-2 text-[12px] leading-[1.85] text-slate-400">بدون نیاز به ایجاد حساب کاربری؛ تمامی
                         ثبت‌نام‌ها و نظرسنجی‌ها به‌صورت مستقیم در قالب نمایشی ارائه می‌شوند.
@@ -152,7 +151,3 @@
         </div>
     </div>
 </footer>
-<div id="search"></div>
-<div id="reader"></div>
-<p id="storage-warning" hidden="" role="alert" class="fixed z-50 top-20 right-4 bg-[#0B0E18] p-3">ذخیره‌سازی در این
-    مرورگر در دسترس نیست.</p>
