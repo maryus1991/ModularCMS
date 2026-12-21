@@ -8,6 +8,11 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("ckeditor5/", include("django_ckeditor_5.urls")),
 
+    path("departments/", include("department.urls")),
+    path("posts/", include("post.urls")),
+    path("forms/", include("form.urls")),
+    path("events/", include("event.urls")),
+
 ]
 
 if settings.DEBUG:
