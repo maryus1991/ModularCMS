@@ -18,7 +18,7 @@ class EventDetailView(DetailView):
     Return the active event object
     """
 
-    queryset = Event.active.prefetch_related( "comments", "gallery", "notifications").all()
+    queryset = Event.active.prefetch_related( "comments", "gallery", "notifications").select_related("department").all()
 
     context_object_name = "items"
     template_name = "event/details.html"
