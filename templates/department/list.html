@@ -1,0 +1,86 @@
+{% extends "Base/base.html" %}
+{% block title %}معاونت‌ها | بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان{% endblock %}
+{% block data_page %}departments{% endblock %}
+{% block data_section %}deputy{% endblock %}
+{% block content %}
+<div class="min-h-[75vh] bg-transparent">
+    <section class="relative overflow-hidden border-b border-white/10 py-14 text-white lg:py-20">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden select-none"
+             data-block="ambient-brand-background-1">
+            <div class="absolute inset-0 detail-27"></div>
+        </div>
+        <div aria-hidden="true"
+             class="pointer-events-none absolute -top-32 right-1/4 h-[420px] w-[420px] rounded-full opacity-28 unit-banner accent-3B3B85"></div>
+        <div class="relative z-10 mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8 space-y-5">
+            <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1 text-xs font-bold text-[#D5BC91]">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                     class="h-3.5 w-3.5" aria-hidden="true">
+                    <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path>
+                    <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path>
+                    <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path>
+                </svg>
+                <span>ساختار تشکیلاتی</span>
+            </div>
+            <h1 class="text-2xl font-black leading-[1.35] text-white sm:text-3xl lg:text-[2.65rem]">معاونت‌های
+                تخصصی</h1>
+            <p class="max-w-2xl text-sm leading-[1.9] text-slate-300 sm:text-[15.5px]">آشنایی با معاونت‌ها، کارگروه‌های
+                تخصصی، اهداف محوری و برنامه‌های بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان.</p>
+        </div>
+    </section>
+
+    <div class="mx-auto max-w-[1380px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {% for d in items.all %}
+            <article
+                    class="liquid-glass-card border-beam-card group flex h-full flex-col overflow-hidden rounded-2xl transition-all duration-200 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.07]">
+                <div class="p-4 pb-0">
+                    <a href="{% url 'department:detail' d.pk %}"
+                       class="block relative overflow-hidden select-none rounded-2xl bg-[#0B0E18] border border-white/12 h-[168px] w-full">
+                        {% if d.logo %}
+                        <img src="{{ d.logo.url }}" alt="{{ d.name }}" loading="lazy"
+                             class="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-[1.04]">
+                        {% else %}
+                        <div aria-hidden="true"
+                             class="absolute inset-0 frame-fill accent-3B3B85 secondary-20B2BF"></div>
+                        <div aria-hidden="true" class="pointer-events-none absolute inset-0 detail-73"></div>
+                        <div aria-hidden="true"
+                             class="pointer-events-none absolute inset-3 rounded-xl border border-white/12"></div>
+                        <div class="relative z-10 flex h-full w-full flex-col items-center justify-center gap-2 p-5 text-center">
+                            <span class="rounded-full border border-white/20 bg-white/[0.08] px-3.5 py-1 text-[11px] font-semibold text-white/90 tabular-nums backdrop-blur-md">معاونت شماره {{ forloop.counter }}</span>
+                        </div>
+                        {% endif %}
+                    </a>
+                </div>
+                <div class="flex flex-1 flex-col p-5">
+                    <div class="flex items-center gap-2 text-[11.5px] text-slate-400">
+                        <span class="font-semibold text-[#D5BC91] tabular-nums">معاونت {{ forloop.counter }}</span>
+
+                    </div>
+                    <h2 class="mt-2.5 line-clamp-2 text-[16.5px] font-bold leading-[1.5] text-white">
+                        <a href="{% url 'department:detail' d.pk %}" class="hover:text-[#57D9E4] transition-colors">{{ d.name }}</a>
+                    </h2>
+                    <p class="mt-2 line-clamp-3 text-[13px] leading-[1.8] text-slate-300">{{ d.short_description }}</p>
+                    <div class="mt-auto flex items-center justify-between border-t border-white/10 pt-3.5">
+                        <a href="{% url 'department:detail' d.pk %}"
+                           class="inline-flex items-center gap-1.5 text-[13px] font-bold text-white hover:text-[#57D9E4] transition-colors">
+                            <span>مشاهده معرفی و کارگروه‌ها</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                 stroke-linejoin="round" class="lucide lucide-arrow-left h-4 w-4" aria-hidden="true">
+                                <path d="m12 19-7-7 7-7"></path>
+                                <path d="M19 12H5"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <div class="liquid-glass-card md:col-span-2 lg:col-span-3 rounded-2xl p-8 text-center text-sm text-slate-300">
+                هنوز معاونتی ثبت نشده است.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
