@@ -8,7 +8,7 @@ class FormListView(ListView):
     Return all active forms
     """
 
-    queryset = Form.active
+    queryset = Form.active.select_related("category", "department", "event")
     context_object_name = "items"
     template_name = "form/list.html"
 
@@ -28,7 +28,7 @@ class FormDetailView(DetailView):
     Return the active form object
     """
 
-    queryset = Form.active.all()
+    queryset = Form.active.select_related("category", "department", "event").prefetch_related("fields", "fields__options").all()
     context_object_name = "items"
     template_name = "form/detail.html"
 
