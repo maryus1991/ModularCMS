@@ -1,3 +1,5 @@
+from tokenize import group
+
 from django.db import models
 from common.models import BaseModel
 from common.path import UploadPath
@@ -32,7 +34,7 @@ class Department(BaseModel):
 class DepartmentSpecializedWorkingGroup(BaseModel):
     name = models.CharField("نام", max_length=255)
     short_description = models.CharField("توضیحات کارگروه", max_length=500)
-    department = models.ForeignKey(Department, on_delete=models.CASCADE, verbose_name="معاونت")
+    department = models.ForeignKey(Department, related_name="specialized_working_group" ,on_delete=models.CASCADE, verbose_name="معاونت")
 
     def __str__(self):
         return f"{self.id} - {self.name} - {self.department.name}"
@@ -44,7 +46,7 @@ class DepartmentSpecializedWorkingGroup(BaseModel):
 class DepartmentCoreObjective(BaseModel):
     title = models.CharField(max_length=255, verbose_name="عنوان")
     description = models.CharField(blank=True, verbose_name="توضیحات", max_length=500)
-    department = models.ForeignKey(Department, on_delete=models.CASCADE, verbose_name="معاونت")
+    department = models.ForeignKey(Department, related_name="core_objective", on_delete=models.CASCADE, verbose_name="معاونت")
 
     class Meta:
         verbose_name = "هدف و اولویت محوری"
