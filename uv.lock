@@ -52,6 +52,19 @@ wheels = [
 ]
 
 [[package]]
+name = "django-jalali-suite"
+version = "4.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "django" },
+    { name = "jdatetime" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/67/a2/d8e3aa4443af2bf1f688eded1f21d1296ff3f67174f8312540230cd90037/django_jalali_suite-4.2.0.tar.gz", hash = "sha256:7eaa4a47a11c2f406ab098923c1ab1442157318b4ecb73af4af0a59929ce6a1b", size = 95450, upload-time = "2026-10-14T18:04:45.595Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3a/78/4ec3d5fcedc6dac12ed297bb00fc118fd3ddb197063743a243e473e4b9a0/django_jalali_suite-4.2.0-py3-none-any.whl", hash = "sha256:e3ef8506ec9b3b5b09c79c763d9fc98b353e6ef946026b0b92f544d945f57c40", size = 83565, upload-time = "2026-10-14T18:04:44.261Z" },
+]
+
+[[package]]
 name = "django-nested-admin"
 version = "4.1.6"
 source = { registry = "https://pypi.org/simple" }
@@ -88,6 +101,27 @@ wheels = [
 ]
 
 [[package]]
+name = "jalali-core"
+version = "1.0.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/96/a3/4d031c07424c2f0bb94082577481f9cce128451e7368e71eb4f696cfdc2c/jalali_core-1.0.1.tar.gz", hash = "sha256:980e8d9485e188f5d4396c586e8b6f81e926af6feef2325af42f3e0729c46be3", size = 13028, upload-time = "2026-12-02T08:43:06.542Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/be/d1/bf86898065336f381da9a7f679901525cfafa6cc665181b9b3de68a614c5/jalali_core-1.0.1-py3-none-any.whl", hash = "sha256:cbb2150d02c50828595751010cf6fb019313c6689e9c86f4f68f059c4563ad59", size = 13606, upload-time = "2026-12-02T08:43:05.848Z" },
+]
+
+[[package]]
+name = "jdatetime"
+version = "6.1.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "jalali-core" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f6/6d/5de9a677b405b279414fca3472daa381d51fa1e5a5e47a64d92b22eaae27/jdatetime-6.1.1.tar.gz", hash = "sha256:2911781ec641a2530e9c57e1063a1ad8f2e20ec7feec9cbcebf6ab9db5efa47a", size = 23999, upload-time = "2026-10-12T08:31:07.291Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/16/d0/29b91d668cdcb5fa823508c488f5e5d180e8561914090b670cbde3428535/jdatetime-6.1.1-py3-none-any.whl", hash = "sha256:34770cd961fea6d6abf094b61d00b84a0658f90ed2d1ee54c6c94d49e7408366", size = 12915, upload-time = "2026-10-12T08:31:06.074Z" },
+]
+
+[[package]]
 name = "modularcms"
 version = "0.1.0"
 source = { virtual = "." }
@@ -95,6 +129,7 @@ dependencies = [
     { name = "django" },
     { name = "django-ckeditor-5" },
     { name = "django-debug-toolbar" },
+    { name = "django-jalali-suite" },
     { name = "django-nested-admin" },
     { name = "django-resized" },
     { name = "django-rust-templates" },
@@ -105,6 +140,7 @@ requires-dist = [
     { name = "django", specifier = ">=5.2" },
     { name = "django-ckeditor-5", specifier = ">=0.2.20" },
     { name = "django-debug-toolbar", specifier = ">=9.0.0" },
+    { name = "django-jalali-suite", specifier = "==4.2.0" },
     { name = "django-nested-admin", specifier = ">=4.1.6" },
     { name = "django-resized", specifier = ">=1.0.3" },
     { name = "django-rust-templates", specifier = ">=0.4.3" },

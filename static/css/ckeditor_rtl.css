@@ -1,0 +1,149 @@
+/* =========================================================
+ * CKEditor 5 Persian / RTL styles for Admin & Frontend
+ * ========================================================= */
+
+.ck-editor {
+  direction: rtl;
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  max-width: 100%;
+}
+
+.ck-editor__editable,
+.ck-editor__editable_inline {
+  direction: rtl;
+  text-align: right;
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  line-height: 1.9;
+  min-height: 240px;
+}
+
+.ck-editor__editable p,
+.ck-content p {
+  direction: rtl;
+  text-align: right;
+  line-height: 1.95;
+  margin-bottom: 0.9em;
+}
+
+.ck-content {
+  direction: rtl;
+  text-align: right;
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  line-height: 2;
+  overflow-wrap: break-word;
+}
+
+.ck-content h1,
+.ck-content h2,
+.ck-content h3,
+.ck-content h4,
+.ck-editor__editable h1,
+.ck-editor__editable h2,
+.ck-editor__editable h3,
+.ck-editor__editable h4 {
+  direction: rtl;
+  text-align: right;
+  font-weight: 800;
+  line-height: 1.45;
+  margin: 1.25em 0 0.55em;
+}
+
+.ck-content ul,
+.ck-content ol,
+.ck-editor__editable ul,
+.ck-editor__editable ol {
+  padding-right: 1.6rem;
+  padding-left: 0;
+  margin: 0.75em 0;
+}
+
+.ck-content blockquote,
+.ck-editor__editable blockquote {
+  direction: rtl;
+  text-align: right;
+  border-right: 3px solid #3b82f6;
+  border-left: 0;
+  padding: 0.75rem 1.1rem;
+  margin: 1rem 0;
+  background: rgba(59, 130, 246, 0.08);
+  border-radius: 6px;
+}
+
+.ck-content pre,
+.ck-content code,
+.ck-editor__editable pre,
+.ck-editor__editable code {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.ck-content table,
+.ck-editor__editable table {
+  direction: rtl;
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1rem 0;
+}
+
+.ck-content th,
+.ck-content td,
+.ck-editor__editable th,
+.ck-editor__editable td {
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  padding: 0.55rem 0.75rem;
+  text-align: right;
+}
+
+.ck-content img,
+.ck-editor__editable img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.ck-content .cms-callout,
+.ck-editor__editable .cms-callout {
+  padding: 0.9rem 1.1rem;
+  border-radius: 8px;
+  margin: 1rem 0;
+  direction: rtl;
+  text-align: right;
+}
+
+.ck-content .cms-callout--info,
+.ck-editor__editable .cms-callout--info {
+  background: rgba(14, 165, 233, 0.12);
+  border: 1px solid rgba(14, 165, 233, 0.35);
+}
+
+.ck-content .cms-callout--warn,
+.ck-editor__editable .cms-callout--warn {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.ck-content .cms-marker,
+.ck-editor__editable .cms-marker {
+  background: rgba(250, 204, 21, 0.25);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
+
+/* Keep word-count readable in RTL admin */
+.ck-editor-container .word-count {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 12px;
+  direction: rtl;
+  text-align: right;
+  opacity: 0.8;
+}
+
+/* Ensure Jalali datepicker popup renders cleanly in Django admin */
+.jalali-datepicker {
+  direction: rtl;
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  z-index: 9999;
+}
