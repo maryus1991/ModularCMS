@@ -1,6 +1,7 @@
 {% extends "Base/base.html" %}
 {% load jalali_filters %}
-{% block title %}آرشیو اخبار و اطلاعیه‌ها | بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان{% endblock %}
+{% block title %}{{ page_settings.list_seo_title }}{% endblock %}
+{% block meta_description %}{{ page_settings.list_seo_description|default:site_settings.seo_description }}{% endblock %}
 {% block data_page %}news{% endblock %}
 {% block data_section %}news{% endblock %}
 {% block content %}
@@ -8,18 +9,18 @@
   <div class="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
     <div class="reveal-on-scroll lift is-visible" data-delay="0" data-block="accents-1">
       <div class="border-b border-white/10 pb-8" data-block="tpl-news-archive-heading">
-        <span class="text-[12px] font-bold text-[#57D9E4]">مرجع رسمی اخبار</span>
-        <h1 class="mt-1.5 text-[2rem] font-black text-white sm:text-[2.5rem]">آرشیو جامع اخبار، بیانیه‌ها و اطلاعیه‌ها</h1>
-        <p class="mt-2 max-w-2xl text-[14.5px] leading-[1.85] text-slate-300">مرور تازه‌ترین گزارش‌ها، اطلاعیه‌ها، بیانیه‌ها و یادداشت‌های بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان بر اساس دسته‌بندی.</p>
+        <span class="text-[12px] font-bold text-[#57D9E4]">{{ page_settings.list_eyebrow }}</span>
+        <h1 class="mt-1.5 text-[2rem] font-black text-white sm:text-[2.5rem]">{{ page_settings.list_title }}</h1>
+        <p class="mt-2 max-w-2xl text-[14.5px] leading-[1.85] text-slate-300">{{ page_settings.list_description }}</p>
       </div>
     </div>
 
     <div class="liquid-glass-card mt-8 space-y-4 rounded-2xl p-4 sm:p-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" aria-label="نوع مطلب" class="flex flex-wrap items-center gap-1.5">
+        <div role="tablist" aria-label="{{ page_settings.filter_tablist_aria_label }}" class="flex flex-wrap items-center gap-1.5">
           <a href="{% url 'post:list' %}" class="relative rounded-lg px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors whitespace-nowrap {% if not view.kwargs.pk %}text-white{% else %}text-slate-300 hover:bg-white/[0.06] hover:text-white{% endif %}" data-block="tpl-news-archive-category">
             {% if not view.kwargs.pk %}<span class="active-glass absolute inset-0 rounded-lg border border-white/20 bg-[linear-gradient(135deg,rgba(59,59,133,0.85),rgba(35,101,53,0.7))]" data-block="tpl-news-archive-active"></span>{% endif %}
-            <span class="relative z-10">همه</span>
+            <span class="relative z-10">{{ page_settings.filter_all_label }}</span>
           </a>
           {% for c in categories %}
           <a href="{% url 'post:list-by-category' c.pk %}" class="relative rounded-lg px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors whitespace-nowrap {% if view.kwargs.pk == c.pk %}text-white{% else %}text-slate-300 hover:bg-white/[0.06] hover:text-white{% endif %}" data-block="tpl-news-archive-category">
@@ -58,7 +59,7 @@
             <time class="tabular-nums" datetime="{{ p.published_at|default:p.created_at|gregorian_iso }}">{{ p.published_at|default:p.created_at|jalali_fa }}</time>
             {% if p.reading_time %}
               <span aria-hidden="true">·</span>
-              <span class="tabular-nums">{{ p.reading_time }} دقیقه</span>
+              <span class="tabular-nums">{{ p.reading_time }} {{ page_settings.reading_time_unit }}</span>
             {% endif %}
           </div>
           <h2 class="mt-2.5 line-clamp-2 text-[16.5px] font-bold leading-[1.5] text-white">
@@ -67,7 +68,7 @@
           <p class="mt-2 line-clamp-2 text-[13px] leading-[1.8] text-slate-300">{{ p.short_description }}</p>
           <div class="mt-auto flex items-center justify-between border-t border-white/10 pt-3.5">
             <a href="{% url 'post:detail' p.pk %}" class="inline-flex items-center gap-1.5 text-[13px] font-bold text-white hover:text-[#57D9E4] transition-colors">
-              <span>مطالعه کامل</span>
+              <span>{{ page_settings.card_cta_label }}</span>
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-4 w-4" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
             </a>
             {% if p.department %}
@@ -77,7 +78,7 @@
         </div>
       </article>
       {% empty %}
-      <div class="liquid-glass-card md:col-span-2 lg:col-span-3 rounded-2xl p-8 text-center text-sm text-slate-300">هنوز مطلبی در این دسته‌بندی ثبت نشده است.</div>
+      <div class="liquid-glass-card md:col-span-2 lg:col-span-3 rounded-2xl p-8 text-center text-sm text-slate-300">{{ page_settings.empty_text }}</div>
       {% endfor %}
     </div>
           {% include "partials/_pagination.html" %}

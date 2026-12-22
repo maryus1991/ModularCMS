@@ -1,0 +1,300 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <style>
+    .unified-settings-shell {
+      direction: rtl;
+      max-width: 1220px;
+      margin: 0 auto 4rem;
+    }
+    .unified-hero {
+      background: var(--darkened-bg, #f8fafc);
+      border: 1px solid var(--border-color, #d9e1ec);
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .unified-hero h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--body-fg, #1f2937);
+    }
+    .unified-hero p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--body-quiet-color, #6b7280);
+    }
+    .unified-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--body-bg, #fff);
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-color, #e5e7eb);
+    }
+    .unified-nav a {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color, #d1d5db);
+      background: var(--darkened-bg, #f9fafb);
+      color: var(--body-fg, #111827);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .unified-nav a:hover {
+      border-color: var(--primary, #417690);
+      color: var(--primary, #417690);
+    }
+    .unified-nav a.has-error {
+      border-color: #dc2626;
+      color: #dc2626;
+      background: #fef2f2;
+    }
+    .unified-error-pill {
+      display: inline-flex;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+    }
+    .unified-section {
+      border: 1px solid var(--border-color, #d9e1ec);
+      border-radius: 12px;
+      background: var(--body-bg, #fff);
+      margin-bottom: 22px;
+      overflow: hidden;
+      scroll-margin-top: 76px;
+    }
+    .unified-section-header {
+      padding: 14px 20px;
+      background: var(--darkened-bg, #f3f4f6);
+      border-bottom: 1px solid var(--border-color, #e5e7eb);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .unified-section-header h2 {
+      margin: 0 0 3px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--body-fg, #111827);
+    }
+    .unified-section-header small {
+      color: var(--body-quiet-color, #6b7280);
+      font-size: 0.82rem;
+    }
+    .unified-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 20px;
+      padding: 20px;
+    }
+    @media (max-width: 900px) {
+      .unified-grid { grid-template-columns: 1fr; }
+    }
+    .unified-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .unified-field.is-wide {
+      grid-column: 1 / -1;
+    }
+    .unified-field label {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--body-fg, #1f2937);
+    }
+    .unified-input,
+    .unified-textarea {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .unified-help {
+      font-size: 0.78rem;
+      color: var(--body-quiet-color, #6b7280);
+    }
+    .unified-errors {
+      margin: 0;
+      padding: 6px 10px;
+      list-style: none;
+      border-radius: 6px;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 0.8rem;
+    }
+    .unified-previews {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 14px 20px 0;
+    }
+    .unified-preview-card {
+      border: 1px dashed var(--border-color, #cbd5e1);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.8rem;
+      background: var(--darkened-bg, #f8fafc);
+    }
+    .unified-preview-card img {
+      max-height: 44px;
+      max-width: 96px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #fff;
+      padding: 4px;
+    }
+    .unified-save-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 30;
+      background: var(--darkened-bg, #f3f4f6);
+      border: 1px solid var(--border-color, #d1d5db);
+      border-radius: 10px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+    }
+  </style>
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  {{ media }}
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+    &rsaquo; تنظیمات یکپارچه سایت
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="unified-settings-shell">
+  <div class="unified-hero">
+    <div>
+      <h1>تنظیمات یکپارچه سایت</h1>
+      <p>ویرایش متمرکز تمام بخش‌های عمومی، هویت بصری، هدر، فوتر، صفحه اصلی و صفحات داخلی در یک تراکنش واحد دیتابیس.</p>
+    </div>
+    {% if total_errors %}
+      <span class="unified-error-pill" style="padding:4px 12px;height:auto;">{{ total_errors }} خطای اعتبارسنجی</span>
+    {% endif %}
+  </div>
+
+  <nav class="unified-nav" aria-label="ناوبری بخش‌های تنظیمات">
+    {% for section in sections %}
+      <a href="#{{ section.id }}" class="{% if section.error_count %}has-error{% endif %}">
+        <span>{{ section.title }}</span>
+        {% if section.error_count %}
+          <span class="unified-error-pill">{{ section.error_count }}</span>
+        {% endif %}
+      </a>
+    {% endfor %}
+  </nav>
+
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    {% for section in sections %}
+      <section id="{{ section.id }}" class="unified-section">
+        <div class="unified-section-header">
+          <div>
+            <h2>{{ section.title }}</h2>
+            <small>{{ section.subtitle }}</small>
+          </div>
+          {% if section.error_count %}
+            <span class="unified-error-pill">{{ section.error_count }} خطا</span>
+          {% endif %}
+        </div>
+
+        {% if section.non_field_errors %}
+          <div style="padding:12px 20px 0;">
+            <ul class="unified-errors">
+              {% for err in section.non_field_errors %}
+                <li>{{ err }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        {% if section.logo_preview_url or section.favicon_preview_url %}
+          <div class="unified-previews">
+            {% if section.logo_preview_url %}
+              <div class="unified-preview-card">
+                <img src="{{ section.logo_preview_url }}" alt="پیش‌نمایش لوگو">
+                <span>لوگوی آپلودشده فعلی</span>
+              </div>
+            {% endif %}
+            {% if section.favicon_preview_url %}
+              <div class="unified-preview-card">
+                <img src="{{ section.favicon_preview_url }}" alt="پیش‌نمایش فاوآیکون">
+                <span>فاوآیکون آپلودشده فعلی</span>
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <div class="unified-grid">
+          {% for field in section.fields %}
+            <div class="unified-field {% if 'description' in field.name or 'svg' in field.name or 'note' in field.name or 'notice' in field.name %}is-wide{% endif %}">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}
+                <span class="unified-help">{{ field.help_text }}</span>
+              {% endif %}
+              {% if field.errors %}
+                <ul class="unified-errors">
+                  {% for err in field.errors %}
+                    <li>{{ err }}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+
+    {% if can_change %}
+      <div class="unified-save-bar">
+        <span style="font-size:0.82rem;color:var(--body-quiet-color,#6b7280);">
+          ذخیره‌سازی به‌صورت اتمیک انجام می‌شود و در صورت بروز خطا در هر بخش، هیچ تغییری ناقص ذخیره نخواهد شد.
+        </span>
+        <button type="submit" class="button default" style="padding:10px 26px;font-weight:700;cursor:pointer;">
+          ذخیره تمام تنظیمات
+        </button>
+      </div>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

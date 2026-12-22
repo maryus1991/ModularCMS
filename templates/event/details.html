@@ -1,6 +1,6 @@
 {% extends "Base/base.html" %}
 {% load jalali_filters %}
-{% block title %}{{ items.name }} | رویدادها | بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان{% endblock %}
+{% block title %}{{ items.name }} | {{ page_settings.detail_seo_middle }} | {{ page_settings.detail_seo_suffix }}{% endblock %}
 {% block meta_description %}{{ items.short_description }}{% endblock %}
 {% block data_page %}course{% endblock %}
 {% block data_section %}course{% endblock %}
@@ -15,7 +15,7 @@
       <div class="mb-6 flex flex-wrap items-center gap-3 text-xs sm:text-[13px]" data-block="course-detail-1">
         <a class="inline-flex items-center gap-1.5 font-medium text-slate-300 transition-colors hover:text-white" href="{% url 'event:list' %}">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-4 w-4" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
-          <span>بازگشت به همه رویدادها</span>
+          <span>{{ page_settings.detail_back_label }}</span>
         </a>
         {% if items.department %}
         <span aria-hidden="true" class="text-white/30">·</span>
@@ -28,7 +28,7 @@
             {% if items.department %}
             <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 font-semibold text-slate-200">{{ items.department.name }}</span>
             {% endif %}
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-[#34D399]/40 bg-[#236535]/35 px-3 py-1 font-bold text-[#6EE7B7]">دوره و رویداد</span>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-[#34D399]/40 bg-[#236535]/35 px-3 py-1 font-bold text-[#6EE7B7]">{{ page_settings.detail_badge_label }}</span>
           </div>
           <h1 class="text-2xl font-black leading-[1.35] text-white sm:text-3xl lg:text-[2.6rem]">{{ items.name }}</h1>
           <p class="max-w-2xl text-sm leading-[1.9] text-slate-300 sm:text-[15.5px]">{{ items.short_description }}</p>
@@ -56,14 +56,14 @@
             {% with first_form=items.forms.all|first %}
               {% if first_form and first_form.is_active and not first_form.is_deleted %}
               <a class="kinetic-sheen-btn group inline-flex h-11 items-center gap-2 rounded-xl bg-[linear-gradient(135deg,#3B3B85_0%,#236535_100%)] px-6 text-xs font-bold text-white shadow-[0_14px_34px_-14px_rgba(35,101,53,0.65)] transition-transform hover:-translate-y-0.5 sm:text-sm" href="{% url 'form:detail' first_form.pk %}">
-                <span>ثبت‌نام در این رویداد</span>
+                <span>{{ page_settings.detail_register_cta_label }}</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-4 w-4" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
               </a>
               {% endif %}
             {% endwith %}
             <button type="button" data-tab-jump="announcements" class="liquid-glass-card inline-flex h-11 items-center gap-2 rounded-xl px-5 text-xs font-semibold text-slate-200 transition-colors hover:border-white/30 hover:text-white sm:text-sm">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bell h-4 w-4 text-[#D5BC91]" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg>
-              <span>مشاهده اطلاعیه‌ها</span>
+              <span>{{ page_settings.detail_announcements_cta_label }}</span>
             </button>
           </div>
         </div>
@@ -90,22 +90,22 @@
   <div class="liquid-glass-nav sticky top-[58px] z-20 sm:top-[64px]" data-tab-bar="">
     <div class="mx-auto flex max-w-[1380px] items-center gap-1 overflow-x-auto no-scrollbar px-4 sm:gap-2 sm:px-6 lg:px-8">
       <button type="button" role="tab" data-tab-btn="about" aria-selected="true" class="relative flex shrink-0 items-center gap-2 px-3 py-3.5 text-xs font-bold whitespace-nowrap transition-colors sm:px-4 sm:py-4 sm:text-[13.5px] text-white" data-block="course-detail-9">
-        <span>معرفی و سرفصل‌ها</span>
+        <span>{{ page_settings.tab_about_label }}</span>
         <span data-tab-indicator="" class="active-glass absolute right-0 bottom-0 left-0 h-[2.5px] rounded-full bg-[linear-gradient(270deg,#7C82F8,#34D399)]"></span>
       </button>
       <button type="button" role="tab" data-tab-btn="announcements" aria-selected="false" class="relative flex shrink-0 items-center gap-2 px-3 py-3.5 text-xs font-bold whitespace-nowrap transition-colors sm:px-4 sm:py-4 sm:text-[13.5px] text-slate-400 hover:text-white" data-block="course-detail-9">
-        <span>اطلاعیه‌های دوره</span>
-        <span class="text-[11px] font-medium text-slate-400 tabular-nums">({{ items.notifications.count }})</span>
+        <span>{{ page_settings.tab_announcements_label }}</span>
+        <span class="text-[11px] font-medium text-slate-400 tabular-nums">({{ items.notifications.all|length }})</span>
         <span data-tab-indicator="" class="hidden active-glass absolute right-0 bottom-0 left-0 h-[2.5px] rounded-full bg-[linear-gradient(270deg,#7C82F8,#34D399)]"></span>
       </button>
       <button type="button" role="tab" data-tab-btn="stories" aria-selected="false" class="relative flex shrink-0 items-center gap-2 px-3 py-3.5 text-xs font-bold whitespace-nowrap transition-colors sm:px-4 sm:py-4 sm:text-[13.5px] text-slate-400 hover:text-white" data-block="course-detail-9">
-        <span>داستان‌ها و روایت‌ها</span>
-        <span class="text-[11px] font-medium text-slate-400 tabular-nums">({{ items.comments.count }})</span>
+        <span>{{ page_settings.tab_stories_label }}</span>
+        <span class="text-[11px] font-medium text-slate-400 tabular-nums">({{ items.comments.all|length }})</span>
         <span data-tab-indicator="" class="hidden active-glass absolute right-0 bottom-0 left-0 h-[2.5px] rounded-full bg-[linear-gradient(270deg,#7C82F8,#34D399)]"></span>
       </button>
       <button type="button" role="tab" data-tab-btn="gallery" aria-selected="false" class="relative flex shrink-0 items-center gap-2 px-3 py-3.5 text-xs font-bold whitespace-nowrap transition-colors sm:px-4 sm:py-4 sm:text-[13.5px] text-slate-400 hover:text-white" data-block="course-detail-9">
-        <span>گزارش و گالری</span>
-        <span class="text-[11px] font-medium text-slate-400 tabular-nums">({{ items.gallery.count }})</span>
+        <span>{{ page_settings.tab_gallery_label }}</span>
+        <span class="text-[11px] font-medium text-slate-400 tabular-nums">({{ items.gallery.all|length }})</span>
         <span data-tab-indicator="" class="hidden active-glass absolute right-0 bottom-0 left-0 h-[2.5px] rounded-full bg-[linear-gradient(270deg,#7C82F8,#34D399)]"></span>
       </button>
     </div>
@@ -115,14 +115,14 @@
     <div data-tab-panel="about" class="lift-in detail-77 grid gap-8 lg:grid-cols-12 lg:gap-10" data-block="course-detail-12">
       <div class="space-y-6 lg:col-span-7">
         <div class="liquid-glass-card rounded-2xl p-5 sm:p-7">
-          <h2 class="text-lg font-extrabold text-white sm:text-xl">درباره رویداد و چشم‌انداز</h2>
+          <h2 class="text-lg font-extrabold text-white sm:text-xl">{{ page_settings.about_heading }}</h2>
           <div class="ck-content mt-3 space-y-4 text-sm leading-[1.95] text-slate-300 sm:text-[15px] overflow-hidden">{{ items.description|safe }}</div>
         </div>
         {% if items.department %}
         {% with rows=items.department.goals.all %}
         {% if rows %}
         <div class="liquid-glass-card rounded-2xl p-5 sm:p-7">
-          <h2 class="text-lg font-extrabold text-white sm:text-xl">اهداف و دستاوردها</h2>
+          <h2 class="text-lg font-extrabold text-white sm:text-xl">{{ page_settings.goals_heading }}</h2>
           <ul class="mt-4 space-y-3">
             {% for g in rows %}
               {% if g.is_active and not g.is_deleted %}
@@ -144,7 +144,7 @@
         {% with forms=items.forms.all %}
         {% if forms %}
         <div class="liquid-glass-card rounded-2xl p-5 sm:p-7 space-y-3">
-          <h2 class="text-lg font-extrabold text-white sm:text-xl">فرم‌های ثبت‌نام مرتبط</h2>
+          <h2 class="text-lg font-extrabold text-white sm:text-xl">{{ page_settings.forms_heading }}</h2>
           <div class="flex flex-wrap gap-2">
             {% for f in forms %}
               {% if f.is_active and not f.is_deleted %}
@@ -158,24 +158,24 @@
       </div>
 
       <div class="space-y-4 lg:col-span-5">
-        <h2 class="text-lg font-extrabold text-white sm:text-xl">سرفصل‌ها و کارگاه‌ها</h2>
+        <h2 class="text-lg font-extrabold text-white sm:text-xl">{{ page_settings.modules_heading }}</h2>
         <div class="space-y-3">
           {% if items.department %}
             {% for m in items.department.modules.all %}
               {% if m.is_active and not m.is_deleted %}
               <div class="liquid-glass-card rounded-2xl p-4 transition-colors hover:border-white/25 sm:p-5" data-block="course-detail-11">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11.5px] font-bold text-[#7C82F8] tabular-nums">ماژول {{ forloop.counter|stringformat:"02d" }}</span>
+                  <span class="text-[11.5px] font-bold text-[#7C82F8] tabular-nums">{{ page_settings.module_prefix }} {{ forloop.counter|stringformat:"02d" }}</span>
                 </div>
                 <h3 class="mt-1.5 text-sm font-bold text-white sm:text-[15px]">{{ m.title }}</h3>
                 {% if m.description %}<p class="mt-1.5 text-xs leading-[1.8] text-slate-300 sm:text-[13px]">{{ m.description }}</p>{% endif %}
               </div>
               {% endif %}
             {% empty %}
-              <div class="liquid-glass-card rounded-2xl p-5 text-[13.5px] text-slate-400">سرفصلی ثبت نشده است.</div>
+              <div class="liquid-glass-card rounded-2xl p-5 text-[13.5px] text-slate-400">{{ page_settings.modules_empty_text }}</div>
             {% endfor %}
           {% else %}
-            <div class="liquid-glass-card rounded-2xl p-5 text-[13.5px] text-slate-400">سرفصلی ثبت نشده است.</div>
+            <div class="liquid-glass-card rounded-2xl p-5 text-[13.5px] text-slate-400">{{ page_settings.modules_empty_text }}</div>
           {% endif %}
         </div>
       </div>
@@ -186,14 +186,14 @@
         {% if n.is_active and not n.is_deleted %}
         <div class="liquid-glass-card rounded-2xl p-5 sm:p-6 space-y-2 {% if n.importance %}border-[#E1211C]/40 bg-[#E1211C]/[0.08]{% endif %}">
           <div class="flex flex-wrap items-center gap-2">
-            {% if n.importance %}<span class="rounded-full border border-[#E1211C]/40 bg-[#E1211C]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#FCA5A5]">مهم</span>{% endif %}
+            {% if n.importance %}<span class="rounded-full border border-[#E1211C]/40 bg-[#E1211C]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#FCA5A5]">{{ page_settings.important_badge }}</span>{% endif %}
             <h3 class="text-[15.5px] font-bold text-white">{{ n.name }}</h3>
           </div>
           <div class="text-[14px] leading-[1.9] text-slate-300 overflow-hidden">{{ n.text|safe }}</div>
         </div>
         {% endif %}
       {% empty %}
-        <div class="liquid-glass-card rounded-2xl p-8 text-center text-sm text-slate-400">اطلاعیه‌ای برای این رویداد ثبت نشده است.</div>
+        <div class="liquid-glass-card rounded-2xl p-8 text-center text-sm text-slate-400">{{ page_settings.notifications_empty_text }}</div>
       {% endfor %}
     </div>
 
@@ -210,7 +210,7 @@
         </div>
         {% endif %}
       {% empty %}
-        <div class="liquid-glass-card md:col-span-2 rounded-2xl p-8 text-center text-sm text-slate-400">هنوز روایتی برای این رویداد ثبت نشده است.</div>
+        <div class="liquid-glass-card md:col-span-2 rounded-2xl p-8 text-center text-sm text-slate-400">{{ page_settings.stories_empty_text }}</div>
       {% endfor %}
     </div>
 
@@ -222,7 +222,7 @@
         </div>
         {% endif %}
       {% empty %}
-        <div class="liquid-glass-card sm:col-span-2 lg:col-span-3 rounded-2xl p-8 text-center text-sm text-slate-400">تصویری در گالری این رویداد ثبت نشده است.</div>
+        <div class="liquid-glass-card sm:col-span-2 lg:col-span-3 rounded-2xl p-8 text-center text-sm text-slate-400">{{ page_settings.gallery_empty_text }}</div>
       {% endfor %}
     </div>
   </div>

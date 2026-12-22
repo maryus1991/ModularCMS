@@ -1,6 +1,7 @@
 {% extends "Base/base.html" %}
 {% load jalali_filters %}
-{% block title %}ثبت‌نام‌ها و پرسشنامه‌ها | بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان{% endblock %}
+{% block title %}{{ page_settings.list_seo_title }}{% endblock %}
+{% block meta_description %}{{ page_settings.list_seo_description|default:site_settings.seo_description }}{% endblock %}
 {% block data_page %}forms{% endblock %}
 {% block data_section %}forms{% endblock %}
 {% block content %}
@@ -10,14 +11,14 @@
       <div class="relative mx-auto max-w-2xl text-center">
         <div class="mx-auto mb-4 inline-flex items-center gap-2 text-[12px] font-semibold text-[#34D399]">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-lock h-3.5 w-3.5" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-          <span>بدون نیاز به ایجاد حساب کاربری یا ورود</span>
+          <span>{{ page_settings.list_eyebrow }}</span>
         </div>
-        <h1 class="text-[2rem] font-black text-white sm:text-[2.6rem]">درگاه متمرکز ثبت‌نام‌ها و پرسشنامه‌ها</h1>
-        <p class="mt-3 text-[15px] leading-[1.9] text-slate-300">ثبت‌نام دوره‌ها، اردوهای جهادی و پاسخ‌گویی به نظرسنجی‌های استانی در فضایی آرام، سریع و چندمرحله‌ای.</p>
-        <nav aria-label="دسته‌بندی فرم‌ها" class="liquid-glass-card mt-7 inline-flex flex-wrap items-center justify-center gap-1 rounded-xl p-1">
+        <h1 class="text-[2rem] font-black text-white sm:text-[2.6rem]">{{ page_settings.list_title }}</h1>
+        <p class="mt-3 text-[15px] leading-[1.9] text-slate-300">{{ page_settings.list_description }}</p>
+        <nav aria-label="{{ page_settings.filter_nav_aria_label }}" class="liquid-glass-card mt-7 inline-flex flex-wrap items-center justify-center gap-1 rounded-xl p-1">
           <a href="{% url 'form:list' %}" class="relative rounded-lg px-4 py-2 text-[12.5px] font-semibold transition-colors whitespace-nowrap {% if not view.kwargs.pk %}text-white{% else %}text-slate-300 hover:text-white{% endif %}" data-block="tpl-forms-portal-filter">
             {% if not view.kwargs.pk %}<span class="active-glass absolute inset-0 rounded-lg border border-white/20 bg-[linear-gradient(135deg,#3B3B85,#236535)]" data-block="tpl-forms-portal-highlight"></span>{% endif %}
-            <span class="relative z-10">همه</span>
+            <span class="relative z-10">{{ page_settings.filter_all_label }}</span>
           </a>
           {% for c in categories %}
           <a href="{% url 'form:list-by-category' c.pk %}" class="relative rounded-lg px-4 py-2 text-[12.5px] font-semibold transition-colors whitespace-nowrap {% if view.kwargs.pk == c.pk %}text-white{% else %}text-slate-300 hover:text-white{% endif %}" data-block="tpl-forms-portal-filter">
@@ -45,22 +46,22 @@
               {% if f.department %}<span aria-hidden="true">·</span>{% endif %}
               <span class="inline-flex items-center gap-1 tabular-nums">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock h-3 w-3" aria-hidden="true"><path d="M12 6v6l4 2"></path><circle cx="12" cy="12" r="10"></circle></svg>
-                حدود {{ f.complication_time }} دقیقه
+                {{ page_settings.time_prefix }} {{ f.complication_time }} {{ page_settings.time_unit }}
               </span>
             {% endif %}
           </div>
           <div class="mt-auto pt-5">
             <a href="{% url 'form:detail' f.pk %}" class="kinetic-sheen-btn inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl text-[13px] font-bold transition-colors bg-[linear-gradient(135deg,#3B3B85,#236535)] text-white hover:brightness-110">
-              <span>مشاهده و تکمیل فرم</span>
+              <span>{{ page_settings.card_cta_label }}</span>
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-4 w-4" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
             </a>
             {% if f.finished_at %}
-              <div class="mt-2 text-center text-[11px] text-slate-400 tabular-nums">مهلت تکمیل: <time datetime="{{ f.finished_at|gregorian_iso }}">{{ f.finished_at|jalali_fa }}</time></div>
+              <div class="mt-2 text-center text-[11px] text-slate-400 tabular-nums">{{ page_settings.deadline_prefix }} <time datetime="{{ f.finished_at|gregorian_iso }}">{{ f.finished_at|jalali_fa }}</time></div>
             {% endif %}
           </div>
         </article>
         {% empty %}
-        <div class="liquid-glass-card md:col-span-2 lg:col-span-3 rounded-2xl p-8 text-center text-sm text-slate-300">در حال حاضر فرم فعالی در این دسته‌بندی وجود ندارد.</div>
+        <div class="liquid-glass-card md:col-span-2 lg:col-span-3 rounded-2xl p-8 text-center text-sm text-slate-300">{{ page_settings.empty_text }}</div>
         {% endfor %}
       </div>
           {% include "partials/_pagination.html" %}

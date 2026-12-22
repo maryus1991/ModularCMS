@@ -1,6 +1,6 @@
 {% extends "Base/base.html" %}
 {% load jalali_filters %}
-{% block title %}{{ items.seo_title|default:items.name }} | بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان{% endblock %}
+{% block title %}{{ items.seo_title|default:items.name }} | {{ page_settings.detail_seo_suffix }}{% endblock %}
 {% block meta_description %}{{ items.seo_description|default:items.short_description }}{% endblock %}
 {% block og_title %}{{ items.seo_title|default:items.name }}{% endblock %}
 {% block og_description %}{{ items.seo_description|default:items.short_description }}{% endblock %}
@@ -17,7 +17,7 @@
       <div class="flex flex-wrap items-center gap-2 text-xs sm:text-[13px]">
         <a class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 font-semibold text-slate-200 transition-colors hover:border-white/30 hover:text-white" href="{% url 'post:list' %}">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
-          <span>همه مطالب</span>
+          <span>{{ page_settings.detail_back_label }}</span>
         </a>
         <a class="rounded-full border border-[#D5BC91]/35 bg-[#D5BC91]/10 px-3.5 py-1.5 font-semibold text-[#D5BC91] transition-colors hover:text-white" href="{% url 'post:list-by-category' items.category.pk %}">{{ items.category.name }}</a>
         {% if items.department %}
@@ -37,7 +37,7 @@
         {% if items.reading_time %}
         <span class="inline-flex items-center gap-1.5 tabular-nums">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[#57D9E4]" aria-hidden="true"><path d="M12 6v6l4 2"></path><circle cx="12" cy="12" r="10"></circle></svg>
-          <span>زمان مطالعه: {{ items.reading_time }} دقیقه</span>
+          <span>{{ page_settings.detail_reading_time_prefix }} {{ items.reading_time }} {{ page_settings.reading_time_unit }}</span>
         </span>
         {% endif %}
       </div>
@@ -64,12 +64,12 @@
       {% if items.link %}
       <div class="liquid-glass-card flex flex-col justify-between gap-4 rounded-2xl border border-[#34D399]/30 bg-[#236535]/20 p-5">
         <div class="space-y-1.5">
-          <div class="text-[12px] font-bold text-[#34D399]">پیوند مرتبط</div>
-          <div class="text-[15px] font-bold text-white">{{ items.link_name|default:"مشاهده لینک مرتبط" }}</div>
+          <div class="text-[12px] font-bold text-[#34D399]">{{ page_settings.detail_related_link_badge }}</div>
+          <div class="text-[15px] font-bold text-white">{{ items.link_name|default:page_settings.detail_related_link_default_title }}</div>
           {% if items.link_description %}<p class="text-[13px] leading-[1.8] text-slate-300">{{ items.link_description }}</p>{% endif %}
         </div>
         <a href="{{ items.link }}" target="_blank" rel="noopener noreferrer" class="kinetic-sheen-btn inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#236535] px-5 text-[13px] font-bold text-white transition-colors hover:bg-[#2d8244]">
-          <span>{{ items.link_name|default:"ورود به پیوند" }}</span>
+          <span>{{ items.link_name|default:page_settings.detail_related_link_default_cta }}</span>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
         </a>
       </div>
@@ -78,11 +78,11 @@
       {% if items.file %}
       <div class="liquid-glass-card flex flex-col justify-between gap-4 rounded-2xl p-5">
         <div class="space-y-1.5">
-          <div class="text-[12px] font-bold text-[#D5BC91]">فایل ضمیمه</div>
-          <div class="text-[15px] font-bold text-white">دریافت مستندات همراه مطلب</div>
+          <div class="text-[12px] font-bold text-[#D5BC91]">{{ page_settings.detail_attachment_badge }}</div>
+          <div class="text-[15px] font-bold text-white">{{ page_settings.detail_attachment_title }}</div>
         </div>
         <a href="{{ items.file.url }}" download class="kinetic-sheen-btn inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/[0.10] px-5 text-[13px] font-bold text-white transition-colors hover:bg-white/[0.12]">
-          <span>دانلود فایل ضمیمه</span>
+          <span>{{ page_settings.detail_attachment_cta_label }}</span>
         </a>
       </div>
       {% endif %}

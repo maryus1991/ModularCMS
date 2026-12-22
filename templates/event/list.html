@@ -1,6 +1,7 @@
 {% extends "Base/base.html" %}
 {% load jalali_filters %}
-{% block title %}دوره‌ها و رویدادها | بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان{% endblock %}
+{% block title %}{{ page_settings.list_seo_title }}{% endblock %}
+{% block meta_description %}{{ page_settings.list_seo_description|default:site_settings.seo_description }}{% endblock %}
 {% block data_page %}events{% endblock %}
 {% block data_section %}course{% endblock %}
 {% block content %}
@@ -9,9 +10,9 @@
     <div class="reveal-on-scroll lift is-visible" data-delay="0" data-block="accents-1">
       <div class="border-b border-white/10 pb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span class="text-[12px] font-bold text-[#34D399]">برنامه‌های آموزشی و فرهنگی</span>
-          <h1 class="mt-1.5 text-[2rem] font-black text-white sm:text-[2.5rem]">دوره‌ها، کارگاه‌ها و رویدادها</h1>
-          <p class="mt-2 max-w-2xl text-[14.5px] leading-[1.85] text-slate-300">آرشیو دوره‌های توانمندسازی، نشست‌ها، اردوهای جهادی و رویدادهای بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان.</p>
+          <span class="text-[12px] font-bold text-[#34D399]">{{ page_settings.list_eyebrow }}</span>
+          <h1 class="mt-1.5 text-[2rem] font-black text-white sm:text-[2.5rem]">{{ page_settings.list_title }}</h1>
+          <p class="mt-2 max-w-2xl text-[14.5px] leading-[1.85] text-slate-300">{{ page_settings.list_description }}</p>
         </div>
       </div>
     </div>
@@ -28,7 +29,7 @@
               <div aria-hidden="true" class="pointer-events-none absolute inset-0 detail-73"></div>
               <div aria-hidden="true" class="pointer-events-none absolute inset-3 rounded-xl border border-white/12"></div>
               <div class="relative z-10 flex h-full w-full flex-col items-center justify-center gap-2 p-5 text-center">
-                <span class="rounded-full border border-white/20 bg-white/[0.08] px-3.5 py-1 text-[11px] font-semibold text-white/90 tabular-nums backdrop-blur-md">رویداد و دوره</span>
+                <span class="rounded-full border border-white/20 bg-white/[0.08] px-3.5 py-1 text-[11px] font-semibold text-white/90 tabular-nums backdrop-blur-md">{{ page_settings.default_badge }}</span>
               </div>
             {% endif %}
           </a>
@@ -38,7 +39,7 @@
             {% if ev.department %}
               <a href="{% url 'department:detail' ev.department.pk %}" class="font-semibold text-[#D5BC91] hover:text-white">{{ ev.department.name }}</a>
             {% else %}
-              <span class="font-semibold text-[#D5BC91]">رویداد استانی</span>
+              <span class="font-semibold text-[#D5BC91]">{{ page_settings.default_dept_label }}</span>
             {% endif %}
             {% if ev.start_date %}
               <span aria-hidden="true">·</span>
@@ -57,19 +58,19 @@
             </div>
             {% endif %}
             {% if ev.presenter %}
-            <div class="block text-slate-400">برگزارکننده: {{ ev.presenter }}</div>
+            <div class="block text-slate-400">{{ page_settings.presenter_prefix }} {{ ev.presenter }}</div>
             {% endif %}
           </div>
           <div class="mt-auto flex items-center justify-between border-t border-white/10 pt-3.5">
             <a href="{% url 'event:detail' ev.pk %}" class="inline-flex items-center gap-1.5 text-[13px] font-bold text-white hover:text-[#57D9E4] transition-colors">
-              <span>مشاهده جزئیات</span>
+              <span>{{ page_settings.card_cta_label }}</span>
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-4 w-4" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
             </a>
           </div>
         </div>
       </article>
       {% empty %}
-      <div class="liquid-glass-card md:col-span-2 lg:col-span-3 rounded-2xl p-8 text-center text-sm text-slate-300">هنوز رویدادی ثبت نشده است.</div>
+      <div class="liquid-glass-card md:col-span-2 lg:col-span-3 rounded-2xl p-8 text-center text-sm text-slate-300">{{ page_settings.empty_text }}</div>
       {% endfor %}
     </div>
           {% include "partials/_pagination.html" %}

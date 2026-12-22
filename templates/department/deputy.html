@@ -1,6 +1,6 @@
 {% extends "Base/base.html" %}
 {% load jalali_filters %}
-{% block title %}{{ items.name }} | معاونت‌ها | بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان{% endblock %}
+{% block title %}{{ items.name }} | {{ page_settings.detail_seo_middle }} | {{ page_settings.detail_seo_suffix }}{% endblock %}
 {% block meta_description %}{{ items.short_description }}{% endblock %}
 {% block data_page %}deputy{% endblock %}
 {% block data_section %}deputy{% endblock %}
@@ -22,11 +22,11 @@
       <div class="mb-6 flex flex-wrap items-center gap-3 text-xs sm:text-[13px]">
         <a class="inline-flex items-center gap-1.5 font-medium text-slate-300 transition-colors hover:text-white" href="{% url 'department:list' %}">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-4 w-4" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
-          <span>بازگشت به فهرست معاونت‌ها</span>
+          <span>{{ page_settings.detail_back_label }}</span>
         </a>
         {% if items.parent %}
         <span aria-hidden="true" class="text-white/30">·</span>
-        <a class="font-medium text-[#D5BC91] transition-colors hover:text-white" href="{% url 'department:detail' items.parent.pk %}">زیرمجموعه {{ items.parent.name }}</a>
+        <a class="font-medium text-[#D5BC91] transition-colors hover:text-white" href="{% url 'department:detail' items.parent.pk %}">{{ page_settings.detail_parent_prefix }} {{ items.parent.name }}</a>
         {% endif %}
       </div>
       <div class="grid items-center gap-10 lg:grid-cols-12">
@@ -35,26 +35,26 @@
             <span class="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 text-white shadow-lg unit-fill accent-3B3B85">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>
             </span>
-            <span class="text-[12.5px] font-semibold text-[#D5BC91] tabular-nums">معاونت تخصصی</span>
+            <span class="text-[12.5px] font-semibold text-[#D5BC91] tabular-nums">{{ page_settings.detail_badge_label }}</span>
           </div>
           <h1 class="text-2xl font-black leading-[1.35] text-white sm:text-3xl lg:text-[2.65rem]">{{ items.name }}</h1>
           <p class="max-w-2xl text-sm leading-[1.9] text-slate-300 sm:text-[15.5px]">{{ items.short_description }}</p>
           <div class="flex flex-wrap items-center gap-8 border-t border-white/12 pt-6">
             <div>
               <div class="text-[1.6rem] font-black text-white tabular-nums">{{ department_data.events_count }}</div>
-              <div class="text-[12px] text-slate-400">دوره و رویداد</div>
+              <div class="text-[12px] text-slate-400">{{ page_settings.stat_events_label }}</div>
             </div>
             <div>
               <div class="text-[1.6rem] font-black text-white tabular-nums">{{ department_data.posts_count }}</div>
-              <div class="text-[12px] text-slate-400">خبر و اطلاعیه</div>
+              <div class="text-[12px] text-slate-400">{{ page_settings.stat_posts_label }}</div>
             </div>
             <div>
               <div class="text-[1.6rem] font-black text-[#34D399] tabular-nums">{{ department_data.specialized_working_group_count }}</div>
-              <div class="text-[12px] text-slate-400">کارگروه تخصصی</div>
+              <div class="text-[12px] text-slate-400">{{ page_settings.stat_groups_label }}</div>
             </div>
             <div>
               <div class="text-[1.6rem] font-black text-[#D5BC91] tabular-nums">{{ department_data.core_objective_count }}</div>
-              <div class="text-[12px] text-slate-400">هدف محوری</div>
+              <div class="text-[12px] text-slate-400">{{ page_settings.stat_objectives_label }}</div>
             </div>
           </div>
         </div>
@@ -93,16 +93,16 @@
   <div class="liquid-glass-nav sticky top-[61px] z-20" data-tab-bar="">
     <div class="mx-auto flex max-w-[1380px] items-center gap-2 overflow-x-auto no-scrollbar px-4 sm:px-6 lg:px-8">
       <button type="button" role="tab" data-tab-btn="about" aria-selected="true" class="relative flex items-center gap-2 py-4 px-3 text-[13.5px] font-bold whitespace-nowrap transition-colors text-white" data-block="deputy-detail-3">
-        <span>معرفی و ساختار معاونت</span>
+        <span>{{ page_settings.tab_about_label }}</span>
         <span data-tab-indicator="" class="active-glass absolute right-0 left-0 bottom-0 h-[2.5px] rounded-full unit-fill accent-3B3B85" data-block="deputy-detail-2"></span>
       </button>
       <button type="button" role="tab" data-tab-btn="courses" aria-selected="false" class="relative flex items-center gap-2 py-4 px-3 text-[13.5px] font-bold whitespace-nowrap transition-colors text-slate-400 hover:text-white" data-block="deputy-detail-3">
-        <span>دوره‌ها و رویدادها</span>
+        <span>{{ page_settings.tab_courses_label }}</span>
         <span class="text-[11.5px] font-medium text-slate-400 tabular-nums">( {{ department_data.events_count }} )</span>
         <span data-tab-indicator="" class="hidden active-glass absolute right-0 left-0 bottom-0 h-[2.5px] rounded-full unit-fill accent-3B3B85" data-block="deputy-detail-2"></span>
       </button>
       <button type="button" role="tab" data-tab-btn="news" aria-selected="false" class="relative flex items-center gap-2 py-4 px-3 text-[13.5px] font-bold whitespace-nowrap transition-colors text-slate-400 hover:text-white" data-block="deputy-detail-3">
-        <span>اخبار و اطلاعیه‌های معاونت</span>
+        <span>{{ page_settings.tab_news_label }}</span>
         <span class="text-[11.5px] font-medium text-slate-400 tabular-nums">( {{ department_data.posts_count }} )</span>
         <span data-tab-indicator="" class="hidden active-glass absolute right-0 left-0 bottom-0 h-[2.5px] rounded-full unit-fill accent-3B3B85" data-block="deputy-detail-2"></span>
       </button>
@@ -112,12 +112,12 @@
   <div class="mx-auto max-w-[1380px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
     <div data-tab-panel="about" class="lift-in detail-75 grid gap-10 lg:grid-cols-12" data-key="about" data-block="deputy-detail-6">
       <div class="lg:col-span-7 space-y-6">
-        <h2 class="text-[1.45rem] font-extrabold text-white">درباره مأموریت معاونت</h2>
+        <h2 class="text-[1.45rem] font-extrabold text-white">{{ page_settings.about_heading }}</h2>
         <div class="space-y-4 text-[15.5px] leading-[1.95] text-slate-300 overflow-hidden ck-content">{{ items.description|safe }}</div>
         {% with objectives=items.core_objective.all %}
         {% if objectives %}
         <div class="pt-2">
-          <h3 class="text-[1.1rem] font-bold text-white">اهداف و اولویت‌های محوری</h3>
+          <h3 class="text-[1.1rem] font-bold text-white">{{ page_settings.objectives_heading }}</h3>
           <ul class="mt-4 divide-y divide-white/10 border-y border-white/10">
             {% for obj in objectives %}
               {% if obj.is_active and not obj.is_deleted %}
@@ -137,7 +137,7 @@
       </div>
       <div class="lg:col-span-5 space-y-6">
         <div class="space-y-4">
-          <h2 class="text-[1.25rem] font-extrabold text-white">کارگروه‌های تخصصی</h2>
+          <h2 class="text-[1.25rem] font-extrabold text-white">{{ page_settings.groups_heading }}</h2>
           <div class="space-y-3">
             {% for wg in items.specialized_working_group.all %}
               {% if wg.is_active and not wg.is_deleted %}
@@ -147,14 +147,14 @@
               </div>
               {% endif %}
             {% empty %}
-              <div class="liquid-glass-card rounded-2xl p-5 text-[13.5px] text-slate-400">هنوز کارگروه تخصصی فعالی برای این معاونت ثبت نشده است.</div>
+              <div class="liquid-glass-card rounded-2xl p-5 text-[13.5px] text-slate-400">{{ page_settings.groups_empty_text }}</div>
             {% endfor %}
           </div>
         </div>
         {% with children=items.children.all %}
         {% if children %}
         <div class="space-y-3 pt-2">
-          <h3 class="text-[1.1rem] font-bold text-white">زیرمجموعه‌ها</h3>
+          <h3 class="text-[1.1rem] font-bold text-white">{{ page_settings.children_heading }}</h3>
           <div class="flex flex-wrap gap-2">
             {% for child in children %}
               {% if child.is_active and not child.is_deleted %}
@@ -176,19 +176,19 @@
             <h3 class="text-[16.5px] font-bold text-white"><a href="{% url 'event:detail' ev.pk %}" class="hover:text-[#57D9E4] transition-colors">{{ ev.name }}</a></h3>
             <p class="mt-2 line-clamp-2 text-[13px] leading-[1.8] text-slate-300">{{ ev.short_description }}</p>
             <div class="mt-4 space-y-1.5 text-[12px] text-slate-400">
-              {% if ev.location %}<div>محل برگزاری: {{ ev.location }}</div>{% endif %}
-              {% if ev.start_date %}<div class="tabular-nums">زمان شروع: {{ ev.start_date|jalali_start_date }}</div>{% endif %}
+              {% if ev.location %}<div>{{ page_settings.event_location_prefix }} {{ ev.location }}</div>{% endif %}
+              {% if ev.start_date %}<div class="tabular-nums">{{ page_settings.event_start_prefix }} {{ ev.start_date|jalali_start_date }}</div>{% endif %}
             </div>
             <div class="mt-auto pt-4 border-t border-white/10">
               <a href="{% url 'event:detail' ev.pk %}" class="inline-flex items-center gap-1.5 text-[13px] font-bold text-white hover:text-[#57D9E4] transition-colors">
-                <span>مشاهده جزئیات</span>
+                <span>{{ page_settings.event_cta_label }}</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
               </a>
             </div>
           </article>
           {% endif %}
         {% empty %}
-          <div class="liquid-glass-card md:col-span-2 lg:col-span-3 rounded-2xl p-8 text-center text-sm text-slate-400">هنوز دوره یا رویدادی برای این معاونت ثبت نشده است.</div>
+          <div class="liquid-glass-card md:col-span-2 lg:col-span-3 rounded-2xl p-8 text-center text-sm text-slate-400">{{ page_settings.events_empty_text }}</div>
         {% endfor %}
       </div>
     </div>
@@ -207,26 +207,26 @@
             <p class="mt-2 line-clamp-2 text-[13px] leading-[1.8] text-slate-300">{{ post.short_description }}</p>
             <div class="mt-auto pt-4 border-t border-white/10">
               <a href="{% url 'post:detail' post.pk %}" class="inline-flex items-center gap-1.5 text-[13px] font-bold text-white hover:text-[#57D9E4] transition-colors">
-                <span>مطالعه کامل</span>
+                <span>{{ page_settings.post_cta_label }}</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
               </a>
             </div>
           </article>
           {% endif %}
         {% empty %}
-          <div class="liquid-glass-card md:col-span-2 lg:col-span-3 rounded-2xl p-8 text-center text-sm text-slate-400">هنوز خبر یا اطلاعیه‌ای برای این معاونت ثبت نشده است.</div>
+          <div class="liquid-glass-card md:col-span-2 lg:col-span-3 rounded-2xl p-8 text-center text-sm text-slate-400">{{ page_settings.posts_empty_text }}</div>
         {% endfor %}
       </div>
     </div>
 
     <div class="mt-14 border-t border-white/10 pt-8">
       <div class="flex flex-wrap items-center  gap-4">
-        <span class="text-[12.5px] font-semibold text-slate-400">  سایر معاونت‌ها</span>
+        <span class="text-[12.5px] font-semibold text-slate-400">  {{ page_settings.other_departments_label }}</span>
 
         {% for item in other_departments %}
         <a href="{% url 'department:detail' item.id %}" type="button" data-key="dep-cultural" class="rounded-xl border px-4 py-2 text-[13px] font-semibold transition-colors border-white/12 bg-white/[0.05] text-slate-300 hover:border-white/30 hover:text-white" data-block="deputy-detail-17">{{ item.name }}</a>
          {% endfor %}
-        <a href="{% url 'department:list' %}" class="rounded-xl border border-white/30 bg-[linear-gradient(135deg,#3B3B85,#236535)] px-4 py-2 text-[13px] font-semibold text-white transition-all hover:brightness-110">همه معاونت‌ها</a>
+        <a href="{% url 'department:list' %}" class="rounded-xl border border-white/30 bg-[linear-gradient(135deg,#3B3B85,#236535)] px-4 py-2 text-[13px] font-semibold text-white transition-all hover:brightness-110">{{ page_settings.all_departments_cta_label }}</a>
       </div>
     </div>
   </div>
