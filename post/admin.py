@@ -373,12 +373,14 @@ class PostAdmin(BaseModelAdmin):
         if obj.seo_title and obj.seo_description:
             return format_html(
                 '<span style="color:#16a34a;font-weight:bold;">'
-                'کامل</span>'
+                '{}</span>',
+                "کامل"
             )
 
         return format_html(
             '<span style="color:#dc2626;font-weight:bold;">'
-            'نیازمند تکمیل</span>'
+            '{}</span>',
+            "نیازمند تکمیل"
         )
 
     # =====================================================
