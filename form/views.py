@@ -8,6 +8,7 @@ class FormListView(ListView):
     Return all active forms
     """
 
+    paginate_by = 18
     queryset = Form.active.select_related("category", "department", "event")
     context_object_name = "items"
     template_name = "form/list.html"

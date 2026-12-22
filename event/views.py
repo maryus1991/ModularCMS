@@ -8,6 +8,7 @@ class EventListView(ListView):
     Return all active event
     """
 
+    paginate_by = 18
     queryset = Event.active.select_related("department").prefetch_related().all()
     context_object_name = "items"
     template_name = "event/list.html"

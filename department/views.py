@@ -10,6 +10,7 @@ class DepartmentListView(ListView):
     Return all active departments
     """
 
+    paginate_by = 33
     queryset = Department.active.select_related("parent")
     context_object_name = "items"
     template_name = "department/list.html"
