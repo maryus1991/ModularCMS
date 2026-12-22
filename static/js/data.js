@@ -168,9 +168,9 @@ function groupFieldsByStep(fields) {
 }
 
 const BRAND_ASSETS = {
-  basijLogo: "../assets/images/basij-logo.webp",
-  baleLogo: "../assets/icons/bale-logo.webp",
-  eitaaLogo: "../assets/icons/eitaa-logo.webp",
+  basijLogo: "static/images/basij-logo.webp",
+  baleLogo: "static/icons/bale-logo.webp",
+  eitaaLogo: "static/icons/eitaa-logo.webp",
 };
 const SOCIAL_LINKS = [
   {
