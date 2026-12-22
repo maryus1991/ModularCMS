@@ -1,7 +1,238 @@
+from django.db.models import Q
+from django.utils import timezone
+from django.utils.html import strip_tags
 from django.views.generic import TemplateView
-from common.views import BaseTemplateView
 
+from common.views import BaseTemplateView
+from department.models import Department
+from event.models import Event
+from form.models import Form
+from post.models import Post
+
+
+def _excerpt_from_html(value, max_len=240):
+    if not value:
+        return ""
+    text = " ".join(strip_tags(value).split())
+    if len(text) <= max_len:
+        return text
+    return text[:max_len].rstrip() + "…"
 
 
 class MainView(BaseTemplateView, TemplateView):
-    template_name = 'index.html'
+    template_name = "index.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        now = timezone.now()
+
+        # 1) Latest active posts with related category and department (1 query).
+        home_posts = list(
+            Post.active.select_related("category", "department")
+            .only(
+                "id",
+                "name",
+                "tag",
+                "slug",
+                "short_description",
+                "reading_time",
+                "published_at",
+                "created_at",
+                "sort_number",
+                "logo",
+                "logo_alt",
+                "image",
+                "image_alt",
+                "category_id",
+                "category__id",
+                "category__name",
+                "department_id",
+                "department__id",
+                "department__name",
+            )[:12]
+        )
+
+        categories_map = {}
+        latest_post_by_dept = {}
+        post_items = []
+        for idx, post in enumerate(home_posts):
+            cat_id = post.category_id
+            if cat_id not in categories_map:
+                categories_map[cat_id] = {
+                    "id": cat_id,
+                    "name": post.category.name,
+                }
+            if post.department_id and post.department_id not in latest_post_by_dept:
+                latest_post_by_dept[post.department_id] = {
+                    "pk": post.pk,
+                    "name": post.name,
+                }
+
+            display_dt = post.published_at or post.created_at
+            post_items.append(
+                {
+                    "pk": post.pk,
+                    "name": post.name,
+                    "tag": post.tag,
+                    "short_description": post.short_description,
+                    "reading_time": post.reading_time,
+                    "date_display": display_dt.strftime("%Y/%m/%d") if display_dt else "",
+                    "category_id": cat_id,
+                    "category_name": post.category.name,
+                    "department_id": post.department_id,
+                    "department_name": post.department.name if post.department else "",
+                    "image_url": post.image.url if post.image else (post.logo.url if post.logo else ""),
+                    "image_alt": post.image_alt or post.logo_alt or post.name,
+                    "slide_num": f"{idx + 1:02d}",
+                }
+            )
+
+        home_post_categories = list(categories_map.values())
+        hero_slides = post_items[:3]
+        headline_post = post_items[0] if post_items else None
+        news_grid_posts = post_items[1:]
+
+        # 2) Active departments flagged for homepage (1 query).
+        departments_qs = (
+            Department.active.filter(show_in_main_page=True)
+            .select_related("parent")
+            .only(
+                "id",
+                "name",
+                "logo",
+                "short_description",
+                "description",
+                "sort_number",
+                "created_at",
+                "parent_id",
+                "parent__id",
+                "parent__name",
+            )
+            .order_by("-sort_number", "-id")
+        )
+        home_departments = []
+        for idx, dept in enumerate(departments_qs):
+            desc_excerpt = _excerpt_from_html(dept.description, max_len=240)
+            if desc_excerpt == " ".join((dept.short_description or "").split()):
+                desc_excerpt = ""
+            home_departments.append(
+                {
+                    "pk": dept.pk,
+                    "name": dept.name,
+                    "short_description": dept.short_description,
+                    "description_excerpt": desc_excerpt,
+                    "logo_url": dept.logo.url if dept.logo else "",
+                    "parent_id": dept.parent_id,
+                    "parent_name": dept.parent.name if dept.parent else "",
+                    "num": f"{idx + 1:02d}",
+                    "latest_post": latest_post_by_dept.get(dept.pk),
+                }
+            )
+
+        # 3) Active events (1 query; start_date is a CharField).
+        events_qs = (
+            Event.active.select_related("department")
+            .only(
+                "id",
+                "name",
+                "short_description",
+                "location",
+                "start_date",
+                "presenter",
+                "logo",
+                "sort_number",
+                "created_at",
+                "department_id",
+                "department__id",
+                "department__name",
+            )
+            .order_by("-sort_number", "-id")[:6]
+        )
+        home_events = [
+            {
+                "pk": ev.pk,
+                "name": ev.name,
+                "short_description": ev.short_description,
+                "location": ev.location,
+                "start_date": ev.start_date,
+                "presenter": ev.presenter,
+                "logo_url": ev.logo.url if ev.logo else "",
+                "department_id": ev.department_id,
+                "department_name": ev.department.name if ev.department else "",
+            }
+            for ev in events_qs
+        ]
+
+        # 4) Active, currently open forms (1 query).
+        open_forms_qs = (
+            Form.active.select_related("category", "department", "event")
+            .filter(
+                Q(published_at__isnull=True) | Q(published_at__lte=now),
+                Q(finished_at__isnull=True) | Q(finished_at__gte=now),
+            )
+            .only(
+                "id",
+                "name",
+                "slug",
+                "tag",
+                "short_description",
+                "complication_time",
+                "published_at",
+                "finished_at",
+                "sort_number",
+                "created_at",
+                "category_id",
+                "category__id",
+                "category__name",
+                "department_id",
+                "department__id",
+                "department__name",
+                "event_id",
+                "event__id",
+                "event__name",
+            )
+            .order_by("-sort_number", "-id")[:4]
+        )
+        home_forms = []
+        for form in open_forms_qs:
+            if form.finished_at:
+                remaining_days = max(0, (form.finished_at - now).days)
+                deadline_display = form.finished_at.strftime("%Y/%m/%d")
+                status_note = "پایان امروز" if remaining_days == 0 else f"{remaining_days} روز تا پایان"
+            else:
+                deadline_display = ""
+                status_note = "باز و فعال"
+
+            home_forms.append(
+                {
+                    "pk": form.pk,
+                    "name": form.name,
+                    "tag": form.tag,
+                    "short_description": form.short_description,
+                    "complication_time": form.complication_time,
+                    "category_name": form.category.name,
+                    "department_name": form.department.name if form.department else "",
+                    "event_name": form.event.name if form.event else "",
+                    "deadline_display": deadline_display,
+                    "status_label": "در حال ثبت‌نام",
+                    "status_note": status_note,
+                }
+            )
+
+        context.update(
+            {
+                "hero_slides": hero_slides,
+                "hero_slides_total": f"{len(hero_slides):02d}",
+                "headline_post": headline_post,
+                "news_grid_posts": news_grid_posts,
+                "home_post_categories": home_post_categories,
+                "home_departments": home_departments,
+                "home_events": home_events,
+                "home_forms": home_forms,
+                "stats_departments_count": len(home_departments),
+                "stats_forms_count": len(home_forms),
+                "stats_posts_count": len(post_items),
+                "stats_events_count": len(home_events),
+            }
+        )
+        return context
