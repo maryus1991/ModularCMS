@@ -1,11 +1,11 @@
 from django.db.models import Count
 from django.db.models import Q
 from django.views.generic import DetailView, ListView
-
+from common.views import BaseTemplateView
 from .models import Department
 
 
-class DepartmentListView(ListView):
+class DepartmentListView(BaseTemplateView, ListView):
     """
     Return all active departments
     """
@@ -16,7 +16,7 @@ class DepartmentListView(ListView):
     template_name = "department/list.html"
 
 
-class DepartmentDetailView(DetailView):
+class DepartmentDetailView(BaseTemplateView, DetailView):
     """
     Return the active departments object
     """

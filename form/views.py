@@ -1,9 +1,10 @@
 from django.views.generic import DetailView, ListView
+from common.views import BaseTemplateView
 
 from .models import Form, FormCategory
 
 
-class FormListView(ListView):
+class FormListView(BaseTemplateView, ListView):
     """
     Return all active forms
     """
@@ -24,7 +25,7 @@ class FormListView(ListView):
         return context
 
 
-class FormDetailView(DetailView):
+class FormDetailView(BaseTemplateView, DetailView):
     """
     Return the active form object
     """

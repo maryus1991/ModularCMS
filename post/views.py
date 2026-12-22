@@ -1,9 +1,10 @@
 from django.views.generic import DetailView, ListView
+from common.views import BaseTemplateView
 
 from .models import PostCategory, Post
 
 
-class PostListView(ListView):
+class PostListView(BaseTemplateView, ListView):
     """
     Return all active posts
     """
@@ -24,7 +25,7 @@ class PostListView(ListView):
         return context
 
 
-class PostDetailView(DetailView):
+class PostDetailView(BaseTemplateView, DetailView):
     """
     Return the active post object
     """

@@ -1,9 +1,10 @@
 from django.views.generic import DetailView, ListView
+from common.views import BaseTemplateView
 
 from .models import Event
 
 
-class EventListView(ListView):
+class EventListView(BaseTemplateView, ListView):
     """
     Return all active event
     """
@@ -14,7 +15,7 @@ class EventListView(ListView):
     template_name = "event/list.html"
 
 
-class EventDetailView(DetailView):
+class EventDetailView(BaseTemplateView, DetailView):
     """
     Return the active event object
     """
