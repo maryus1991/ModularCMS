@@ -63,14 +63,14 @@ class FormCategoryAdmin(BaseModelAdmin):
     )
 
     @admin.display(description="تعداد فرم‌ها", ordering="_forms_count")
-    def forms_count(self, obj):
+    def forms_count(self, obj, *args, **kwargs):
         return obj._forms_count
 
     def get_queryset(self, request):
         return (
             super()
             .get_queryset(request)
-            .annotate(_forms_count=Count("posts"))
+            .annotate(_forms_count=Count("forms"))
         )
 
 
@@ -250,26 +250,28 @@ class FormAdmin(nested_admin.NestedModelAdmin, BaseModelAdmin):
     )
 
     @admin.display(description="تعداد فیلدها", ordering="_fields_count")
-    def fields_count(self, obj):
+    def fields_count(self, obj, *args, **kwargs):
         return obj._fields_count
 
     @admin.display(description="تعداد پاسخ‌ها", ordering="_answers_count")
-    def answers_count(self, obj):
+    def answers_count(self, obj, *args, **kwargs):
         return obj._answers_count
 
     @admin.display(description="وضعیت سئو")
-    def seo_status(self, obj):
+    def seo_status(self, obj, *args, **kwargs):
         if obj.seo_title and obj.seo_description:
             return format_html(
-                '<span style="color:green;font-weight:bold;">کامل</span>'
+                '<span style="color:green;font-weight:bold;">{}</span>',
+                "کامل",
             )
 
         return format_html(
-            '<span style="color:red;font-weight:bold;">ناقص</span>'
+            '<span style="color:red;font-weight:bold;">{}</span>',
+            "ناقص",
         )
 
     @admin.display(description="پیش‌نمایش سئو")
-    def seo_preview(self, obj):
+    def seo_preview(self, obj, *args, **kwargs):
         if not obj.pk:
             return "-"
 
@@ -292,7 +294,7 @@ class FormAdmin(nested_admin.NestedModelAdmin, BaseModelAdmin):
             obj.seo_description or obj.short_description,
         )
 
-    def get_queryset(self, request):
+    def get_queryset(self, request, *args, **kwargs):
         return (
             super()
             .get_queryset(request)
@@ -389,14 +391,14 @@ class FormFieldAdmin(nested_admin.NestedModelAdmin, BaseModelAdmin):
     )
 
     @admin.display(description="تعداد گزینه‌ها", ordering="_options_count")
-    def options_count(self, obj):
+    def options_count(self, obj, *args, **kwargs):
         return obj._options_count
 
     @admin.display(description="تعداد پاسخ‌ها", ordering="_answers_count")
-    def answers_count(self, obj):
+    def answers_count(self, obj, *args, **kwargs):
         return obj._answers_count
 
-    def get_queryset(self, request):
+    def get_queryset(self, request, *args, **kwargs):
         return (
             super()
             .get_queryset(request)
