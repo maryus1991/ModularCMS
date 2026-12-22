@@ -1,36 +1,38 @@
 from django.views.generic import DetailView, ListView
+
 from common.views import BaseTemplateView
+from settings.mixins import SitePageSettingsMixin
 
-from .models import PostCategory, Post
+from .models import Post, PostCategory
 
 
-class PostListView(BaseTemplateView, ListView):
-    """
-    Return all active posts
-    """
+class PostListView(SitePageSettingsMixin, BaseTemplateView, ListView):
+    """Return all active posts with optimized category/department joins."""
 
     paginate_by = 18
-    queryset = Post.active.select_related("department", "category")
+    page_settings_key = "post"
+    queryset = (
+        Post.active.select_related("department", "category")
+        .defer("description")
+    )
     context_object_name = "items"
     template_name = "post/list.html"
 
     def get_queryset(self):
-        if pk := self.kwargs.get("pk"):  return self.queryset.filter(
-            category__id=pk)  # return the category forms if the pk send in url
+        if pk := self.kwargs.get("pk"):
+            return self.queryset.filter(category__id=pk)
         return self.queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["categories"] = PostCategory.active.all()
+        context["categories"] = PostCategory.active.only("id", "name", "slug")
         return context
 
 
-class PostDetailView(BaseTemplateView, DetailView):
-    """
-    Return the active post object
-    """
+class PostDetailView(SitePageSettingsMixin, BaseTemplateView, DetailView):
+    """Return the active post object with category and department eager-loaded."""
 
-    queryset = Post.active.all()
+    page_settings_key = "post"
+    queryset = Post.active.select_related("category", "department")
     context_object_name = "items"
     template_name = "post/detail.html"
-

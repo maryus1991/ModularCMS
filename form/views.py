@@ -1,38 +1,45 @@
+from django.db.models import Prefetch
 from django.views.generic import DetailView, ListView
+
 from common.views import BaseTemplateView
+from settings.mixins import SitePageSettingsMixin
 
-from .models import Form, FormCategory
+from .models import Form, FormCategory, FormField, FormFieldOptions
 
 
-class FormListView(BaseTemplateView, ListView):
-    """
-    Return all active forms
-    """
+class FormListView(SitePageSettingsMixin, BaseTemplateView, ListView):
+    """Return all active forms without loading full CKEditor bodies."""
 
     paginate_by = 18
-    queryset = Form.active.select_related("category", "department", "event")
+    page_settings_key = "forms"
+    queryset = (
+        Form.active.select_related("category", "department", "event")
+        .defer("description")
+    )
     context_object_name = "items"
     template_name = "form/list.html"
 
     def get_queryset(self):
-        if pk := self.kwargs.get("pk"):  return  self.queryset.filter(category__id=pk) # return the category forms if the pk send in url
+        if pk := self.kwargs.get("pk"):
+            return self.queryset.filter(category__id=pk)
         return self.queryset
-
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["categories"] = FormCategory.active.all()
+        context["categories"] = FormCategory.active.only("id", "name", "slug")
         return context
 
 
-class FormDetailView(BaseTemplateView, DetailView):
-    """
-    Return the active form object
-    """
+class FormDetailView(SitePageSettingsMixin, BaseTemplateView, DetailView):
+    """Return the active form object with fields and options prefetched."""
 
-    queryset = Form.active.select_related("category", "department", "event").prefetch_related("fields", "fields__options").all()
+    page_settings_key = "forms"
+    queryset = (
+        Form.active.select_related("category", "department", "event")
+        .prefetch_related(
+            Prefetch("fields", queryset=FormField.active.all()),
+            Prefetch("fields__options", queryset=FormFieldOptions.active.all()),
+        )
+    )
     context_object_name = "items"
     template_name = "form/detail.html"
-
-# continue to add form submit view
-

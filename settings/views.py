@@ -1,15 +1,19 @@
 from django.db.models import Q
+from django.http import HttpResponse
 from django.utils import timezone
 from django.utils.html import strip_tags
 from django.views.generic import TemplateView
 
 from common.jalali import format_jalali_date, parse_and_format_start_date
 from common.views import BaseTemplateView
-from jalali_suite.utils import to_farsi_digits
 from department.models import Department
 from event.models import Event
 from form.models import Form
+from jalali_suite.utils import to_farsi_digits
 from post.models import Post
+
+from .cache import HOME_PAGE_CACHE_TIMEOUT, KEY_HOME_PAGE_HTML, get_cached, set_cached
+from .mixins import SitePageSettingsMixin
 
 
 def _excerpt_from_html(value, max_len=240):
@@ -21,8 +25,37 @@ def _excerpt_from_html(value, max_len=240):
     return text[:max_len].rstrip() + "…"
 
 
-class MainView(BaseTemplateView, TemplateView):
+class MainView(SitePageSettingsMixin, BaseTemplateView, TemplateView):
     template_name = "index.html"
+    page_settings_key = "main"
+
+    def _should_use_page_cache(self, request) -> bool:
+        user = getattr(request, "user", None)
+        is_authenticated = bool(user and user.is_authenticated)
+        return (
+            request.method == "GET"
+            and not request.GET
+            and not is_authenticated
+        )
+
+    def get(self, request, *args, **kwargs):
+        if self._should_use_page_cache(request):
+            cached_html = get_cached(KEY_HOME_PAGE_HTML)
+            if cached_html is not None:
+                response = HttpResponse(cached_html, content_type="text/html; charset=utf-8")
+                response["X-Page-Cache"] = "HIT"
+                return response
+
+        response = super().get(request, *args, **kwargs)
+        if self._should_use_page_cache(request) and response.status_code == 200:
+            response.render()
+            set_cached(
+                KEY_HOME_PAGE_HTML,
+                response.content.decode("utf-8"),
+                timeout=HOME_PAGE_CACHE_TIMEOUT,
+            )
+            response["X-Page-Cache"] = "MISS"
+        return response
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -69,7 +102,6 @@ class MainView(BaseTemplateView, TemplateView):
                     "pk": post.pk,
                     "name": post.name,
                 }
-
             display_dt = post.published_at or post.created_at
             post_items.append(
                 {
@@ -204,7 +236,6 @@ class MainView(BaseTemplateView, TemplateView):
             else:
                 deadline_display = ""
                 status_note = "باز و فعال"
-
             home_forms.append(
                 {
                     "pk": form.pk,
