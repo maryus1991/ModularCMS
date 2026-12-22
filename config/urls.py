@@ -11,6 +11,7 @@ urlpatterns = [
     path("departments/", include("department.urls")),
     path("posts/", include("post.urls")),
     path("forms/", include("form.urls")),
+    path("", include("settings.urls")),
     path("events/", include("event.urls")),
 
 ]

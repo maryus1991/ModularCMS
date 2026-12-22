@@ -1,3 +1,7 @@
-from django.shortcuts import render
+from django.views.generic import TemplateView
+from common.views import BaseTemplateView
 
-# Create your views here.
+
+
+class MainView(BaseTemplateView, TemplateView):
+    template_name = 'index.html'
