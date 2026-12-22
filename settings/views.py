@@ -3,7 +3,9 @@ from django.utils import timezone
 from django.utils.html import strip_tags
 from django.views.generic import TemplateView
 
+from common.jalali import format_jalali_date, parse_and_format_start_date
 from common.views import BaseTemplateView
+from jalali_suite.utils import to_farsi_digits
 from department.models import Department
 from event.models import Event
 from form.models import Form
@@ -76,7 +78,7 @@ class MainView(BaseTemplateView, TemplateView):
                     "tag": post.tag,
                     "short_description": post.short_description,
                     "reading_time": post.reading_time,
-                    "date_display": display_dt.strftime("%Y/%m/%d") if display_dt else "",
+                    "date_display": format_jalali_date(display_dt) if display_dt else "",
                     "category_id": cat_id,
                     "category_name": post.category.name,
                     "department_id": post.department_id,
@@ -154,7 +156,7 @@ class MainView(BaseTemplateView, TemplateView):
                 "name": ev.name,
                 "short_description": ev.short_description,
                 "location": ev.location,
-                "start_date": ev.start_date,
+                "start_date": parse_and_format_start_date(ev.start_date),
                 "presenter": ev.presenter,
                 "logo_url": ev.logo.url if ev.logo else "",
                 "department_id": ev.department_id,
@@ -197,8 +199,8 @@ class MainView(BaseTemplateView, TemplateView):
         for form in open_forms_qs:
             if form.finished_at:
                 remaining_days = max(0, (form.finished_at - now).days)
-                deadline_display = form.finished_at.strftime("%Y/%m/%d")
-                status_note = "پایان امروز" if remaining_days == 0 else f"{remaining_days} روز تا پایان"
+                deadline_display = format_jalali_date(form.finished_at)
+                status_note = "پایان امروز" if remaining_days == 0 else f"{to_farsi_digits(remaining_days)} روز تا پایان"
             else:
                 deadline_display = ""
                 status_note = "باز و فعال"

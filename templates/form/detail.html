@@ -1,10 +1,14 @@
 {% extends "Base/base.html" %}
+{% load static jalali_filters %}
 {% block title %}{{ items.seo_title|default:items.name }} | بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان{% endblock %}
 {% block meta_description %}{{ items.seo_description|default:items.short_description }}{% endblock %}
 {% block og_title %}{{ items.seo_title|default:items.name }}{% endblock %}
 {% block og_description %}{{ items.seo_description|default:items.short_description }}{% endblock %}
 {% block data_page %}form-detail{% endblock %}
 {% block data_section %}forms{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'jalali_suite/css/jalali-datepicker.css' %}">
+{% endblock %}
 {% block content %}
 <div class="min-h-[82vh] bg-transparent pb-24">
   <section class="relative overflow-hidden border-b border-white/10 py-12 text-white lg:py-16">
@@ -31,8 +35,8 @@
       <h1 class="text-2xl font-black leading-[1.35] text-white sm:text-3xl lg:text-[2.5rem]">{{ items.name }}</h1>
       <p class="max-w-3xl text-sm leading-[1.9] text-slate-300 sm:text-[15.5px]">{{ items.short_description }}</p>
       <div class="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/10 pt-4 text-xs text-slate-300 sm:text-[13px]">
-        {% if items.published_at %}<span class="tabular-nums">شروع: {{ items.published_at|date:"Y/m/d" }}</span>{% endif %}
-        {% if items.finished_at %}<span class="tabular-nums">پایان: {{ items.finished_at|date:"Y/m/d" }}</span>{% endif %}
+        {% if items.published_at %}<span class="tabular-nums">شروع: <time datetime="{{ items.published_at|gregorian_iso }}">{{ items.published_at|jalali_fa }}</time></span>{% endif %}
+        {% if items.finished_at %}<span class="tabular-nums">پایان: <time datetime="{{ items.finished_at|gregorian_iso }}">{{ items.finished_at|jalali_fa }}</time></span>{% endif %}
         {% if items.complication_time %}<span class="tabular-nums">زمان تقریبی تکمیل: {{ items.complication_time }} دقیقه</span>{% endif %}
         {% if items.tag %}<span>برچسب: {{ items.tag }}</span>{% endif %}
       </div>
@@ -41,7 +45,7 @@
 
   <div class="mx-auto max-w-[960px] px-4 py-10 sm:px-6 lg:px-8 space-y-6">
     <div class="liquid-glass-card rounded-3xl p-6 sm:p-8">
-      <div class="space-y-4 text-[15px] leading-[1.95] text-slate-300 overflow-hidden">{{ items.description|safe }}</div>
+      <div class="ck-content space-y-4 text-[15px] leading-[1.95] text-slate-300 overflow-hidden">{{ items.description|safe }}</div>
     </div>
 
     {% with rows=items.fields.all %}
@@ -59,7 +63,7 @@
               </label>
               <span class="rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-0.5 text-[11px] text-[#D5BC91]">{{ x.get_field_type_display }}</span>
             </div>
-            {% if x.description %}<div class="text-[13.5px] leading-[1.85] text-slate-300 overflow-hidden">{{ x.description|safe }}</div>{% endif %}
+            {% if x.description %}<div class="ck-content text-[13.5px] leading-[1.85] text-slate-300 overflow-hidden">{{ x.description|safe }}</div>{% endif %}
 
             {% if x.field_type == "textarea" %}
               <textarea id="field-{{ x.pk }}" name="field_{{ x.pk }}" rows="4" {% if x.required %}required{% endif %} placeholder="پاسخ خود را وارد کنید..." class="obsidian-input w-full rounded-xl p-4 text-[14px] leading-[1.85]"></textarea>
@@ -92,7 +96,7 @@
             {% elif x.field_type == "email" %}
               <input id="field-{{ x.pk }}" type="email" name="field_{{ x.pk }}" {% if x.required %}required{% endif %} placeholder="name@example.com" class="obsidian-input h-12 w-full rounded-xl px-4 text-[14px]">
             {% elif x.field_type == "date" %}
-              <input id="field-{{ x.pk }}" type="date" name="field_{{ x.pk }}" {% if x.required %}required{% endif %} class="obsidian-input h-12 w-full rounded-xl px-4 text-[14px]">
+              <input id="field-{{ x.pk }}" type="text" name="field_{{ x.pk }}" data-jalali-datepicker="true" data-digits="farsi" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۱/۰۱" {% if x.required %}required{% endif %} class="obsidian-input h-12 w-full rounded-xl px-4 text-[14px] tabular-nums">
             {% else %}
               <input id="field-{{ x.pk }}" type="text" name="field_{{ x.pk }}" {% if x.required %}required{% endif %} placeholder="پاسخ خود را بنویسید..." class="obsidian-input h-12 w-full rounded-xl px-4 text-[14px]">
             {% endif %}
@@ -114,4 +118,8 @@
     {% endwith %}
   </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'jalali_suite/js/jalali-datepicker.js' %}"></script>
 {% endblock %}
