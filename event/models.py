@@ -100,7 +100,7 @@ class EventComment(BaseModel):
         verbose_name = "نظر"
 
     def __str__(self):
-        return f"{self.id} - {self.event.name} - {self.person} - {self.name} - {self.text}"
+        return f"{self.id} - {self.person} - {self.name} - {self.text}"
 
 class EventGallery(BaseModel):
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='gallery', verbose_name="رویداد")
@@ -118,7 +118,7 @@ class EventGallery(BaseModel):
         verbose_name = "عکس"
 
     def __str__(self):
-        return f"{self.id} - {self.event.name} "
+        return f"{self.id} "
 
 class EventNotification(BaseModel):
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='notifications', verbose_name="رویداد")
@@ -130,7 +130,7 @@ class EventNotification(BaseModel):
         verbose_name_plural = "اطلاعیه ها"
         verbose_name = "اطلاعیه"
 
-    def __str__(self): return f"{self.id} - {self.event.name} - {self.name}"
+    def __str__(self): return f"{self.id} - {self.name}"
 
 class EventGoals(BaseModel):
     name = models.CharField("نام", max_length=255)

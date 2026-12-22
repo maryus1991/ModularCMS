@@ -1,5 +1,3 @@
-from tokenize import group
-
 from django.db import models
 from common.models import BaseModel
 from common.path import UploadPath
@@ -37,7 +35,7 @@ class DepartmentSpecializedWorkingGroup(BaseModel):
     department = models.ForeignKey(Department, related_name="specialized_working_group" ,on_delete=models.CASCADE, verbose_name="معاونت")
 
     def __str__(self):
-        return f"{self.id} - {self.name} - {self.department.name}"
+        return f"{self.id} - {self.name} "
 
     class Meta:
         verbose_name = "کارگروه تخصصی"

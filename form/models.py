@@ -145,7 +145,7 @@ class FormField(BaseModel):
     )
 
     def __str__(self):
-        return f"{self.id} - {self.name} - {self.form.name} - {self.field_type}  "
+        return f"{self.id} - {self.name}  - {self.field_type}  "
 
     class Meta:
         verbose_name = " فیلد"
@@ -157,7 +157,7 @@ class FormFieldOptions(BaseModel):
     field = models.ForeignKey(FormField, on_delete=models.CASCADE, related_name="options", verbose_name="فیلد")
 
     def __str__(self):
-        return f"{self.id} - {self.name} - {self.field.name} "
+        return f"{self.id} - {self.name}  "
 
     class Meta:
         verbose_name = "گزینه"
@@ -189,7 +189,7 @@ class FormAnswer(BaseModel):
     )
 
     def __str__(self):
-        return f"{self.id} - {self.field.name}"
+        return f"{self.id} - {self.description}"
 
     class Meta:
         verbose_name = "پاسخ"
