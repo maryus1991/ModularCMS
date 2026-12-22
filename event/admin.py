@@ -1,6 +1,9 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from common.admin import BaseModelAdmin
+from jalali_suite.admin import JalaliDateFieldListFilter
+
+from common.admin import BaseModelAdmin, DepartmentRelatedFieldListFilter
+from common.jalali import parse_and_format_start_date
 
 from .models import (
     Event,
@@ -88,7 +91,7 @@ class EventAdmin(BaseModelAdmin):
         'department',
         'presenter',
         'location',
-        'start_date',
+        'start_date_display',
         'logo_preview',
         'is_active',
         'is_deleted',
@@ -97,11 +100,16 @@ class EventAdmin(BaseModelAdmin):
 
     list_display_links = ('id', 'name')
 
-    list_filter = (
+    list_select_related = (
         'department',
+        'department__parent',
+    )
+
+    list_filter = (
+        ('department', DepartmentRelatedFieldListFilter),
         'is_active',
         'is_deleted',
-        'created_at',
+        ('created_at', JalaliDateFieldListFilter),
     )
 
     search_fields = (
@@ -175,6 +183,10 @@ class EventAdmin(BaseModelAdmin):
         'logo_preview',
     )
 
+    @admin.display(description='زمان شروع', ordering='start_date')
+    def start_date_display(self, obj):
+        return parse_and_format_start_date(obj.start_date) or '-'
+
     @admin.display(description='لوگو')
     def logo_preview(self, obj):
         if obj and obj.logo:
@@ -205,6 +217,8 @@ class EventCommentAdmin(BaseModelAdmin):
 
     list_display_links = ('id', 'name')
 
+    list_select_related = ('event',)
+
     search_fields = (
         'name',
         'text',
@@ -217,7 +231,7 @@ class EventCommentAdmin(BaseModelAdmin):
         'event',
         'is_active',
         'is_deleted',
-        'created_at',
+        ('created_at', JalaliDateFieldListFilter),
     )
 
     autocomplete_fields = ('event',)
@@ -274,13 +288,15 @@ class EventGalleryAdmin(BaseModelAdmin):
 
     list_display_links = ('id', 'event')
 
+    list_select_related = ('event',)
+
     search_fields = ('event__name',)
 
     list_filter = (
         'event',
         'is_active',
         'is_deleted',
-        'created_at',
+        ('created_at', JalaliDateFieldListFilter),
     )
 
     autocomplete_fields = ('event',)
@@ -338,6 +354,8 @@ class EventNotificationAdmin(BaseModelAdmin):
 
     list_display_links = ('id', 'name')
 
+    list_select_related = ('event',)
+
     search_fields = (
         'name',
         'text',
@@ -349,7 +367,7 @@ class EventNotificationAdmin(BaseModelAdmin):
         'importance',
         'is_active',
         'is_deleted',
-        'created_at',
+        ('created_at', JalaliDateFieldListFilter),
     )
 
     autocomplete_fields = ('event',)
@@ -407,6 +425,11 @@ class EventGoalsAdmin(BaseModelAdmin):
 
     list_display_links = ('id', 'name')
 
+    list_select_related = (
+        'department',
+        'department__parent',
+    )
+
     search_fields = (
         'name',
         'short_description',
@@ -414,10 +437,10 @@ class EventGoalsAdmin(BaseModelAdmin):
     )
 
     list_filter = (
-        'department',
+        ('department', DepartmentRelatedFieldListFilter),
         'is_active',
         'is_deleted',
-        'created_at',
+        ('created_at', JalaliDateFieldListFilter),
     )
 
     autocomplete_fields = ('department',)
@@ -458,6 +481,11 @@ class EventModulesAdmin(BaseModelAdmin):
 
     list_display_links = ('id', 'title')
 
+    list_select_related = (
+        'department',
+        'department__parent',
+    )
+
     search_fields = (
         'title',
         'description',
@@ -465,10 +493,10 @@ class EventModulesAdmin(BaseModelAdmin):
     )
 
     list_filter = (
-        'department',
+        ('department', DepartmentRelatedFieldListFilter),
         'is_active',
         'is_deleted',
-        'created_at',
+        ('created_at', JalaliDateFieldListFilter),
     )
 
     autocomplete_fields = ('department',)

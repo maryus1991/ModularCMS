@@ -7,8 +7,10 @@ from django.contrib import admin
 from django.db.models import Count
 from django.utils.html import format_html
 from django.utils.text import Truncator
+from jalali_suite.admin import JalaliDateFieldListFilter
 
-from common.admin import BaseModelAdmin
+from common.admin import BaseModelAdmin, DepartmentRelatedFieldListFilter
+from common.jalali import format_json_date_preview, parse_and_format_start_date
 
 from .models import (
     FormCategory,
@@ -39,6 +41,7 @@ class FormCategoryAdmin(BaseModelAdmin):
     list_filter = (
         "is_active",
         "is_deleted",
+        ("created_at", JalaliDateFieldListFilter),
     )
 
     search_fields = (
@@ -70,7 +73,7 @@ class FormCategoryAdmin(BaseModelAdmin):
         return (
             super()
             .get_queryset(request)
-            .annotate(_forms_count=Count("forms"))
+            .annotate(_forms_count=Count("forms", distinct=True))
         )
 
 
@@ -149,12 +152,13 @@ class FormAdmin(nested_admin.NestedModelAdmin, BaseModelAdmin):
 
     list_filter = (
         "category",
-        "department",
+        ("department", DepartmentRelatedFieldListFilter),
         "event",
         "is_active",
         "is_deleted",
-        "published_at",
-        "finished_at",
+        ("published_at", JalaliDateFieldListFilter),
+        ("finished_at", JalaliDateFieldListFilter),
+        ("created_at", JalaliDateFieldListFilter),
     )
 
     search_fields = (
@@ -301,6 +305,7 @@ class FormAdmin(nested_admin.NestedModelAdmin, BaseModelAdmin):
             .select_related(
                 "category",
                 "department",
+                "department__parent",
                 "event",
             )
             .annotate(
@@ -337,6 +342,7 @@ class FormFieldAdmin(nested_admin.NestedModelAdmin, BaseModelAdmin):
         "form",
         "is_active",
         "is_deleted",
+        ("created_at", JalaliDateFieldListFilter),
     )
 
     search_fields = (
@@ -433,6 +439,7 @@ class FormFieldOptionsAdmin(BaseModelAdmin):
         "field__form",
         "is_active",
         "is_deleted",
+        ("created_at", JalaliDateFieldListFilter),
     )
 
     search_fields = (
@@ -500,7 +507,7 @@ class FormAnswerAdmin(BaseModelAdmin):
         "field__field_type",
         "is_active",
         "is_deleted",
-        "created_at",
+        ("created_at", JalaliDateFieldListFilter),
     )
 
     search_fields = (
@@ -560,13 +567,18 @@ class FormAnswerAdmin(BaseModelAdmin):
 
     @admin.display(description="پاسخ")
     def answer_preview(self, obj):
-        if obj.json is not None:
+        is_date_field = getattr(obj.field, "field_type", None) == "date"
+        if obj.json is not None and obj.json != {}:
+            display_payload = (
+                format_json_date_preview(obj.json) if is_date_field else obj.json
+            )
             value = json.dumps(
-                obj.json,
+                display_payload,
                 ensure_ascii=False,
             )
         else:
-            value = obj.description or "-"
+            raw = obj.description or "-"
+            value = parse_and_format_start_date(raw) if is_date_field else raw
 
         return Truncator(value).chars(150)
 

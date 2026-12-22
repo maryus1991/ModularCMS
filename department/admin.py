@@ -1,7 +1,8 @@
 from django.contrib import admin
 from django.utils.html import format_html
+from jalali_suite.admin import JalaliDateFieldListFilter
 
-from common.admin import BaseModelAdmin
+from common.admin import BaseModelAdmin, DepartmentRelatedFieldListFilter
 
 from .models import (
     Department,
@@ -63,11 +64,16 @@ class DepartmentAdmin(BaseModelAdmin):
 
     list_display_links = ('id', 'name')
 
-    list_filter = (
+    list_select_related = (
         'parent',
+        'parent__parent',
+    )
+
+    list_filter = (
+        ('parent', DepartmentRelatedFieldListFilter),
         'is_active',
         'is_deleted',
-        'created_at',
+        ('created_at', JalaliDateFieldListFilter),
     )
 
     search_fields = (
@@ -166,11 +172,16 @@ class DepartmentSpecializedWorkingGroupAdmin(BaseModelAdmin):
 
     list_display_links = ('id', 'name')
 
-    list_filter = (
+    list_select_related = (
         'department',
+        'department__parent',
+    )
+
+    list_filter = (
+        ('department', DepartmentRelatedFieldListFilter),
         'is_active',
         'is_deleted',
-        'created_at',
+        ('created_at', JalaliDateFieldListFilter),
     )
 
     search_fields = (
@@ -205,11 +216,16 @@ class DepartmentCoreObjectiveAdmin(BaseModelAdmin):
 
     list_display_links = ('id', 'title')
 
-    list_filter = (
+    list_select_related = (
         'department',
+        'department__parent',
+    )
+
+    list_filter = (
+        ('department', DepartmentRelatedFieldListFilter),
         'is_active',
         'is_deleted',
-        'created_at',
+        ('created_at', JalaliDateFieldListFilter),
     )
 
     search_fields = (
