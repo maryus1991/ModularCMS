@@ -1,0 +1,63 @@
+{% load pagination_tags %}
+
+{% if page_obj.has_other_pages %}
+<div class="mt-10 flex items-center justify-center gap-2" data-block="tpl-news-archive-pagination">
+
+
+    {% if page_obj.has_previous %}
+        <button type="button"
+                data-key="{{ page_obj.previous_page_number }}"
+                data-block="tpl-news-archive-page-button"
+                class="flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-[13px] font-bold tabular-nums transition-colors border-white/12 bg-white/[0.05] text-slate-300 hover:border-white/30 hover:text-white"
+                data-action="goto-page">
+            ‹
+        </button>
+    {% endif %}
+
+
+    {% for num in paginator.page_range %}
+        {% if num == page_obj.number %}
+            <button type="button"
+                    data-key="{{ num }}"
+                    data-block="tpl-news-archive-page-button"
+                    aria-current="page"
+                    class="flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-[13px] font-bold tabular-nums transition-colors border-white/30 bg-[linear-gradient(135deg,#3B3B85,#236535)] text-white">
+                {{ num|fa_digits }}
+            </button>
+        {% elif num == 1 or num == paginator.num_pages or num == page_obj.number|add:"-1" or num == page_obj.number|add:"1" or num == page_obj.number|add:"-2" or num == page_obj.number|add:"2" %}
+            <button type="button"
+                    data-key="{{ num }}"
+                    data-block="tpl-news-archive-page-button"
+                    class="flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-[13px] font-bold tabular-nums transition-colors border-white/12 bg-white/[0.05] text-slate-300 hover:border-white/30 hover:text-white"
+                    data-action="goto-page">
+                {{ num|fa_digits }}
+            </button>
+        {% elif num == 2 or num == paginator.num_pages|add:"-1" or num == page_obj.number|add:"-3" or num == page_obj.number|add:"3" %}
+            <span class="flex h-10 min-w-10 items-center justify-center px-2 text-[13px] font-bold text-slate-500">…</span>
+        {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+        <button type="button"
+                data-key="{{ page_obj.next_page_number }}"
+                data-block="tpl-news-archive-page-button"
+                class="flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-[13px] font-bold tabular-nums transition-colors border-white/12 bg-white/[0.05] text-slate-300 hover:border-white/30 hover:text-white"
+                data-action="goto-page">
+            ›
+        </button>
+    {% endif %}
+
+</div>
+
+<script>
+    document.querySelector('[data-block="tpl-news-archive-pagination"]')
+  ?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-block="tpl-news-archive-page-button"]');
+    if (!btn || btn.getAttribute('aria-current') === 'page') return;
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('page', btn.dataset.key);
+    window.location.href = url.toString();
+  });
+</script>
+{% endif %}
