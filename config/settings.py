@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     # third party apps
     "django_ckeditor_5",
     "nested_admin",
+    "jalali_suite",
 
 
     # apps
@@ -141,13 +142,20 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'fa'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Tehran'
 
 USE_I18N = True
 
 USE_TZ = True
+
+# Jalali calendar display defaults (storage remains standard Gregorian/UTC)
+JALALI_SUITE = {
+    "DATE_FORMAT": "%Y/%m/%d",
+    "DATETIME_FORMAT": "%Y/%m/%d - %H:%M",
+    "LIST_DISPLAY_AUTO_CONVERT": True,
+}
 
 
 # Static files (CSS, JavaScript, Images)
@@ -208,269 +216,262 @@ customColorPalette = [
     {"color": "hsl(36, 100%, 50%)", "label": "Orange"},
 ]
 
-CKEDITOR_5_CONFIGS = {
-    "default": {
-        "language": {
-            "ui": "en",
-            "content": "fa",
-        },
-        "toolbar": {
-            "items": [
-                "undo", "redo","|","heading", "style","|","fontSize", "fontFamily","|",
-                "bold", "italic", "underline","strikethrough", "code","subscript", "superscript","removeFormat","|",
-                "fontColor", "fontBackgroundColor", "highlight", "|",
-                "alignment", "outdent", "indent", "|",
-                "bulletedList", "numberedList", "todoList","|", "link", "blockQuote","insertTable", "|",
-                "uploadImage", "mediaEmbed", "codeBlock", "horizontalLine", "pageBreak","specialCharacters","|",
-                "findAndReplace", "selectAll", "showBlocks", "sourceEditing",
-            ],
-            "shouldNotGroupWhenFull": True,
-        },
+# Shared complete config verified against django-ckeditor-5==0.2.20 bundle.js.
+# Using language="fa" ensures django_ckeditor_5 loads translations/fa.js cleanly
+# (dict form {"ui": "fa", "content": "fa"} hits a bug in django_ckeditor_5 0.2.20
+# where fa.js is omitted from Media.js).
+CKEDITOR_5_CUSTOM_CSS = "css/ckeditor_rtl.css"
 
-        "blockToolbar": [
-            "paragraph", "heading1", "heading2", "heading3","|",
-            "bulletedList", "numberedList", "todoList","|",
-            "blockQuote", "insertTable", "uploadImage",
+_MODULAR_CMS_CKEDITOR_CONFIG = {
+    "language": "fa",
+    "toolbar": {
+        "items": [
+            "undo", "redo", "|",
+            "heading", "style", "|",
+            "fontSize", "fontFamily", "|",
+            "bold", "italic", "underline", "strikethrough",
+            "code", "subscript", "superscript", "removeFormat", "|",
+            "fontColor", "fontBackgroundColor", "highlight", "|",
+            "alignment", "outdent", "indent", "|",
+            "bulletedList", "numberedList", "todoList", "|",
+            "link", "blockQuote", "insertTable", "|",
+            "imageUpload", "mediaEmbed", "codeBlock",
+            "horizontalLine", "pageBreak", "specialCharacters", "|",
+            "findAndReplace", "selectAll", "showBlocks", "sourceEditing",
         ],
-
-        "heading": {
+        "shouldNotGroupWhenFull": True,
+    },
+    "blockToolbar": [
+        "paragraph", "heading1", "heading2", "heading3", "|",
+        "bulletedList", "numberedList", "todoList", "|",
+        "blockQuote", "insertTable", "imageUpload",
+    ],
+    "heading": {
+        "options": [
+            {
+                "model": "paragraph",
+                "title": "پاراگراف",
+                "class": "ck-heading_paragraph",
+            },
+            {
+                "model": "heading1",
+                "view": "h1",
+                "title": "تیتر ۱",
+                "class": "ck-heading_heading1",
+            },
+            {
+                "model": "heading2",
+                "view": "h2",
+                "title": "تیتر ۲",
+                "class": "ck-heading_heading2",
+            },
+            {
+                "model": "heading3",
+                "view": "h3",
+                "title": "تیتر ۳",
+                "class": "ck-heading_heading3",
+            },
+            {
+                "model": "heading4",
+                "view": "h4",
+                "title": "تیتر ۴",
+                "class": "ck-heading_heading4",
+            },
+        ],
+    },
+    "style": {
+        "definitions": [
+            {
+                "name": "نکته کلیدی",
+                "element": "div",
+                "classes": ["cms-callout", "cms-callout--info"],
+            },
+            {
+                "name": "هشدار",
+                "element": "div",
+                "classes": ["cms-callout", "cms-callout--warn"],
+            },
+            {
+                "name": "تاکید متنی",
+                "element": "span",
+                "classes": ["cms-marker"],
+            },
+        ],
+    },
+    "fontSize": {
+        "options": [10, 12, 14, "default", 18, 20, 24, 28, 32, 36],
+        "supportAllValues": False,
+    },
+    "fontFamily": {
+        "options": [
+            "default",
+            "Vazirmatn, Tahoma, sans-serif",
+            "Tahoma, sans-serif",
+            "Arial, sans-serif",
+            "Georgia, serif",
+        ],
+        "supportAllValues": False,
+    },
+    "fontColor": {
+        "colors": customColorPalette,
+    },
+    "fontBackgroundColor": {
+        "colors": customColorPalette,
+    },
+    "highlight": {
+        "options": [
+            {
+                "model": "yellowMarker",
+                "class": "marker-yellow",
+                "title": "نشانگر زرد",
+                "color": "hsl(60, 97%, 73%)",
+                "type": "marker",
+            },
+            {
+                "model": "greenMarker",
+                "class": "marker-green",
+                "title": "نشانگر سبز",
+                "color": "hsl(120, 93%, 68%)",
+                "type": "marker",
+            },
+            {
+                "model": "pinkMarker",
+                "class": "marker-pink",
+                "title": "نشانگر صورتی",
+                "color": "hsl(345, 96%, 73%)",
+                "type": "marker",
+            },
+            {
+                "model": "blueMarker",
+                "class": "marker-blue",
+                "title": "نشانگر آبی",
+                "color": "hsl(201, 97%, 72%)",
+                "type": "marker",
+            },
+            {
+                "model": "redPen",
+                "class": "pen-red",
+                "title": "قلم قرمز",
+                "color": "hsl(0, 90%, 50%)",
+                "type": "pen",
+            },
+        ],
+    },
+    "image": {
+        "toolbar": [
+            "toggleImageCaption",
+            "imageTextAlternative",
+            "|",
+            "imageStyle:alignRight",
+            "imageStyle:alignCenter",
+            "imageStyle:alignLeft",
+            "imageStyle:wrapText",
+            "imageStyle:breakText",
+            "|",
+            "resizeImage",
+            "linkImage",
+        ],
+        "styles": {
             "options": [
-                {
-                    "model": "paragraph", "title": "Paragraph", "class": "ck-heading_paragraph",
-                },
-                {
-                    "model": "heading1",
-                    "view": "h1",
-                    "title": "Heading 1",
-                    "class": "ck-heading_heading1",
-                },
-                {
-                    "model": "heading2",
-                    "view": "h2",
-                    "title": "Heading 2",
-                    "class": "ck-heading_heading2",
-                },
-                {
-                    "model": "heading3",
-                    "view": "h3",
-                    "title": "Heading 3",
-                    "class": "ck-heading_heading3",
-                },
-                {
-                    "model": "heading4",
-                    "view": "h4",
-                    "title": "Heading 4",
-                    "class": "ck-heading_heading4",
-                },
-            ],
-        },
-
-        "fontSize": {
-            "options": [
-                10, 12, 14, "default", 18, 20, 24, 28, 32, 36,
-            ],
-            "supportAllValues": False,
-        },
-
-        "fontFamily": {
-            "options": [
-                "default",
-                "Arial",
-                "Tahoma",
-                "Verdana",
-                "Georgia",
-                "Trebuchet MS",
-            ],
-            "supportAllValues": False,
-        },
-
-        "fontColor": {
-            "colors": customColorPalette,
-        },
-
-        "fontBackgroundColor": {
-            "colors": customColorPalette,
-        },
-
-        "highlight": {
-            "options": [
-                {
-                    "model": "yellowMarker",
-                    "class": "marker-yellow",
-                    "title": "Yellow marker",
-                    "color": "hsl(60, 97%, 73%)",
-                    "type": "marker",
-                },
-                {
-                    "model": "greenMarker",
-                    "class": "marker-green",
-                    "title": "Green marker",
-                    "color": "hsl(120, 93%, 68%)",
-                    "type": "marker",
-                },
-                {
-                    "model": "pinkMarker",
-                    "class": "marker-pink",
-                    "title": "Pink marker",
-                    "color": "hsl(345, 96%, 73%)",
-                    "type": "marker",
-                },
-                {
-                    "model": "blueMarker",
-                    "class": "marker-blue",
-                    "title": "Blue marker",
-                    "color": "hsl(201, 97%, 72%)",
-                    "type": "marker",
-                },
-                {
-                    "model": "redPen",
-                    "class": "pen-red",
-                    "title": "Red pen",
-                    "color": "hsl(0, 90%, 50%)",
-                    "type": "pen",
-                },
-            ],
-        },
-
-        "image": {
-            "toolbar": [
-                "toggleImageCaption",
-                "imageTextAlternative",
-                "|",
-                "imageStyle:inline",
-                "imageStyle:wrapText",
-                "imageStyle:breakText",
-                "|",
-                "resizeImage",
-                "linkImage",
-            ],
-            "styles": [
                 "inline",
-                "wrapText",
-                "breakText",
-            ],
-            "resizeOptions": [
-                {
-                    "name": "resizeImage:original",
-                    "label": "Original",
-                    "value": None,
-                },
-                {
-                    "name": "resizeImage:25",
-                    "label": "25%",
-                    "value": "25",
-                },
-                {
-                    "name": "resizeImage:50",
-                    "label": "50%",
-                    "value": "50",
-                },
-                {
-                    "name": "resizeImage:75",
-                    "label": "75%",
-                    "value": "75",
-                },
-                {
-                    "name": "resizeImage:100",
-                    "label": "100%",
-                    "value": "100",
-                },
+                "block",
+                "side",
+                "alignRight",
+                "alignCenter",
+                "alignLeft",
             ],
         },
-
-        "table": {
-            "contentToolbar": [
-                "tableColumn",
-                "tableRow",
-                "mergeTableCells",
-                "tableProperties",
-                "tableCellProperties",
-            ],
-            "tableProperties": {
-                "borderColors": customColorPalette,
-                "backgroundColors": customColorPalette,
-            },
-            "tableCellProperties": {
-                "borderColors": customColorPalette,
-                "backgroundColors": customColorPalette,
-            },
+        "resizeOptions": [
+            {"name": "resizeImage:original", "label": "اصلی", "value": None},
+            {"name": "resizeImage:25", "label": "۲۵٪", "value": "25"},
+            {"name": "resizeImage:50", "label": "۵۰٪", "value": "50"},
+            {"name": "resizeImage:75", "label": "۷۵٪", "value": "75"},
+            {"name": "resizeImage:100", "label": "۱۰۰٪", "value": "100"},
+        ],
+    },
+    "table": {
+        "contentToolbar": [
+            "tableColumn",
+            "tableRow",
+            "mergeTableCells",
+            "tableProperties",
+            "tableCellProperties",
+        ],
+        "tableProperties": {
+            "borderColors": customColorPalette,
+            "backgroundColors": customColorPalette,
         },
-
-        "link": {
-            "decorators": {
-                "openInNewTab": {
-                    "mode": "manual",
-                    "label": "Open in a new tab",
-                    "attributes": {
-                        "target": "_blank",
-                        "rel": "noopener noreferrer",
-                    },
-                },
-            },
-        },
-
-        "list": {
-            "properties": {
-                "styles": True,
-                "startIndex": True,
-                "reversed": True,
-            },
-        },
-
-        "mediaEmbed": {
-            "previewsInData": True,
-        },
-
-        "alignment": {
-            "options": [
-                "left",
-                "center",
-                "right",
-                "justify",
-            ],
-        },
-
-        "codeBlock": {
-            "languages": [
-                {"language": "plaintext", "label": "Plain text"},
-                {"language": "python", "label": "Python"},
-                {"language": "javascript", "label": "JavaScript"},
-                {"language": "typescript", "label": "TypeScript"},
-                {"language": "html", "label": "HTML"},
-                {"language": "css", "label": "CSS"},
-                {"language": "json", "label": "JSON"},
-                {"language": "bash", "label": "Bash"},
-                {"language": "sql", "label": "SQL"},
-                {"language": "django", "label": "Django"},
-            ],
-        },
-
-        "htmlSupport": {
-            "allow": [
-                {
-                    "name": "div",
-                    "classes": True,
-                    "styles": True,
-                    "attributes": True,
-                },
-                {
-                    "name": "span",
-                    "classes": True,
-                    "styles": True,
-                    "attributes": True,
-                },
-            ],
-        },
-
-        "placeholder": "محتوای مقاله خود را اینجا بنویسید...",
-
-        "wordCount": {
-            "displayWords": True,
-            "displayCharacters": True,
-            "displayCharactersWithoutSpaces": True,
+        "tableCellProperties": {
+            "borderColors": customColorPalette,
+            "backgroundColors": customColorPalette,
         },
     },
-    "extends": {},
+    "link": {
+        "decorators": {
+            "openInNewTab": {
+                "mode": "manual",
+                "label": "باز شدن در تب جدید",
+                "attributes": {
+                    "target": "_blank",
+                    "rel": "noopener noreferrer",
+                },
+            },
+        },
+    },
+    "list": {
+        "properties": {
+            "styles": True,
+            "startIndex": True,
+            "reversed": True,
+        },
+    },
+    "mediaEmbed": {
+        "previewsInData": True,
+    },
+    "alignment": {
+        "options": ["right", "center", "left", "justify"],
+    },
+    "codeBlock": {
+        "languages": [
+            {"language": "plaintext", "label": "Plain text"},
+            {"language": "python", "label": "Python"},
+            {"language": "javascript", "label": "JavaScript"},
+            {"language": "typescript", "label": "TypeScript"},
+            {"language": "html", "label": "HTML"},
+            {"language": "css", "label": "CSS"},
+            {"language": "json", "label": "JSON"},
+            {"language": "bash", "label": "Bash"},
+            {"language": "sql", "label": "SQL"},
+            {"language": "django", "label": "Django"},
+        ],
+    },
+    "htmlSupport": {
+        "allow": [
+            {
+                "name": "div",
+                "classes": True,
+                "styles": True,
+                "attributes": True,
+            },
+            {
+                "name": "span",
+                "classes": True,
+                "styles": True,
+                "attributes": True,
+            },
+        ],
+    },
+    "placeholder": "محتوای خود را اینجا بنویسید...",
+    "wordCount": {
+        "displayWords": True,
+        "displayCharacters": True,
+        "displayCharactersWithoutSpaces": True,
+    },
+}
+
+CKEDITOR_5_CONFIGS = {
+    "default": _MODULAR_CMS_CKEDITOR_CONFIG,
+    "extends": _MODULAR_CMS_CKEDITOR_CONFIG,
 }
 
 CKEDITOR_5_FILE_UPLOAD_PERMISSION = "staff"
