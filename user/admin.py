@@ -1,29 +1,49 @@
+from django import forms
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from jalali_suite.admin import JalaliDateAdminMixin, JalaliDateFieldListFilter
+
+from common.admin import (
+    DepartmentFKSelectOptimizationMixin,
+    DepartmentRelatedFieldListFilter,
+)
+
 from .models import User
 
 
 @admin.register(User)
-class UserAdmin(BaseUserAdmin):
+class UserAdmin(
+    DepartmentFKSelectOptimizationMixin,
+    JalaliDateAdminMixin,
+    BaseUserAdmin,
+):
+    jalali_widgets_for_gregorian_fields = True
+    jalali_date_hierarchy = True
+
     list_display = (
         "username",
         "full_name",
         "department",
         "type_of_user",
         "login_temp",
+        "date_joined",
+        "last_login",
         "is_active",
         "is_staff",
     )
     list_filter = (
         "type_of_user",
-        "department",
+        ("department", DepartmentRelatedFieldListFilter),
         "is_active",
         "is_staff",
         "is_superuser",
+        ("date_joined", JalaliDateFieldListFilter),
+        ("last_login", JalaliDateFieldListFilter),
     )
-    search_fields = ("username", "first_name", "last_name", "email")
-    list_select_related = ("department",)
+    search_fields = ("username", "first_name", "last_name", "email", "department__name")
+    list_select_related = ("department", "department__parent")
     ordering = ("-pk",)
+    date_hierarchy = "date_joined"
 
     # اضافه کردن فیلدهای سفارشی به صفحه ویرایش کاربر
     fieldsets = BaseUserAdmin.fieldsets + (
@@ -46,6 +66,12 @@ class UserAdmin(BaseUserAdmin):
     )
 
     actions = ["unlock_selected_accounts", "lock_selected_accounts"]
+
+    @property
+    def media(self):
+        return super().media + forms.Media(
+            css={"all": ("css/ckeditor_rtl.css",)},
+        )
 
     @admin.display(description="نام و نام خانوادگی")
     def full_name(self, obj):
