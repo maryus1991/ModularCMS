@@ -1,0 +1,1400 @@
+{% extends "Base/base.html" %}
+{% load static jalali_filters %}
+{% block title %}{{ items.seo_title|default:items.name }} | {{ page_settings.detail_seo_suffix }}{% endblock %}
+{% block meta_description %}{{ items.seo_description|default:items.short_description }}{% endblock %}
+{% block og_title %}{{ items.seo_title|default:items.name }}{% endblock %}
+{% block og_description %}{{ items.seo_description|default:items.short_description }}{% endblock %}
+{% block data_page %}form-detail{% endblock %}
+{% block data_section %}forms{% endblock %}
+{% block extra_css %}
+<style>
+  .df-jmodal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(3, 5, 12, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    direction: rtl;
+  }
+  .df-jmodal-card {
+    width: 100%;
+    max-width: 390px;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #0b0e18;
+    color: #f8fafc;
+    padding: 20px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    font-family: "Vazirmatn", Tahoma, sans-serif;
+  }
+  .df-jmodal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .df-jmodal-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .df-jmodal-btn-sm {
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .df-jmodal-btn-sm:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+  }
+  .df-jmodal-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    margin-bottom: 12px;
+  }
+  .df-jmodal-month {
+    font-size: 14px;
+    font-weight: 800;
+    color: #6ee7b7;
+  }
+  .df-jmodal-weekdays,
+  .df-jmodal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .df-jmodal-weekdays {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #94a3b8;
+    margin-bottom: 6px;
+  }
+  .df-jmodal-day {
+    height: 36px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .df-jmodal-day:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .df-jmodal-day.is-today {
+    border-color: rgba(52, 211, 153, 0.6);
+    background: rgba(35, 101, 53, 0.25);
+    color: #6ee7b7;
+  }
+  .df-jmodal-day.is-selected {
+    background: linear-gradient(135deg, #3b3b85, #236535);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+  .df-jmodal-timebox {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .df-jmodal-timetoggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #e2e8f0;
+    cursor: pointer;
+  }
+  .df-jmodal-timecontrols {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    direction: ltr;
+  }
+  .df-jmodal-timecontrols.is-hidden {
+    display: none;
+  }
+  .df-jmodal-select {
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #070911;
+    color: #fff;
+    padding: 0 10px;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .df-jmodal-preview {
+    margin-top: 12px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    background: rgba(35, 101, 53, 0.2);
+    color: #6ee7b7;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .df-jmodal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .df-jmodal-left {
+    display: flex;
+    gap: 8px;
+  }
+  .df-jmodal-clear {
+    border-radius: 10px;
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    background: rgba(248, 113, 113, 0.12);
+    color: #fca5a5;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .df-jmodal-confirm {
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3b3b85, #236535);
+    color: #fff;
+    padding: 9px 18px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .df-jmodal-confirm:hover {
+    filter: brightness(1.1);
+  }
+  .df-date-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .df-date-input {
+    flex: 1 1 220px;
+    cursor: pointer;
+  }
+  .df-date-trigger {
+    flex: 0 0 auto;
+    height: 48px;
+    border-radius: 12px;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    background: rgba(35, 101, 53, 0.25);
+    color: #6ee7b7;
+    padding: 0 18px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .df-date-trigger:hover {
+    background: rgba(35, 101, 53, 0.4);
+  }
+</style>
+{% endblock %}
+{% block content %}
+<div class="min-h-[82vh] bg-transparent pb-24">
+  <section class="relative overflow-hidden border-b border-white/10 py-12 text-white lg:py-16">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden select-none" data-block="ambient-brand-background-1">
+      <div class="absolute inset-0 detail-27"></div>
+    </div>
+    <div aria-hidden="true" class="pointer-events-none absolute -top-28 right-1/4 h-[380px] w-[380px] rounded-full opacity-25 unit-glow accent-236535"></div>
+    <div class="relative z-10 mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 space-y-5">
+      <div class="flex flex-wrap items-center gap-2 text-xs sm:text-[13px]">
+        <a class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 font-semibold text-slate-200 hover:text-white" href="{% url 'form:list' %}">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          <span>{{ page_settings.detail_back_label }}</span>
+        </a>
+        {% if items.category %}
+          <a class="rounded-full border border-[#34D399]/35 bg-[#236535]/25 px-3.5 py-1.5 font-bold text-[#6EE7B7] hover:text-white" href="{% url 'form:list-by-category' items.category.id %}">{{ items.category.name }}</a>
+        {% endif %}
+        {% if items.department %}
+          <a class="rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 font-semibold text-slate-200 hover:text-white" href="{% url 'department:detail' items.department.id %}">{{ items.department.name }}</a>
+        {% endif %}
+        {% if items.event %}
+          <a class="rounded-full border border-[#D5BC91]/30 bg-[#D5BC91]/10 px-3.5 py-1.5 font-semibold text-[#D5BC91] hover:text-white" href="{% url 'event:detail' items.event.id %}">{{ page_settings.detail_event_prefix }} {{ items.event.name }}</a>
+        {% endif %}
+      </div>
+      <h1 class="text-2xl font-black leading-[1.35] text-white sm:text-3xl lg:text-[2.5rem]">{{ items.name }}</h1>
+      <p class="max-w-3xl text-sm leading-[1.9] text-slate-300 sm:text-[15.5px]">{{ items.short_description }}</p>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/10 pt-4 text-xs text-slate-300 sm:text-[13px]">
+        {% if items.published_at_fa %}<span class="tabular-nums">شروع: <time datetime="{{ items.published_at_iso }}">{{ items.published_at_fa }}</time></span>{% endif %}
+        {% if items.finished_at_fa %}<span class="tabular-nums">پایان: <time datetime="{{ items.finished_at_iso }}">{{ items.finished_at_fa }}</time></span>{% endif %}
+        {% if items.complication_time %}<span class="tabular-nums">{{ page_settings.detail_time_prefix }} {{ items.complication_time }} {{ page_settings.time_unit }}</span>{% endif %}
+        {% if items.tag %}<span>{{ page_settings.detail_tag_prefix }} {{ items.tag }}</span>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-[960px] px-4 py-10 sm:px-6 lg:px-8 space-y-6">
+    {% if items.description %}
+    <div class="liquid-glass-card rounded-3xl p-6 sm:p-8">
+      <div class="ck-content space-y-4 text-[15px] leading-[1.95] text-slate-300 overflow-hidden">{{ items.description|safe }}</div>
+    </div>
+    {% endif %}
+
+    <section id="dynamic-form-root" class="space-y-5" aria-live="polite"
+             data-required-label="{{ page_settings.detail_required_label }}"
+             data-text-placeholder="{{ page_settings.detail_text_placeholder }}"
+             data-number-placeholder="{{ page_settings.detail_number_placeholder }}"
+             data-email-placeholder="{{ page_settings.detail_email_placeholder }}"
+             data-date-placeholder="{{ page_settings.detail_date_placeholder }}"
+             data-textarea-placeholder="{{ page_settings.detail_textarea_placeholder }}"
+             data-attachment-label="{{ page_settings.detail_attachment_cta_label }}">
+      <form id="dynamic-form-csrf" class="hidden" aria-hidden="true">{% csrf_token %}</form>
+
+      <div id="dynamic-form-card" class="liquid-glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[13px]">
+            <h2 class="text-base font-extrabold text-white sm:text-lg">{{ page_settings.detail_fields_heading }}</h2>
+            <span id="df-step-indicator" class="font-semibold text-[#34D399] tabular-nums"></span>
+          </div>
+          <div class="h-2 w-full overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="df-progress-track">
+            <div id="df-progress-bar" class="h-full rounded-full bg-[linear-gradient(135deg,#3B3B85,#236535)] transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div id="df-restored-note" class="hidden rounded-xl border border-[#34D399]/30 bg-[#236535]/20 px-4 py-2.5 text-[12.5px] text-[#6EE7B7]">
+            پاسخ‌های ذخیره‌شده قبلی شما بازیابی شد. می‌توانید ادامه دهید یا به مراحل قبل برگردید.
+          </div>
+        </div>
+
+        <div id="df-error-banner" class="hidden rounded-xl border border-[#F87171]/40 bg-[#F87171]/10 px-4 py-3 text-[13px] leading-[1.8] text-[#FCA5A5]" role="alert"></div>
+
+        <div id="df-stage" class="min-h-[180px] space-y-4"></div>
+
+        <div id="df-nav" class="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
+          <button type="button" id="df-prev-btn" class="inline-flex h-11 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-5 text-[13.5px] font-semibold text-white transition-colors hover:border-white/35 hover:bg-white/[0.12] disabled:cursor-not-allowed disabled:opacity-40">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+            <span>مرحله قبل</span>
+          </button>
+          <button type="button" id="df-next-btn" class="kinetic-sheen-btn inline-flex h-11 items-center gap-2 rounded-xl bg-[linear-gradient(135deg,#3B3B85,#236535)] px-6 text-[13.5px] font-bold text-white transition-transform hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60">
+            <span id="df-next-label">مرحله بعد</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="df-success-card" class="hidden liquid-glass-card rounded-3xl border border-[#34D399]/35 bg-[#236535]/15 p-8 text-center space-y-4">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#34D399]/40 bg-[#236535]/30 text-[#34D399]">
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+        </div>
+        <h3 class="text-xl font-black text-white">تمامی پاسخ‌ها و فایل‌های شما با موفقیت ثبت شد</h3>
+        <p class="text-[14px] leading-[1.85] text-slate-300">کد پیگیری ثبت شما:</p>
+        <p id="df-receipt-code" class="inline-block rounded-xl border border-white/15 bg-white/[0.06] px-5 py-2 font-mono text-sm font-bold text-[#6EE7B7]" dir="ltr"></p>
+        <div class="pt-3 flex flex-wrap items-center justify-center gap-3">
+          <a href="{% url 'form:list' %}" class="kinetic-sheen-btn inline-flex h-11 items-center gap-2 rounded-xl bg-[linear-gradient(135deg,#3B3B85,#236535)] px-6 text-[13.5px] font-bold text-white hover:brightness-110">بازگشت به لیست فرم‌ها</a>
+          <button type="button" id="df-restart-btn" class="inline-flex h-11 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-5 text-[13.5px] font-semibold text-white hover:bg-white/[0.12]">تکمیل مجدد فرم</button>
+        </div>
+      </div>
+
+      <div class="liquid-glass-card rounded-2xl border border-[#D5BC91]/30 bg-[#D5BC91]/10 p-4 text-[13px] leading-[1.85] text-slate-200">
+        تمامی پاسخ‌ها در هر مرحله به صورت خودکار روی مرورگر ذخیره می‌شوند و در پایان، همه پاسخ‌ها و فایل‌های انتخاب‌شده در یک درخواست واحد ثبت خواهند شد.
+      </div>
+    </section>
+  </div>
+</div>
+
+<script id="dynamic-form-data" type="application/json">{{ form_payload_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+  "use strict";
+
+  const dataNode = document.getElementById("dynamic-form-data");
+  const root = document.getElementById("dynamic-form-root");
+  if (!dataNode || !root) return;
+
+  let payload;
+  try {
+    payload = JSON.parse(dataNode.textContent || "{}");
+  } catch {
+    return;
+  }
+
+  const formMeta = payload.form || {};
+  const fields = Array.isArray(payload.fields) ? payload.fields : [];
+  const endpoints = payload.endpoints || {};
+  const uploadRules = payload.upload || {};
+  const storageKey = `modularcms_dynamic_form_${formMeta.id}`;
+
+  const uiLabels = {
+    required: root.dataset.requiredLabel || "* اجباری",
+    textPlaceholder: root.dataset.textPlaceholder || "پاسخ خود را وارد کنید...",
+    numberPlaceholder: root.dataset.numberPlaceholder || "عدد را وارد کنید...",
+    emailPlaceholder: root.dataset.emailPlaceholder || "name@example.com",
+    datePlaceholder: root.dataset.datePlaceholder || "۱۴۰۵/۰۱/۰۱",
+    textareaPlaceholder: root.dataset.textareaPlaceholder || "پاسخ خود را بنویسید...",
+    attachmentLabel: root.dataset.attachmentLabel || "دریافت ضمیمه این سوال",
+  };
+
+  const formCard = document.getElementById("dynamic-form-card");
+  const successCard = document.getElementById("df-success-card");
+  const receiptCodeEl = document.getElementById("df-receipt-code");
+  const stepIndicatorEl = document.getElementById("df-step-indicator");
+  const progressBarEl = document.getElementById("df-progress-bar");
+  const progressTrackEl = document.getElementById("df-progress-track");
+  const restoredNoteEl = document.getElementById("df-restored-note");
+  const errorBannerEl = document.getElementById("df-error-banner");
+  const stageEl = document.getElementById("df-stage");
+  const navEl = document.getElementById("df-nav");
+  const prevBtn = document.getElementById("df-prev-btn");
+  const nextBtn = document.getElementById("df-next-btn");
+  const nextLabelEl = document.getElementById("df-next-label");
+  const restartBtn = document.getElementById("df-restart-btn");
+
+  const faDigits = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+  const toFa = (n) => String(n).replace(/\d/g, (d) => faDigits[Number(d)]);
+  const toEn = (s) =>
+    String(s || "")
+      .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+      .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+  const pad2 = (n) => String(n).padStart(2, "0");
+
+  function getCsrfToken() {
+    const input = document.querySelector("#dynamic-form-csrf input[name=csrfmiddlewaretoken]");
+    if (input && input.value) return input.value;
+    const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : "";
+  }
+
+  function loadAnswers() {
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+      const validIds = new Set(fields.map((f) => String(f.id)));
+      const clean = {};
+      Object.entries(parsed).forEach(([k, v]) => {
+        if (!validIds.has(String(k))) return;
+        if (typeof v === "string" && /^data:[^;]+;base64,/i.test(v)) return;
+        clean[String(k)] = v;
+      });
+      return clean;
+    } catch {
+      return {};
+    }
+  }
+
+  function saveAnswers() {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(answers));
+    } catch {
+      // Storage unavailable or full
+    }
+  }
+
+  function clearAnswers() {
+    answers = {};
+    selectedFiles = {};
+    try {
+      window.localStorage.removeItem(storageKey);
+    } catch {
+      // Ignore removal errors
+    }
+  }
+
+  // Raw File objects stay strictly in memory (never Base64 in localStorage)
+  // and are attached directly to the single final FormData POST request.
+  let selectedFiles = {};
+  let answers = loadAnswers();
+  let currentStep = 0;
+  let isSubmitting = false;
+
+  if (Object.keys(answers).length > 0) {
+    restoredNoteEl.classList.remove("hidden");
+  }
+
+  function showError(message) {
+    if (!message) {
+      errorBannerEl.textContent = "";
+      errorBannerEl.classList.add("hidden");
+      return;
+    }
+    errorBannerEl.textContent = message;
+    errorBannerEl.classList.remove("hidden");
+  }
+
+  function setAnswer(fieldId, value) {
+    const key = String(fieldId);
+    const isEmpty =
+      value === null ||
+      value === undefined ||
+      (typeof value === "string" && value.trim() === "") ||
+      (Array.isArray(value) && value.length === 0);
+
+    if (isEmpty && typeof value !== "boolean") {
+      delete answers[key];
+    } else {
+      answers[key] = value;
+    }
+    saveAnswers();
+  }
+
+  function isFieldEmpty(value) {
+    if (value === null || value === undefined) return true;
+    if (typeof value === "boolean") return false;
+    if (typeof value === "string") return value.trim() === "";
+    if (Array.isArray(value)) return value.length === 0;
+    if (typeof value === "object") return !value.filename;
+    return false;
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes) return "۰ بایت";
+    if (bytes < 1024) return `${toFa(bytes)} بایت`;
+    if (bytes < 1024 * 1024) return `${toFa((bytes / 1024).toFixed(1))} کیلوبایت`;
+    return `${toFa((bytes / (1024 * 1024)).toFixed(2))} مگابایت`;
+  }
+
+  function validateStep(field) {
+    const key = String(field.id);
+    if (field.type === "file") {
+      const fileObj = selectedFiles[key];
+      if (!fileObj) {
+        if (field.required) {
+          const prev = answers[key];
+          if (prev && typeof prev === "object" && prev.pending && prev.filename) {
+            return `پس از تازه‌سازی صفحه، لطفاً فایل «${prev.filename}» را مجدداً انتخاب کنید.`;
+          }
+          return `انتخاب فایل برای «${field.name}» الزامی است.`;
+        }
+      }
+      return null;
+    }
+
+    const val = answers[key];
+    if (isFieldEmpty(val)) {
+      return field.required ? `تکمیل فیلد «${field.name}» الزامی است.` : null;
+    }
+
+    if (field.type === "email") {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(toEn(String(val).trim()))) {
+        return `لطفاً یک نشانی ایمیل معتبر برای «${field.name}» وارد کنید.`;
+      }
+    } else if (field.type === "number") {
+      const numStr = toEn(String(val).trim()).replace(/,/g, "");
+      if (numStr === "" || Number.isNaN(Number(numStr))) {
+        return `مقدار فیلد «${field.name}» باید عدد معتبر باشد.`;
+      }
+    } else if (field.type === "ID") {
+      if (!/^[A-Za-z0-9_-]{3,50}$/.test(toEn(String(val).trim()))) {
+        return `«${field.name}» باید بین ۳ تا ۵۰ کاراکتر عددی یا حرفی معتبر باشد.`;
+      }
+    } else if (field.type === "date") {
+      const dStr = toEn(String(val).trim());
+      const dtMatch = dStr.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})(?:(?:\s*[-T]\s*|\s+)(\d{1,2}):(\d{2}))?$/);
+      if (!dtMatch) {
+        return `لطفاً تاریخ را از پنجره انتخاب تاریخ انتخاب کنید.`;
+      }
+      if (dtMatch[4] !== undefined) {
+        const hh = Number(dtMatch[4]);
+        const mm = Number(dtMatch[5]);
+        if (hh < 0 || hh > 23 || mm < 0 || mm > 59) {
+          return `لطفاً ساعت معتبر بین ۰۰:۰۰ تا ۲۳:۵۹ انتخاب کنید.`;
+        }
+      }
+    }
+    return null;
+  }
+
+  // =========================================================================
+  // Built-in Jalali Date & Time Modal (explicit CSS — zero missing utilities)
+  // =========================================================================
+  const JALALI_MONTHS = [
+    "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+    "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"
+  ];
+  const JALALI_WEEKDAYS = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
+
+  function div(a, b) {
+    return Math.trunc(a / b);
+  }
+
+  function g2d(gy, gm, gd) {
+    let d =
+      div((gy + div(gm - 8, 6) + 100100) * 1461, 4) +
+      div(153 * ((gm + 9) % 12) + 2, 5) +
+      gd - 34840408;
+    d = d - div(div(gy + 100100 + div(gm - 8, 6), 100) * 3, 4) + 752;
+    return d;
+  }
+
+  function d2g(jdn) {
+    let j = 4 * jdn + 139361631;
+    j = j + div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+    const i = div(j % 1461, 4) * 5 + 308;
+    const gd = div(i % 153, 5) + 1;
+    const gm = (div(i, 153) % 12) + 1;
+    const gy = div(j, 1461) - 100100 + div(8 - gm, 6);
+    return { gy, gm, gd };
+  }
+
+  function jalCal(jy) {
+    const breaks = [
+      -61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181,
+      1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178
+    ];
+    const gy = jy + 621;
+    let leapJ = -14;
+    let jp = breaks[0];
+    let jump = 0;
+    for (let i = 1; i < breaks.length; i += 1) {
+      const jm = breaks[i];
+      jump = jm - jp;
+      if (jy < jm) break;
+      leapJ = leapJ + div(jump, 33) * 8 + div(jump % 33, 4);
+      jp = jm;
+    }
+    let n = jy - jp;
+    leapJ = leapJ + div(n, 33) * 8 + div((n % 33) + 3, 4);
+    if (jump % 33 === 4 && jump - n === 4) leapJ += 1;
+    const leapG = div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150;
+    const march = 20 + leapJ - leapG;
+    if (jump - n < 6) n = n - jump + div(jump + 4, 33) * 33;
+    let leap = ((n + 1) % 33 - 1) % 4;
+    if (leap === -1) leap = 4;
+    return { leap, gy, march };
+  }
+
+  function isJalaliLeap(jy) {
+    return jalCal(jy).leap === 0;
+  }
+
+  function jalaliMonthLength(jy, jm) {
+    if (jm <= 6) return 31;
+    if (jm <= 11) return 30;
+    return isJalaliLeap(jy) ? 30 : 29;
+  }
+
+  function j2d(jy, jm, jd) {
+    const r = jalCal(jy);
+    return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1;
+  }
+
+  function d2j(jdn) {
+    const gy = d2g(jdn).gy;
+    let jy = gy - 621;
+    const r = jalCal(jy);
+    const jdn1f = g2d(gy, 3, r.march);
+    let k = jdn - jdn1f;
+    let jm;
+    let jd;
+    if (k >= 0) {
+      if (k <= 185) {
+        jm = 1 + div(k, 31);
+        jd = (k % 31) + 1;
+        return { jy, jm, jd };
+      }
+      k -= 186;
+    } else {
+      jy -= 1;
+      k += 179;
+      if (r.leap === 1) k += 1;
+    }
+    jm = 7 + div(k, 30);
+    jd = (k % 30) + 1;
+    return { jy, jm, jd };
+  }
+
+  function getTodayJalali() {
+    const now = new Date();
+    const j = d2j(g2d(now.getFullYear(), now.getMonth() + 1, now.getDate()));
+    return { ...j, hour: now.getHours(), minute: now.getMinutes() };
+  }
+
+  function parseJalaliValue(raw) {
+    const text = toEn(String(raw || "").trim());
+    const m = text.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})(?:(?:\s*[-T]\s*|\s+)(\d{1,2}):(\d{2}))?$/);
+    if (!m) return null;
+    const jy = Number(m[1]);
+    const jm = Number(m[2]);
+    const jd = Number(m[3]);
+    if (jm < 1 || jm > 12 || jd < 1 || jd > jalaliMonthLength(jy, jm)) return null;
+    const hasTime = m[4] !== undefined;
+    const hour = hasTime ? Number(m[4]) : 12;
+    const minute = hasTime ? Number(m[5]) : 0;
+    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+    return { jy, jm, jd, hasTime, hour, minute };
+  }
+
+  function formatJalaliOutput(sel) {
+    const datePart = `${sel.jy}/${pad2(sel.jm)}/${pad2(sel.jd)}`;
+    return sel.hasTime ? toFa(`${datePart} - ${pad2(sel.hour)}:${pad2(sel.minute)}`) : toFa(datePart);
+  }
+
+  function openJalaliDateTimeModal(currentRaw, onConfirm, onClear) {
+    const today = getTodayJalali();
+    const parsed = parseJalaliValue(currentRaw);
+    const state = {
+      viewYear: parsed ? parsed.jy : today.jy,
+      viewMonth: parsed ? parsed.jm : today.jm,
+      selYear: parsed ? parsed.jy : today.jy,
+      selMonth: parsed ? parsed.jm : today.jm,
+      selDay: parsed ? parsed.jd : today.jd,
+      hasTime: parsed ? parsed.hasTime : false,
+      hour: parsed ? parsed.hour : today.hour,
+      minute: parsed ? parsed.minute : today.minute,
+    };
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "df-jmodal-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-label", "انتخاب تاریخ و ساعت شمسی");
+
+    const card = document.createElement("div");
+    card.className = "df-jmodal-card";
+
+    const header = document.createElement("div");
+    header.className = "df-jmodal-header";
+    const title = document.createElement("h4");
+    title.className = "df-jmodal-title";
+    title.textContent = "انتخاب تاریخ و ساعت شمسی";
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "df-jmodal-btn-sm";
+    closeBtn.textContent = "بستن";
+    header.appendChild(title);
+    header.appendChild(closeBtn);
+
+    const nav = document.createElement("div");
+    nav.className = "df-jmodal-nav";
+    const prevMonthBtn = document.createElement("button");
+    prevMonthBtn.type = "button";
+    prevMonthBtn.className = "df-jmodal-btn-sm";
+    prevMonthBtn.textContent = "ماه قبل";
+    const monthLabel = document.createElement("span");
+    monthLabel.className = "df-jmodal-month";
+    const nextMonthBtn = document.createElement("button");
+    nextMonthBtn.type = "button";
+    nextMonthBtn.className = "df-jmodal-btn-sm";
+    nextMonthBtn.textContent = "ماه بعد";
+    nav.appendChild(prevMonthBtn);
+    nav.appendChild(monthLabel);
+    nav.appendChild(nextMonthBtn);
+
+    const weekdays = document.createElement("div");
+    weekdays.className = "df-jmodal-weekdays";
+    JALALI_WEEKDAYS.forEach((wd) => {
+      const el = document.createElement("div");
+      el.textContent = wd;
+      weekdays.appendChild(el);
+    });
+
+    const grid = document.createElement("div");
+    grid.className = "df-jmodal-grid";
+
+    const timeBox = document.createElement("div");
+    timeBox.className = "df-jmodal-timebox";
+    const timeToggleLabel = document.createElement("label");
+    timeToggleLabel.className = "df-jmodal-timetoggle";
+    const timeToggleText = document.createElement("span");
+    timeToggleText.textContent = "افزودن ساعت به تاریخ";
+    const timeToggle = document.createElement("input");
+    timeToggle.type = "checkbox";
+    timeToggle.checked = state.hasTime;
+    timeToggleLabel.appendChild(timeToggleText);
+    timeToggleLabel.appendChild(timeToggle);
+
+    const timeControls = document.createElement("div");
+    timeControls.className = "df-jmodal-timecontrols";
+    const hourSelect = document.createElement("select");
+    hourSelect.className = "df-jmodal-select";
+    hourSelect.setAttribute("aria-label", "ساعت");
+    for (let h = 0; h < 24; h += 1) {
+      const opt = document.createElement("option");
+      opt.value = String(h);
+      opt.textContent = toFa(pad2(h));
+      if (h === state.hour) opt.selected = true;
+      hourSelect.appendChild(opt);
+    }
+    const colon = document.createElement("span");
+    colon.textContent = ":";
+    colon.style.fontWeight = "800";
+    const minuteSelect = document.createElement("select");
+    minuteSelect.className = "df-jmodal-select";
+    minuteSelect.setAttribute("aria-label", "دقیقه");
+    for (let m = 0; m < 60; m += 1) {
+      const opt = document.createElement("option");
+      opt.value = String(m);
+      opt.textContent = toFa(pad2(m));
+      if (m === state.minute) opt.selected = true;
+      minuteSelect.appendChild(opt);
+    }
+    timeControls.appendChild(hourSelect);
+    timeControls.appendChild(colon);
+    timeControls.appendChild(minuteSelect);
+
+    timeBox.appendChild(timeToggleLabel);
+    timeBox.appendChild(timeControls);
+
+    const preview = document.createElement("div");
+    preview.className = "df-jmodal-preview";
+
+    const actions = document.createElement("div");
+    actions.className = "df-jmodal-actions";
+    const leftGroup = document.createElement("div");
+    leftGroup.className = "df-jmodal-left";
+    const todayBtn = document.createElement("button");
+    todayBtn.type = "button";
+    todayBtn.className = "df-jmodal-btn-sm";
+    todayBtn.textContent = "امروز";
+    const clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.className = "df-jmodal-clear";
+    clearBtn.textContent = "پاک‌کردن";
+    leftGroup.appendChild(todayBtn);
+    leftGroup.appendChild(clearBtn);
+
+    const confirmBtn = document.createElement("button");
+    confirmBtn.type = "button";
+    confirmBtn.className = "df-jmodal-confirm";
+    confirmBtn.textContent = "تأیید و انتخاب";
+
+    actions.appendChild(leftGroup);
+    actions.appendChild(confirmBtn);
+
+    card.appendChild(header);
+    card.appendChild(nav);
+    card.appendChild(weekdays);
+    card.appendChild(grid);
+    card.appendChild(timeBox);
+    card.appendChild(preview);
+    card.appendChild(actions);
+    backdrop.appendChild(card);
+
+    function cleanup() {
+      document.removeEventListener("keydown", onEsc);
+      backdrop.remove();
+    }
+    function onEsc(e) {
+      if (e.key === "Escape") cleanup();
+    }
+
+    function renderCal() {
+      monthLabel.textContent = `${JALALI_MONTHS[state.viewMonth - 1]} ${toFa(state.viewYear)}`;
+      timeControls.classList.toggle("is-hidden", !state.hasTime);
+      preview.textContent = `مقدار انتخاب‌شده: ${formatJalaliOutput({
+        jy: state.selYear,
+        jm: state.selMonth,
+        jd: state.selDay,
+        hasTime: state.hasTime,
+        hour: state.hour,
+        minute: state.minute,
+      })}`;
+
+      grid.textContent = "";
+      const firstG = d2g(j2d(state.viewYear, state.viewMonth, 1));
+      const offset = (new Date(firstG.gy, firstG.gm - 1, firstG.gd).getDay() + 1) % 7;
+      for (let i = 0; i < offset; i += 1) {
+        grid.appendChild(document.createElement("div"));
+      }
+      const totalDays = jalaliMonthLength(state.viewYear, state.viewMonth);
+      for (let day = 1; day <= totalDays; day += 1) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "df-jmodal-day";
+        if (today.jy === state.viewYear && today.jm === state.viewMonth && today.jd === day) {
+          btn.classList.add("is-today");
+        }
+        if (state.selYear === state.viewYear && state.selMonth === state.viewMonth && state.selDay === day) {
+          btn.classList.add("is-selected");
+        }
+        btn.textContent = toFa(day);
+        btn.addEventListener("click", () => {
+          state.selYear = state.viewYear;
+          state.selMonth = state.viewMonth;
+          state.selDay = day;
+          renderCal();
+        });
+        grid.appendChild(btn);
+      }
+    }
+
+    prevMonthBtn.addEventListener("click", () => {
+      state.viewMonth -= 1;
+      if (state.viewMonth < 1) {
+        state.viewMonth = 12;
+        state.viewYear -= 1;
+      }
+      renderCal();
+    });
+    nextMonthBtn.addEventListener("click", () => {
+      state.viewMonth += 1;
+      if (state.viewMonth > 12) {
+        state.viewMonth = 1;
+        state.viewYear += 1;
+      }
+      renderCal();
+    });
+    timeToggle.addEventListener("change", () => {
+      state.hasTime = timeToggle.checked;
+      renderCal();
+    });
+    hourSelect.addEventListener("change", () => {
+      state.hour = Number(hourSelect.value);
+      renderCal();
+    });
+    minuteSelect.addEventListener("change", () => {
+      state.minute = Number(minuteSelect.value);
+      renderCal();
+    });
+    todayBtn.addEventListener("click", () => {
+      const now = getTodayJalali();
+      state.viewYear = now.jy;
+      state.viewMonth = now.jm;
+      state.selYear = now.jy;
+      state.selMonth = now.jm;
+      state.selDay = now.jd;
+      state.hour = now.hour;
+      state.minute = now.minute;
+      hourSelect.value = String(now.hour);
+      minuteSelect.value = String(now.minute);
+      renderCal();
+    });
+    clearBtn.addEventListener("click", () => {
+      onClear();
+      cleanup();
+    });
+    confirmBtn.addEventListener("click", () => {
+      onConfirm(
+        formatJalaliOutput({
+          jy: state.selYear,
+          jm: state.selMonth,
+          jd: state.selDay,
+          hasTime: state.hasTime,
+          hour: state.hour,
+          minute: state.minute,
+        })
+      );
+      cleanup();
+    });
+    closeBtn.addEventListener("click", cleanup);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) cleanup();
+    });
+    document.addEventListener("keydown", onEsc);
+
+    document.body.appendChild(backdrop);
+    renderCal();
+  }
+
+  function renderFieldInput(field) {
+    const key = String(field.id);
+    const currentVal = answers[key];
+    const inputId = `df-field-${field.id}`;
+
+    if (field.type === "textarea") {
+      const el = document.createElement("textarea");
+      el.id = inputId;
+      el.rows = 5;
+      el.placeholder = uiLabels.textareaPlaceholder;
+      el.className = "obsidian-input w-full rounded-xl p-4 text-[14px] leading-[1.85]";
+      el.value = typeof currentVal === "string" ? currentVal : "";
+      if (field.required) el.required = true;
+      el.addEventListener("input", () => {
+        setAnswer(field.id, el.value);
+        showError("");
+      });
+      return el;
+    }
+
+    if (field.type === "select") {
+      const wrap = document.createElement("div");
+      wrap.className = "grid gap-2.5 sm:grid-cols-2";
+      wrap.setAttribute("role", "radiogroup");
+      wrap.setAttribute("aria-label", field.name);
+
+      if (!field.options || field.options.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "text-[13px] text-slate-400";
+        empty.textContent = "گزینه‌ای برای این فیلد تعریف نشده است.";
+        wrap.appendChild(empty);
+        return wrap;
+      }
+
+      field.options.forEach((opt) => {
+        const label = document.createElement("label");
+        const isSelected = String(currentVal ?? "") === String(opt.name);
+        label.className =
+          "flex items-center gap-3 rounded-xl border px-4 py-3.5 text-[13.5px] font-semibold cursor-pointer transition-colors " +
+          (isSelected
+            ? "border-[#34D399]/60 bg-[#236535]/25 text-white"
+            : "border-white/12 bg-white/[0.05] text-slate-200 hover:border-white/30");
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = `df_field_${field.id}`;
+        radio.value = opt.name;
+        radio.checked = isSelected;
+        radio.addEventListener("change", () => {
+          setAnswer(field.id, opt.name);
+          showError("");
+          wrap.querySelectorAll("label").forEach((lbl) => {
+            const input = lbl.querySelector("input");
+            const active = Boolean(input && input.checked);
+            lbl.className =
+              "flex items-center gap-3 rounded-xl border px-4 py-3.5 text-[13.5px] font-semibold cursor-pointer transition-colors " +
+              (active
+                ? "border-[#34D399]/60 bg-[#236535]/25 text-white"
+                : "border-white/12 bg-white/[0.05] text-slate-200 hover:border-white/30");
+          });
+        });
+
+        const text = document.createElement("span");
+        text.textContent = opt.name;
+        label.appendChild(radio);
+        label.appendChild(text);
+        wrap.appendChild(label);
+      });
+      return wrap;
+    }
+
+    if (field.type === "checkbox") {
+      if (!field.options || field.options.length === 0) {
+        const label = document.createElement("label");
+        label.className =
+          "flex items-center gap-3 rounded-xl border border-white/12 bg-white/[0.05] px-4 py-3.5 text-[13.5px] font-semibold text-slate-200 cursor-pointer hover:border-white/30";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.id = inputId;
+        cb.checked = Boolean(currentVal);
+        cb.addEventListener("change", () => {
+          setAnswer(field.id, cb.checked);
+          showError("");
+        });
+        const text = document.createElement("span");
+        text.textContent = "تأیید می‌کنم";
+        label.appendChild(cb);
+        label.appendChild(text);
+        return label;
+      }
+
+      const selectedSet = new Set(Array.isArray(currentVal) ? currentVal.map(String) : []);
+      const wrap = document.createElement("div");
+      wrap.className = "grid gap-2.5 sm:grid-cols-2";
+
+      field.options.forEach((opt) => {
+        const isChecked = selectedSet.has(String(opt.name));
+        const label = document.createElement("label");
+        label.className =
+          "flex items-center gap-3 rounded-xl border px-4 py-3.5 text-[13.5px] font-semibold cursor-pointer transition-colors " +
+          (isChecked
+            ? "border-[#34D399]/60 bg-[#236535]/25 text-white"
+            : "border-white/12 bg-white/[0.05] text-slate-200 hover:border-white/30");
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.name = `df_field_${field.id}`;
+        cb.value = opt.name;
+        cb.checked = isChecked;
+        cb.addEventListener("change", () => {
+          if (cb.checked) selectedSet.add(String(opt.name));
+          else selectedSet.delete(String(opt.name));
+          setAnswer(field.id, Array.from(selectedSet));
+          showError("");
+          label.className =
+            "flex items-center gap-3 rounded-xl border px-4 py-3.5 text-[13.5px] font-semibold cursor-pointer transition-colors " +
+            (cb.checked
+              ? "border-[#34D399]/60 bg-[#236535]/25 text-white"
+              : "border-white/12 bg-white/[0.05] text-slate-200 hover:border-white/30");
+        });
+
+        const text = document.createElement("span");
+        text.textContent = opt.name;
+        label.appendChild(cb);
+        label.appendChild(text);
+        wrap.appendChild(label);
+      });
+      return wrap;
+    }
+
+    if (field.type === "file") {
+      const wrap = document.createElement("div");
+      wrap.className = "space-y-3";
+
+      const fileInput = document.createElement("input");
+      fileInput.id = inputId;
+      fileInput.type = "file";
+      fileInput.className = "obsidian-input w-full rounded-xl p-3 text-[13px]";
+      if (field.settings && field.settings.accept) {
+        fileInput.accept = field.settings.accept;
+      }
+
+      const statusEl = document.createElement("div");
+      statusEl.className = "text-[12.5px] text-slate-300";
+
+      const allowedExts = Array.isArray(uploadRules.allowed_extensions)
+        ? uploadRules.allowed_extensions
+        : [];
+      const maxSize = Number(uploadRules.max_size_bytes || 5 * 1024 * 1024);
+
+      const renderFileStatus = () => {
+        statusEl.textContent = "";
+        const inMem = selectedFiles[key];
+        const meta = answers[key];
+        if (inMem) {
+          const box = document.createElement("div");
+          box.className =
+            "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#34D399]/35 bg-[#236535]/20 px-4 py-3 text-[13px] text-[#6EE7B7]";
+          const info = document.createElement("span");
+          info.textContent = `فایل آماده ارسال همراه فرم: ${inMem.name} (${formatBytes(inMem.size)})`;
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "text-xs font-bold text-[#FCA5A5] hover:underline";
+          removeBtn.textContent = "حذف فایل";
+          removeBtn.addEventListener("click", () => {
+            delete selectedFiles[key];
+            setAnswer(field.id, null);
+            fileInput.value = "";
+            renderFileStatus();
+          });
+          box.appendChild(info);
+          box.appendChild(removeBtn);
+          statusEl.appendChild(box);
+        } else if (meta && typeof meta === "object" && meta.filename) {
+          const warn = document.createElement("p");
+          warn.className = "text-[12px] text-[#FDE68A]";
+          warn.textContent = `پس از تازه‌سازی صفحه، لطفاً فایل «${meta.filename}» را مجدداً انتخاب کنید (فایل‌ها در یک درخواست همراه کل فرم ارسال می‌شوند).`;
+          statusEl.appendChild(warn);
+        } else if (allowedExts.length > 0) {
+          const hint = document.createElement("p");
+          hint.className = "text-[12px] text-slate-400";
+          hint.textContent = `فرمت‌های مجاز: ${allowedExts.map((e) => e.replace(".", "")).join("، ")} — حداکثر حجم: ${formatBytes(maxSize)} (همراه کل فرم در یک درخواست ارسال می‌شود)`;
+          statusEl.appendChild(hint);
+        }
+      };
+
+      fileInput.addEventListener("change", () => {
+        const chosen = fileInput.files && fileInput.files[0];
+        if (!chosen) return;
+        showError("");
+
+        const dotIdx = chosen.name.lastIndexOf(".");
+        const ext = dotIdx >= 0 ? chosen.name.slice(dotIdx).toLowerCase() : "";
+        if (allowedExts.length > 0 && !allowedExts.includes(ext)) {
+          showError("فرمت فایل انتخاب‌شده مجاز نیست.");
+          fileInput.value = "";
+          return;
+        }
+        if (chosen.size > maxSize) {
+          showError(`حجم فایل نباید بیشتر از ${formatBytes(maxSize)} باشد.`);
+          fileInput.value = "";
+          return;
+        }
+
+        // Keep file in memory and attach it directly to the single final submit request (NO separate upload request!)
+        selectedFiles[key] = chosen;
+        setAnswer(field.id, {
+          pending: true,
+          filename: chosen.name,
+          size: chosen.size,
+        });
+        renderFileStatus();
+      });
+
+      renderFileStatus();
+      wrap.appendChild(fileInput);
+      wrap.appendChild(statusEl);
+      return wrap;
+    }
+
+    const input = document.createElement("input");
+    input.id = inputId;
+    input.className = "obsidian-input h-12 w-full rounded-xl px-4 text-[14px]";
+    if (field.required) input.required = true;
+
+    if (field.type === "number") {
+      input.type = "text";
+      input.inputMode = "decimal";
+      input.placeholder = uiLabels.numberPlaceholder;
+      input.classList.add("tabular-nums");
+    } else if (field.type === "email") {
+      input.type = "email";
+      input.dir = "ltr";
+      input.placeholder = uiLabels.emailPlaceholder;
+    } else if (field.type === "ID") {
+      input.type = "text";
+      input.inputMode = "text";
+      input.dir = "ltr";
+      input.placeholder = uiLabels.textPlaceholder;
+      input.classList.add("tabular-nums");
+    } else if (field.type === "date") {
+      const wrap = document.createElement("div");
+      wrap.className = "df-date-row";
+
+      input.type = "text";
+      input.readOnly = true;
+      input.autocomplete = "off";
+      input.placeholder = `${uiLabels.datePlaceholder} (برای انتخاب کلیک کنید)`;
+      input.className = "obsidian-input df-date-input h-12 rounded-xl px-4 text-[14px] tabular-nums";
+      input.value = currentVal !== undefined && currentVal !== null ? String(currentVal) : "";
+
+      const openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.className = "df-date-trigger";
+      openBtn.textContent = "انتخاب تاریخ و ساعت";
+
+      const openModal = () => {
+        openJalaliDateTimeModal(
+          input.value,
+          (formatted) => {
+            input.value = formatted;
+            setAnswer(field.id, formatted);
+            showError("");
+          },
+          () => {
+            input.value = "";
+            setAnswer(field.id, "");
+            showError("");
+          }
+        );
+      };
+
+      input.addEventListener("click", openModal);
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openModal();
+        }
+      });
+      openBtn.addEventListener("click", openModal);
+
+      wrap.appendChild(input);
+      wrap.appendChild(openBtn);
+      return wrap;
+    } else {
+      input.type = "text";
+      input.placeholder = uiLabels.textPlaceholder;
+    }
+
+    input.value = currentVal !== undefined && currentVal !== null ? String(currentVal) : "";
+    const sync = () => {
+      setAnswer(field.id, input.value);
+      showError("");
+    };
+    input.addEventListener("input", sync);
+    input.addEventListener("change", sync);
+    return input;
+  }
+
+  function renderStep() {
+    stageEl.textContent = "";
+    showError("");
+
+    if (fields.length === 0) {
+      stepIndicatorEl.textContent = "بدون فیلد";
+      progressBarEl.style.width = "0%";
+      progressTrackEl.setAttribute("aria-valuenow", "0");
+      navEl.classList.add("hidden");
+      const empty = document.createElement("p");
+      empty.className = "py-8 text-center text-[14px] text-slate-300";
+      empty.textContent = "هنوز فیلد فعالی برای این فرم ثبت نشده است.";
+      stageEl.appendChild(empty);
+      return;
+    }
+
+    navEl.classList.remove("hidden");
+    const field = fields[currentStep];
+    const total = fields.length;
+    const pct = Math.round(((currentStep + 1) / total) * 100);
+
+    stepIndicatorEl.textContent = `مرحله ${toFa(currentStep + 1)} از ${toFa(total)}`;
+    progressBarEl.style.width = `${pct}%`;
+    progressTrackEl.setAttribute("aria-valuenow", String(pct));
+
+    prevBtn.disabled = currentStep === 0 || isSubmitting;
+    nextLabelEl.textContent =
+      currentStep < total - 1
+        ? "مرحله بعد"
+        : isSubmitting
+          ? "در حال ثبت..."
+          : "ثبت نهایی پاسخ‌ها";
+
+    const header = document.createElement("div");
+    header.className = "flex flex-wrap items-center justify-between gap-2";
+
+    const label = document.createElement("label");
+    label.setAttribute("for", `df-field-${field.id}`);
+    label.className = "text-[16px] font-bold text-white sm:text-[17px]";
+    label.textContent = `${toFa(currentStep + 1)}. ${field.name}`;
+    if (field.required) {
+      const req = document.createElement("span");
+      req.className = "mr-2 text-xs font-semibold text-[#F87171]";
+      req.textContent = uiLabels.required;
+      label.appendChild(req);
+    }
+
+    const typeBadge = document.createElement("span");
+    typeBadge.className = "rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-0.5 text-[11px] text-[#D5BC91]";
+    typeBadge.textContent = field.type_label || field.type;
+
+    header.appendChild(label);
+    header.appendChild(typeBadge);
+    stageEl.appendChild(header);
+
+    if (field.description) {
+      const desc = document.createElement("div");
+      desc.className = "ck-content text-[13.5px] leading-[1.85] text-slate-300 overflow-hidden";
+      desc.innerHTML = field.description;
+      stageEl.appendChild(desc);
+    }
+
+    stageEl.appendChild(renderFieldInput(field));
+
+    if (field.attachment_url) {
+      const attWrap = document.createElement("div");
+      attWrap.className = "pt-1";
+      const link = document.createElement("a");
+      link.href = field.attachment_url;
+      link.setAttribute("download", "");
+      link.className =
+        "kinetic-sheen-btn inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/[0.10] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-white/[0.12]";
+      link.textContent = uiLabels.attachmentLabel;
+      attWrap.appendChild(link);
+      stageEl.appendChild(attWrap);
+    }
+  }
+
+  async function submitForm() {
+    if (isSubmitting) return;
+
+    for (let i = 0; i < fields.length; i += 1) {
+      const err = validateStep(fields[i]);
+      if (err) {
+        currentStep = i;
+        renderStep();
+        showError(err);
+        return;
+      }
+    }
+
+    isSubmitting = true;
+    nextBtn.disabled = true;
+    prevBtn.disabled = true;
+    nextLabelEl.textContent = "در حال ثبت...";
+    showError("");
+
+    try {
+      // Single unified multipart/form-data request carrying ALL JSON answers AND all files together.
+      const fd = new FormData();
+      fd.append("form_id", String(formMeta.id));
+      const answersToSend = {};
+      Object.entries(answers).forEach(([k, v]) => {
+        if (selectedFiles[k]) return; // Binary file is appended separately below in this SAME request
+        answersToSend[k] = v;
+      });
+      fd.append("answers", JSON.stringify(answersToSend));
+      Object.entries(selectedFiles).forEach(([fid, fileObj]) => {
+        fd.append(`file_${fid}`, fileObj);
+      });
+
+      const res = await fetch(endpoints.submit, {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": getCsrfToken(),
+        },
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || !data.ok) {
+        if (data.field_errors && typeof data.field_errors === "object") {
+          const firstKey = Object.keys(data.field_errors)[0];
+          const normalizedKey = firstKey.startsWith("file_") ? firstKey.slice(5) : firstKey;
+          const targetIdx = fields.findIndex((f) => String(f.id) === String(normalizedKey));
+          if (targetIdx >= 0) {
+            currentStep = targetIdx;
+            renderStep();
+          }
+          showError(data.field_errors[firstKey] || data.error || "خطای اعتبارسنجی رخ داد.");
+        } else {
+          showError(data.error || "ثبت فرم ناموفق بود. پاسخ‌های شما حفظ شده‌اند.");
+        }
+        return;
+      }
+
+      clearAnswers();
+      formCard.classList.add("hidden");
+      successCard.classList.remove("hidden");
+      receiptCodeEl.textContent = data.submission_ref || String(formMeta.id);
+    } catch {
+      showError("ارتباط با سرور برقرار نشد. پاسخ‌ها و فایل‌های شما حفظ شده‌اند؛ لطفاً دوباره تلاش کنید.");
+    } finally {
+      isSubmitting = false;
+      nextBtn.disabled = false;
+      prevBtn.disabled = currentStep === 0;
+      nextLabelEl.textContent = currentStep < fields.length - 1 ? "مرحله بعد" : "ثبت نهایی پاسخ‌ها";
+    }
+  }
+
+  prevBtn.addEventListener("click", () => {
+    if (isSubmitting || currentStep <= 0) return;
+    currentStep -= 1;
+    renderStep();
+  });
+
+  nextBtn.addEventListener("click", () => {
+    if (isSubmitting || fields.length === 0) return;
+    const field = fields[currentStep];
+    const err = validateStep(field);
+    if (err) {
+      showError(err);
+      return;
+    }
+    if (currentStep < fields.length - 1) {
+      currentStep += 1;
+      renderStep();
+    } else {
+      submitForm();
+    }
+  });
+
+  if (restartBtn) {
+    restartBtn.addEventListener("click", () => {
+      currentStep = 0;
+      restoredNoteEl.classList.add("hidden");
+      successCard.classList.add("hidden");
+      formCard.classList.remove("hidden");
+      renderStep();
+    });
+  }
+
+  renderStep();
+})();
+</script>
+{% endblock %}
