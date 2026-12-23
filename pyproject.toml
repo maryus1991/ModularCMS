@@ -10,4 +10,6 @@ dependencies = [
     "django-nested-admin>=4.1.6",
     "django-resized>=1.0.3",
     "django-rust-templates>=0.4.3",
+    "nh3>=0.3.8",
+    "pillow>=13.0.0",
 ]

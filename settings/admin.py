@@ -166,7 +166,21 @@ class SiteAdmin(admin.ModelAdmin):
         if str(site.pk) != str(object_id):
             return HttpResponseRedirect(reverse("admin:settings_site_change", args=[site.pk]))
 
-        can_change = self.has_change_permission(request, site)
+        _required_change_perms = (
+            "settings.change_site",
+            "settings.change_sitesocialmedia",
+            "settings.change_siteheader",
+            "settings.change_sitefooter",
+            "settings.change_sitemainpage",
+            "settings.change_sitepostpages",
+            "settings.change_sitedepartmentpages",
+            "settings.change_siteformspages",
+            "settings.change_siteeventpages",
+        )
+        can_change = self.has_change_permission(request, site) and (
+            request.user.is_superuser
+            or all(request.user.has_perm(perm) for perm in _required_change_perms)
+        )
         if request.method == "POST":
             if not can_change:
                 raise PermissionDenied

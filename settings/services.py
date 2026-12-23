@@ -16,6 +16,8 @@ from django.db import transaction
 from django.templatetags.static import static
 from django.urls import NoReverseMatch, reverse
 
+from common.sanitizer import is_safe_url, sanitize_url
+
 from .cache import (
     KEY_FOOTER,
     KEY_HEADER,
@@ -59,10 +61,12 @@ PAGE_MODEL_REGISTRY = {
 
 
 def resolve_link_url(raw_value: str | None, fallback_route: str) -> str:
-    """Return custom URL if set, otherwise resolve the named route with reverse()."""
+    """Return a validated custom URL if set and safe, otherwise resolve the named route."""
     value = (raw_value or "").strip()
     if value:
-        return value
+        if is_safe_url(value, allow_relative=True, allow_mailto_tel=False):
+            return value
+        return "#"
     try:
         return reverse(fallback_route)
     except NoReverseMatch:
@@ -199,7 +203,8 @@ def _serialize_site(site: Site) -> dict:
 def _serialize_social(social: SiteSocialMedia) -> dict:
     items = []
     for idx in (1, 2, 3):
-        url = (getattr(social, f"social_media_url_{idx}", "") or "").strip()
+        raw_url = (getattr(social, f"social_media_url_{idx}", "") or "").strip()
+        url = sanitize_url(raw_url, fallback="", allow_relative=True, allow_mailto_tel=True) if raw_url else ""
         title = (getattr(social, f"social_media_title_{idx}", "") or "").strip()
         svg = (getattr(social, f"social_media_svg_{idx}", "") or "").strip()
         icon_field = getattr(social, f"social_media_icon_{idx}", None)
@@ -300,12 +305,17 @@ def _serialize_footer(footer: SiteFooter) -> dict:
             "middle_links": middle_links,
             "left_links": left_links,
             "developer_url": (
-                footer.bottom_middle_developer_message_link
-                if footer.bottom_middle_developer_message_link.startswith(("http://", "https://"))
-                else f"https://{footer.bottom_middle_developer_message_link}"
-            )
-            if footer.bottom_middle_developer_message_link
-            else "",
+                sanitize_url(
+                    footer.bottom_middle_developer_message_link
+                    if footer.bottom_middle_developer_message_link.startswith(("http://", "https://"))
+                    else f"https://{footer.bottom_middle_developer_message_link}",
+                    fallback="#",
+                    allow_relative=False,
+                    allow_mailto_tel=False,
+                )
+                if footer.bottom_middle_developer_message_link
+                else ""
+            ),
             "site": _serialize_site(footer.site),
             "social": _serialize_social(footer.social_media_links),
         }

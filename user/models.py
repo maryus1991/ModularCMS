@@ -43,10 +43,8 @@ class User(AbstractUser):
         self.save(update_fields=["is_active", "login_temp"])
 
     def increase_login_temp(self):
-        self.login_temp += 1
+        type(self).objects.filter(pk=self.pk).update(login_temp=models.F("login_temp") + 1)
+        self.refresh_from_db(fields=["login_temp"])
 
         if self.login_temp >= 3:
             self.lock_account()
-
-        self.save(update_fields=["login_temp"])
-
