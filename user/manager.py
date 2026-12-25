@@ -22,3 +22,8 @@ class CustomUserManager(UserManager):
 
     def locked_accounts(self):
         return self.filter(is_active=False, login_temp__gte=3)
+
+
+
+
+

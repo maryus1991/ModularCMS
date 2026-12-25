@@ -77,12 +77,21 @@ class UserAdmin(
     def full_name(self, obj):
         return obj.get_full_name() or "-"
 
-    @admin.action(description="باز کردن قفل حساب‌های انتخاب‌شده")
+    @admin.action(
+        description="باز کردن قفل حساب‌های انتخاب‌شده",
+        permissions=["change"],
+    )
     def unlock_selected_accounts(self, request, queryset):
-        updated = queryset.update(is_active=True, login_temp=0)
+        target_qs = queryset if request.user.is_superuser else queryset.filter(is_superuser=False)
+        updated = target_qs.update(is_active=True, login_temp=0)
         self.message_user(request, f"قفل {updated} حساب کاربری باز شد.")
 
-    @admin.action(description="قفل کردن حساب‌های انتخاب‌شده")
+    @admin.action(
+        description="قفل کردن حساب‌های انتخاب‌شده",
+        permissions=["change"],
+    )
     def lock_selected_accounts(self, request, queryset):
-        updated = queryset.update(is_active=False)
+        target_qs = queryset if request.user.is_superuser else queryset.filter(is_superuser=False)
+        target_qs = target_qs.exclude(pk=request.user.pk)
+        updated = target_qs.update(is_active=False)
         self.message_user(request, f"{updated} حساب کاربری قفل شد.")
