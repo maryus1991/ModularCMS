@@ -35,18 +35,80 @@ class EventListView(SitePageSettingsMixin, BaseTemplateView, ListView):
 
 
 class EventDetailView(SitePageSettingsMixin, BaseTemplateView, DetailView):
-    """Return an active event with all template-used relations prefetched."""
+    """Return an active event with strictly scoped prefetches and zero N+1 queries."""
 
     page_settings_key = "event"
     queryset = (
         Event.active.select_related("department")
+        .only(
+            "id",
+            "name",
+            "short_description",
+            "description",
+            "location",
+            "start_date",
+            "presenter",
+            "logo",
+            "department_id",
+            "department__id",
+            "department__name",
+        )
         .prefetch_related(
-            Prefetch("comments", queryset=EventComment.active.all()),
-            Prefetch("gallery", queryset=EventGallery.active.all()),
-            Prefetch("notifications", queryset=EventNotification.active.all()),
-            Prefetch("forms", queryset=Form.active.only("id", "name", "short_description", "complication_time", "event_id")),
-            Prefetch("department__goals", queryset=EventGoals.active.all()),
-            Prefetch("department__modules", queryset=EventModules.active.all()),
+            Prefetch(
+                "comments",
+                queryset=EventComment.active.only(
+                    "id",
+                    "name",
+                    "text",
+                    "person",
+                    "person_title",
+                    "event_id",
+                ),
+            ),
+            Prefetch(
+                "gallery",
+                queryset=EventGallery.active.only(
+                    "id",
+                    "image",
+                    "event_id",
+                ),
+            ),
+            Prefetch(
+                "notifications",
+                queryset=EventNotification.active.only(
+                    "id",
+                    "name",
+                    "text",
+                    "importance",
+                    "event_id",
+                ),
+            ),
+            Prefetch(
+                "forms",
+                queryset=Form.active.only(
+                    "id",
+                    "name",
+                    "event_id",
+                ),
+            ),
+            Prefetch(
+                "department__goals",
+                queryset=EventGoals.active.only(
+                    "id",
+                    "name",
+                    "short_description",
+                    "department_id",
+                ),
+            ),
+            Prefetch(
+                "department__modules",
+                queryset=EventModules.active.only(
+                    "id",
+                    "title",
+                    "description",
+                    "department_id",
+                ),
+            ),
         )
     )
     context_object_name = "items"
