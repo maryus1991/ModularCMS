@@ -1,5 +1,5 @@
 {% extends "Base/base.html" %}
-{% load jalali_filters %}
+{% load jalali_filters sanitize_filters %}
 {% block title %}{{ items.name }} | {{ page_settings.detail_seo_middle }} | {{ page_settings.detail_seo_suffix }}{% endblock %}
 {% block meta_description %}{{ items.short_description }}{% endblock %}
 {% block data_page %}course{% endblock %}
@@ -54,7 +54,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-3 pt-1">
             {% with first_form=items.forms.all|first %}
-              {% if first_form and first_form.is_active and not first_form.is_deleted %}
+              {% if first_form %}
               <a class="kinetic-sheen-btn group inline-flex h-11 items-center gap-2 rounded-xl bg-[linear-gradient(135deg,#3B3B85_0%,#236535_100%)] px-6 text-xs font-bold text-white shadow-[0_14px_34px_-14px_rgba(35,101,53,0.65)] transition-transform hover:-translate-y-0.5 sm:text-sm" href="{% url 'form:detail' first_form.pk %}">
                 <span>{{ page_settings.detail_register_cta_label }}</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-4 w-4" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
@@ -116,7 +116,7 @@
       <div class="space-y-6 lg:col-span-7">
         <div class="liquid-glass-card rounded-2xl p-5 sm:p-7">
           <h2 class="text-lg font-extrabold text-white sm:text-xl">{{ page_settings.about_heading }}</h2>
-          <div class="ck-content mt-3 space-y-4 text-sm leading-[1.95] text-slate-300 sm:text-[15px] overflow-hidden">{{ items.description|safe }}</div>
+          <div class="ck-content mt-3 space-y-4 text-sm leading-[1.95] text-slate-300 sm:text-[15px] overflow-hidden">{{ items.description|sanitize_html }}</div>
         </div>
         {% if items.department %}
         {% with rows=items.department.goals.all %}
@@ -125,7 +125,6 @@
           <h2 class="text-lg font-extrabold text-white sm:text-xl">{{ page_settings.goals_heading }}</h2>
           <ul class="mt-4 space-y-3">
             {% for g in rows %}
-              {% if g.is_active and not g.is_deleted %}
               <li class="flex items-start gap-2.5 text-sm leading-[1.85] text-slate-200" data-block="course-detail-10">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check mt-1 h-4 w-4 shrink-0 text-[#34D399]" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
                 <div>
@@ -133,7 +132,6 @@
                   {% if g.short_description %}<p class="text-[13px] text-slate-300">{{ g.short_description }}</p>{% endif %}
                 </div>
               </li>
-              {% endif %}
             {% endfor %}
           </ul>
         </div>
@@ -147,9 +145,7 @@
           <h2 class="text-lg font-extrabold text-white sm:text-xl">{{ page_settings.forms_heading }}</h2>
           <div class="flex flex-wrap gap-2">
             {% for f in forms %}
-              {% if f.is_active and not f.is_deleted %}
               <a href="{% url 'form:detail' f.pk %}" class="kinetic-sheen-btn inline-flex items-center gap-2 rounded-xl bg-[linear-gradient(135deg,#3B3B85,#236535)] px-4 py-2.5 text-[13px] font-bold text-white hover:brightness-110">{{ f.name }}</a>
-              {% endif %}
             {% endfor %}
           </div>
         </div>
@@ -162,7 +158,6 @@
         <div class="space-y-3">
           {% if items.department %}
             {% for m in items.department.modules.all %}
-              {% if m.is_active and not m.is_deleted %}
               <div class="liquid-glass-card rounded-2xl p-4 transition-colors hover:border-white/25 sm:p-5" data-block="course-detail-11">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[11.5px] font-bold text-[#7C82F8] tabular-nums">{{ page_settings.module_prefix }} {{ forloop.counter|stringformat:"02d" }}</span>
@@ -170,7 +165,6 @@
                 <h3 class="mt-1.5 text-sm font-bold text-white sm:text-[15px]">{{ m.title }}</h3>
                 {% if m.description %}<p class="mt-1.5 text-xs leading-[1.8] text-slate-300 sm:text-[13px]">{{ m.description }}</p>{% endif %}
               </div>
-              {% endif %}
             {% empty %}
               <div class="liquid-glass-card rounded-2xl p-5 text-[13.5px] text-slate-400">{{ page_settings.modules_empty_text }}</div>
             {% endfor %}
@@ -183,15 +177,13 @@
 
     <div data-tab-panel="announcements" class="hidden lift-in detail-77 space-y-4">
       {% for n in items.notifications.all %}
-        {% if n.is_active and not n.is_deleted %}
         <div class="liquid-glass-card rounded-2xl p-5 sm:p-6 space-y-2 {% if n.importance %}border-[#E1211C]/40 bg-[#E1211C]/[0.08]{% endif %}">
           <div class="flex flex-wrap items-center gap-2">
             {% if n.importance %}<span class="rounded-full border border-[#E1211C]/40 bg-[#E1211C]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#FCA5A5]">{{ page_settings.important_badge }}</span>{% endif %}
             <h3 class="text-[15.5px] font-bold text-white">{{ n.name }}</h3>
           </div>
-          <div class="text-[14px] leading-[1.9] text-slate-300 overflow-hidden">{{ n.text|safe }}</div>
+          <div class="text-[14px] leading-[1.9] text-slate-300 overflow-hidden">{{ n.text|sanitize_html }}</div>
         </div>
-        {% endif %}
       {% empty %}
         <div class="liquid-glass-card rounded-2xl p-8 text-center text-sm text-slate-400">{{ page_settings.notifications_empty_text }}</div>
       {% endfor %}
@@ -199,7 +191,6 @@
 
     <div data-tab-panel="stories" class="hidden lift-in detail-77 grid gap-5 md:grid-cols-2">
       {% for c in items.comments.all %}
-        {% if c.is_active and not c.is_deleted %}
         <div class="liquid-glass-card rounded-2xl p-5 sm:p-6 space-y-3">
           <h3 class="text-[15.5px] font-bold text-white">{{ c.name }}</h3>
           <p class="text-[14px] leading-[1.9] text-slate-300">{{ c.text }}</p>
@@ -208,7 +199,6 @@
             {% if c.person_title %} · {{ c.person_title }}{% endif %}
           </div>
         </div>
-        {% endif %}
       {% empty %}
         <div class="liquid-glass-card md:col-span-2 rounded-2xl p-8 text-center text-sm text-slate-400">{{ page_settings.stories_empty_text }}</div>
       {% endfor %}
@@ -216,7 +206,7 @@
 
     <div data-tab-panel="gallery" class="hidden lift-in detail-77 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {% for img in items.gallery.all %}
-        {% if img.is_active and not img.is_deleted and img.image %}
+        {% if img.image %}
         <div class="liquid-glass-card overflow-hidden rounded-2xl p-2.5">
           <img src="{{ img.image.url }}" alt="{{ items.name }}" loading="lazy" class="h-[220px] w-full rounded-xl object-contain">
         </div>

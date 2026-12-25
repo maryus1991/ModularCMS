@@ -1,5 +1,5 @@
 {% extends "Base/base.html" %}
-{% load jalali_filters %}
+{% load jalali_filters sanitize_filters %}
 {% block title %}{{ items.name }} | {{ page_settings.detail_seo_middle }} | {{ page_settings.detail_seo_suffix }}{% endblock %}
 {% block meta_description %}{{ items.short_description }}{% endblock %}
 {% block data_page %}deputy{% endblock %}
@@ -113,14 +113,13 @@
     <div data-tab-panel="about" class="lift-in detail-75 grid gap-10 lg:grid-cols-12" data-key="about" data-block="deputy-detail-6">
       <div class="lg:col-span-7 space-y-6">
         <h2 class="text-[1.45rem] font-extrabold text-white">{{ page_settings.about_heading }}</h2>
-        <div class="space-y-4 text-[15.5px] leading-[1.95] text-slate-300 overflow-hidden ck-content">{{ items.description|safe }}</div>
+        <div class="space-y-4 text-[15.5px] leading-[1.95] text-slate-300 overflow-hidden ck-content">{{ items.description|sanitize_html }}</div>
         {% with objectives=items.core_objective.all %}
         {% if objectives %}
         <div class="pt-2">
           <h3 class="text-[1.1rem] font-bold text-white">{{ page_settings.objectives_heading }}</h3>
           <ul class="mt-4 divide-y divide-white/10 border-y border-white/10">
             {% for obj in objectives %}
-              {% if obj.is_active and not obj.is_deleted %}
               <li class="flex items-start gap-3 py-4 text-[14.5px] leading-[1.85] text-slate-200" data-block="deputy-detail-4">
                 <span class="mt-0.5 text-[12px] font-bold text-[#D5BC91] tabular-nums">{{ forloop.counter|stringformat:"02d" }}</span>
                 <div class="space-y-1">
@@ -128,7 +127,6 @@
                   {% if obj.description %}<p class="text-[13.5px] text-slate-300">{{ obj.description }}</p>{% endif %}
                 </div>
               </li>
-              {% endif %}
             {% endfor %}
           </ul>
         </div>
@@ -140,12 +138,10 @@
           <h2 class="text-[1.25rem] font-extrabold text-white">{{ page_settings.groups_heading }}</h2>
           <div class="space-y-3">
             {% for wg in items.specialized_working_group.all %}
-              {% if wg.is_active and not wg.is_deleted %}
               <div class="liquid-glass-card rounded-2xl p-5 transition-colors hover:border-white/25 hover:bg-white/[0.07]" data-block="deputy-detail-5">
                 <div class="text-[15px] font-bold text-white">{{ wg.name }}</div>
                 <p class="mt-1.5 text-[13.5px] leading-[1.8] text-slate-300">{{ wg.short_description }}</p>
               </div>
-              {% endif %}
             {% empty %}
               <div class="liquid-glass-card rounded-2xl p-5 text-[13.5px] text-slate-400">{{ page_settings.groups_empty_text }}</div>
             {% endfor %}
@@ -157,9 +153,7 @@
           <h3 class="text-[1.1rem] font-bold text-white">{{ page_settings.children_heading }}</h3>
           <div class="flex flex-wrap gap-2">
             {% for child in children %}
-              {% if child.is_active and not child.is_deleted %}
               <a href="{% url 'department:detail' child.pk %}" class="rounded-xl border border-white/12 bg-white/[0.05] px-4 py-2 text-[13px] font-semibold text-slate-300 transition-colors hover:border-white/30 hover:text-white">{{ child.name }}</a>
-              {% endif %}
             {% endfor %}
           </div>
         </div>
@@ -171,7 +165,6 @@
     <div data-tab-panel="courses" class="hidden lift-in detail-75">
       <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {% for ev in items.events.all %}
-          {% if ev.is_active and not ev.is_deleted %}
           <article class="liquid-glass-card border-beam-card flex flex-col rounded-2xl p-5 transition-all hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.07] sm:p-6">
             <h3 class="text-[16.5px] font-bold text-white"><a href="{% url 'event:detail' ev.pk %}" class="hover:text-[#57D9E4] transition-colors">{{ ev.name }}</a></h3>
             <p class="mt-2 line-clamp-2 text-[13px] leading-[1.8] text-slate-300">{{ ev.short_description }}</p>
@@ -186,7 +179,6 @@
               </a>
             </div>
           </article>
-          {% endif %}
         {% empty %}
           <div class="liquid-glass-card md:col-span-2 lg:col-span-3 rounded-2xl p-8 text-center text-sm text-slate-400">{{ page_settings.events_empty_text }}</div>
         {% endfor %}
@@ -195,8 +187,7 @@
 
     <div data-tab-panel="news" class="hidden lift-in detail-75">
       <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {% for post in posts.all %}
-          {% if post.is_active and not post.is_deleted %}
+        {% for post in posts %}
           <article class="liquid-glass-card border-beam-card flex flex-col rounded-2xl p-5 transition-all hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.07]">
             <div class="flex items-center gap-2 text-[11.5px] text-slate-400">
               <span class="font-semibold text-[#D5BC91]">{{ post.category.name }}</span>
@@ -212,7 +203,6 @@
               </a>
             </div>
           </article>
-          {% endif %}
         {% empty %}
           <div class="liquid-glass-card md:col-span-2 lg:col-span-3 rounded-2xl p-8 text-center text-sm text-slate-400">{{ page_settings.posts_empty_text }}</div>
         {% endfor %}

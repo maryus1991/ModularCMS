@@ -1,5 +1,5 @@
 {% extends "Base/base.html" %}
-{% load static jalali_filters %}
+{% load static jalali_filters sanitize_filters %}
 {% block title %}{{ items.seo_title|default:items.name }} | {{ page_settings.detail_seo_suffix }}{% endblock %}
 {% block meta_description %}{{ items.seo_description|default:items.short_description }}{% endblock %}
 {% block og_title %}{{ items.seo_title|default:items.name }}{% endblock %}
@@ -261,7 +261,7 @@
   <div class="mx-auto max-w-[960px] px-4 py-10 sm:px-6 lg:px-8 space-y-6">
     {% if items.description %}
     <div class="liquid-glass-card rounded-3xl p-6 sm:p-8">
-      <div class="ck-content space-y-4 text-[15px] leading-[1.95] text-slate-300 overflow-hidden">{{ items.description|safe }}</div>
+      <div class="ck-content space-y-4 text-[15px] leading-[1.95] text-slate-300 overflow-hidden">{{ items.description|sanitize_html }}</div>
     </div>
     {% endif %}
 

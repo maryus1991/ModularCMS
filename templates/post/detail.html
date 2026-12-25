@@ -1,5 +1,5 @@
 {% extends "Base/base.html" %}
-{% load jalali_filters %}
+{% load jalali_filters sanitize_filters %}
 {% block title %}{{ items.seo_title|default:items.name }} | {{ page_settings.detail_seo_suffix }}{% endblock %}
 {% block meta_description %}{{ items.seo_description|default:items.short_description }}{% endblock %}
 {% block og_title %}{{ items.seo_title|default:items.name }}{% endblock %}
@@ -56,7 +56,7 @@
     {% endif %}
 
     <div class="liquid-glass-card rounded-3xl p-6 sm:p-10">
-      <div class="ck-content mx-auto max-w-[66ch] space-y-5 text-[15.5px] leading-[2.05] text-slate-200 overflow-hidden">{{ items.description|safe }}</div>
+      <div class="ck-content mx-auto max-w-[66ch] space-y-5 text-[15.5px] leading-[2.05] text-slate-200 overflow-hidden">{{ items.description|sanitize_html }}</div>
     </div>
 
     {% if items.link or items.file %}
@@ -68,7 +68,7 @@
           <div class="text-[15px] font-bold text-white">{{ items.link_name|default:page_settings.detail_related_link_default_title }}</div>
           {% if items.link_description %}<p class="text-[13px] leading-[1.8] text-slate-300">{{ items.link_description }}</p>{% endif %}
         </div>
-        <a href="{{ items.link }}" target="_blank" rel="noopener noreferrer" class="kinetic-sheen-btn inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#236535] px-5 text-[13px] font-bold text-white transition-colors hover:bg-[#2d8244]">
+        <a href="{{ items.link|safe_url }}" target="_blank" rel="noopener noreferrer" class="kinetic-sheen-btn inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#236535] px-5 text-[13px] font-bold text-white transition-colors hover:bg-[#2d8244]">
           <span>{{ items.link_name|default:page_settings.detail_related_link_default_cta }}</span>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
         </a>
