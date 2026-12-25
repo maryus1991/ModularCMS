@@ -43,7 +43,6 @@ class MainView(SitePageSettingsMixin, BaseTemplateView, TemplateView):
             cached_html = get_cached(KEY_HOME_PAGE_HTML)
             if cached_html is not None:
                 response = HttpResponse(cached_html, content_type="text/html; charset=utf-8")
-                response["X-Page-Cache"] = "HIT"
                 return response
 
         response = super().get(request, *args, **kwargs)
@@ -54,7 +53,6 @@ class MainView(SitePageSettingsMixin, BaseTemplateView, TemplateView):
                 response.content.decode("utf-8"),
                 timeout=HOME_PAGE_CACHE_TIMEOUT,
             )
-            response["X-Page-Cache"] = "MISS"
         return response
 
     def get_context_data(self, **kwargs):

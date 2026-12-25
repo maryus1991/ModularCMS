@@ -306,9 +306,10 @@ def _serialize_footer(footer: SiteFooter) -> dict:
             "left_links": left_links,
             "developer_url": (
                 sanitize_url(
-                    footer.bottom_middle_developer_message_link
-                    if footer.bottom_middle_developer_message_link.startswith(("http://", "https://"))
-                    else f"https://{footer.bottom_middle_developer_message_link}",
+                    footer.bottom_middle_developer_message_link.strip()
+                    if "://" in footer.bottom_middle_developer_message_link
+                    or footer.bottom_middle_developer_message_link.strip().lower().startswith(("javascript:", "vbscript:", "data:"))
+                    else f"https://{footer.bottom_middle_developer_message_link.strip()}",
                     fallback="#",
                     allow_relative=False,
                     allow_mailto_tel=False,

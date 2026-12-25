@@ -6,8 +6,8 @@ from django.dispatch import receiver
 
 from department.models import Department
 from event.models import Event
-from form.models import Form
-from post.models import Post
+from form.models import Form, FormCategory
+from post.models import Post, PostCategory
 
 from .cache import (
     invalidate_footer_cache,
@@ -89,5 +89,7 @@ def _clear_home_on_department_change(sender, **kwargs):
 @receiver([post_save, post_delete], sender=Post)
 @receiver([post_save, post_delete], sender=Event)
 @receiver([post_save, post_delete], sender=Form)
+@receiver([post_save, post_delete], sender=PostCategory)
+@receiver([post_save, post_delete], sender=FormCategory)
 def _clear_home_on_content_change(sender, **kwargs):
     _on_commit(invalidate_home_output_cache, include_nav_departments=False)

@@ -19,6 +19,8 @@ from .forms import (
     SiteSettingsForm,
     SiteSocialMediaForm,
 )
+from common.sanitizer import sanitize_url
+
 from .models import Site
 from .services import get_all_singleton_instances, get_site_instance
 
@@ -234,7 +236,14 @@ class SiteAdmin(admin.ModelAdmin):
             "can_change": can_change,
             "media": combined_media,
             "developer_message": instances["footer"].bottom_middle_developer_message,
-            "developer_link": instances["footer"].bottom_middle_developer_message_link,
+            "developer_link": sanitize_url(
+                instances["footer"].bottom_middle_developer_message_link,
+                fallback="#",
+                allow_relative=False,
+                allow_mailto_tel=False,
+            )
+            if instances["footer"].bottom_middle_developer_message_link
+            else "",
         }
         if extra_context:
             context.update(extra_context)
