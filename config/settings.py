@@ -36,6 +36,39 @@ def _env_list(name: str, default: list[str]) -> list[str]:
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
+def _load_or_create_dev_secret_key(path: Path) -> str:
+    """Persist a random dev SECRET_KEY so restarts/reloads do not invalidate sessions."""
+    try:
+        existing = path.read_text(encoding="utf-8").strip()
+        if existing:
+            return existing
+    except OSError:
+        pass
+
+    key = f"dev-{secrets.token_urlsafe(48)}"
+    tmp_path = path.with_name(f"{path.name}.{os.getpid()}.{secrets.token_hex(4)}.tmp")
+    try:
+        fd = os.open(tmp_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(key)
+            fh.flush()
+        try:
+            os.link(tmp_path, path)
+            return key
+        except FileExistsError:
+            existing = path.read_text(encoding="utf-8").strip()
+            if existing:
+                return existing
+    except OSError:
+        pass
+    finally:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+    return key
+
+
 # SECURITY WARNING: don't run with debug turned on in production!
 # Defaults to True only when DJANGO_DEBUG is unset so local development keeps working;
 # set DJANGO_DEBUG=False and provide DJANGO_SECRET_KEY in production.
@@ -46,7 +79,7 @@ SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "").strip()
 if not SECRET_KEY:
     if not DEBUG:
         raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set when DEBUG is False.")
-    SECRET_KEY = f"dev-ephemeral-{secrets.token_urlsafe(48)}"
+    SECRET_KEY = _load_or_create_dev_secret_key(BASE_DIR / ".dev_secret_key")
 elif not DEBUG and SECRET_KEY.startswith("django-insecure-"):
     raise ImproperlyConfigured("DJANGO_SECRET_KEY must not use an insecure placeholder in production.")
 
@@ -219,6 +252,9 @@ if not DEBUG: STATIC_ROOT = os.path.join(BASE_DIR, 'static')
 else: STATICFILES_DIRS = [ BASE_DIR / "static" ]
 
 # Security headers, cookies, and CSP
+SESSION_COOKIE_AGE = 60 * 60 * 12  # 24 hours
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+SESSION_SAVE_EVERY_REQUEST = False
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
@@ -472,14 +508,18 @@ _MODULAR_CMS_CKEDITOR_CONFIG = {
                 "alignRight",
                 "alignCenter",
                 "alignLeft",
+                "alignBlockLeft",
+                "alignBlockRight",
             ],
         },
+        # Use "" instead of None for resizeImage:original because django-ckeditor-5 0.2.20's
+        # JSON.parse reviver calls value.toString() and crashes on null before creating the editor.
         "resizeOptions": [
-            {"name": "resizeImage:original", "label": "اصلی", "value": None},
-            {"name": "resizeImage:25", "label": "۲۵٪", "value": "25"},
-            {"name": "resizeImage:50", "label": "۵۰٪", "value": "50"},
-            {"name": "resizeImage:75", "label": "۷۵٪", "value": "75"},
-            {"name": "resizeImage:100", "label": "۱۰۰٪", "value": "100"},
+            {"name": "resizeImage:original", "label": "اصلی", "value": "", "icon": "original"},
+            {"name": "resizeImage:25", "label": "۲۵٪", "value": "25", "icon": "small"},
+            {"name": "resizeImage:50", "label": "۵۰٪", "value": "50", "icon": "medium"},
+            {"name": "resizeImage:75", "label": "۷۵٪", "value": "75", "icon": "large"},
+            {"name": "resizeImage:100", "label": "۱۰۰٪", "value": "100", "icon": "large"},
         ],
     },
     "table": {

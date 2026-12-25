@@ -1,6 +1,9 @@
+from django.conf import settings
 from django.contrib.admin import site as admin_site
 from django.contrib.auth.models import Permission
+from django.contrib.sessions.models import Session
 from django.test import RequestFactory, TestCase
+from django.utils import timezone
 
 from .admin import UserAdmin
 from .models import User
@@ -74,3 +77,37 @@ class UserSecurityTests(TestCase):
         ma.lock_selected_accounts(req, User.objects.filter(pk=self.superuser.pk))
         self.superuser.refresh_from_db()
         self.assertTrue(self.superuser.is_active)
+
+    def test_session_expires_at_24_hours_and_persists_across_requests(self):
+        self.assertEqual(settings.SESSION_COOKIE_AGE, 60 * 60 * 24)
+        self.assertFalse(settings.SESSION_EXPIRE_AT_BROWSER_CLOSE)
+        self.assertFalse(settings.SESSION_SAVE_EVERY_REQUEST)
+
+        self.assertTrue(
+            self.client.login(username="root_admin", password="StrongPassword123!")
+        )
+        session_key = self.client.cookies[settings.SESSION_COOKIE_NAME].value
+        stored = Session.objects.get(session_key=session_key)
+        remaining = (stored.expire_date - timezone.now()).total_seconds()
+        self.assertGreater(remaining, 23 * 3600)
+        self.assertLessEqual(remaining, 24 * 3600 + 60)
+
+        # Repeated refreshes stay authenticated without re-login.
+        for _ in range(2):
+            resp = self.client.get("/admin/")
+            self.assertEqual(resp.status_code, 200)
+            self.assertEqual(resp.wsgi_request.user, self.superuser)
+
+    def test_dev_secret_key_helper_persists_across_calls(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        from config.settings import _load_or_create_dev_secret_key
+
+        with TemporaryDirectory() as tmp:
+            key_path = Path(tmp) / ".dev_secret_key"
+            first = _load_or_create_dev_secret_key(key_path)
+            second = _load_or_create_dev_secret_key(key_path)
+            self.assertEqual(first, second)
+            self.assertTrue(first.startswith("dev-"))
+            self.assertEqual(key_path.stat().st_mode & 0o777, 0o600)
