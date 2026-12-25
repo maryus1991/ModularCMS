@@ -240,7 +240,7 @@ def _serialize_header(header: SiteHeader) -> dict:
             "resolved_link_3_url": resolve_link_url(header.link_3_url, "department:list"),
             "resolved_link_4_url": resolve_link_url(header.link_4_url, "event:list"),
             "resolved_link_5_url": resolve_link_url(header.link_5_url, "form:list"),
-            "resolved_link_login_url": resolve_link_url(header.link_login_url, "admin:index"),
+            "resolved_link_login_url": resolve_link_url(header.link_login_url, "user:login"),
             "site": _serialize_site(header.site),
             "social": _serialize_social(header.social_media_links),
         }

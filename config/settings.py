@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 import secrets
 from pathlib import Path
-
+from django.urls import reverse_lazy
 from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -130,8 +130,10 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'config.urls'
+LOGIN_REDIRECT_URL = reverse_lazy("admin:index")
 
-# FORM_RENDERER = "django_rust_templates.forms.RustFormRenderer"
+
+FORM_RENDERER = "django_rust_templates.forms.RustFormRenderer"
 TEMPLATES = [
     {
         "NAME": "rust",

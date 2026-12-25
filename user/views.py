@@ -1,3 +1,9 @@
-from django.shortcuts import render
+from settings.mixins import SitePageSettingsMixin
+from django.contrib.auth.views import LoginView
 
-# Create your views here.
+
+class UserLoginView(SitePageSettingsMixin, LoginView):
+    template_name = 'admin-panel/admin-login.html'
+    redirect_authenticated_user = True
+
+
