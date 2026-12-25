@@ -12,14 +12,17 @@ import json
 import math
 import os
 import re
+import zipfile
 from typing import Any
 
 from django import forms
 from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import validate_email
+from PIL import Image, UnidentifiedImageError
 from jalali_suite.utils import normalize_digits
 
+from common.sanitizer import sanitize_html
 from common.jalali import (
     format_jalali_date,
     parse_jalali_date_input,
@@ -39,6 +42,19 @@ _ID_VALUE_RE = re.compile(r"^[A-Za-z0-9_-]{3,50}$")
 _DATA_URI_RE = re.compile(r"^data:[^;]+;base64,", re.IGNORECASE)
 _TEXT_MAX_LENGTH = 500
 _TEXTAREA_MAX_LENGTH = 10000
+_MAX_CHECKBOX_ITEMS = 50
+_MAX_ZIP_ENTRIES = 200
+_MAX_ZIP_UNCOMPRESSED_BYTES = 25 * 1024 * 1024  # 25 MB
+_FORBIDDEN_ARCHIVE_EXTS = frozenset({
+    ".exe", ".dll", ".bat", ".cmd", ".ps1", ".sh", ".php", ".phtml",
+    ".py", ".js", ".jsp", ".asp", ".aspx", ".html", ".htm", ".svg",
+})
+_IMAGE_EXT_TO_FORMAT = {
+    ".png": "PNG",
+    ".jpg": "JPEG",
+    ".jpeg": "JPEG",
+    ".webp": "WEBP",
+}
 
 
 class JalaliDynamicDateField(forms.CharField):
@@ -140,7 +156,9 @@ def dynamic_field_generator(rows: list[dict[str, Any]]) -> dict[str, Any] | None
         "slug": first["slug"],
         "tag": first["tag"] or "",
         "short_description": first["short_description"] or "",
-        "description": first["description"] or "",
+        "description": sanitize_html(first["description"] or ""),
+        "_published_at": first.get("published_at"),
+        "_finished_at": first.get("finished_at"),
         "complication_time": first["complication_time"] or 0,
         "published_at_fa": format_jalali_date(first.get("published_at")),
         "published_at_iso": to_gregorian_iso(first.get("published_at")),
@@ -190,7 +208,7 @@ def dynamic_field_generator(rows: list[dict[str, Any]]) -> dict[str, Any] | None
                 "name": row.get("active_field__name") or "",
                 "type": field_type,
                 "type_label": FIELD_TYPE_LABELS.get(field_type, field_type),
-                "description": row.get("active_field__description") or "",
+                "description": sanitize_html(row.get("active_field__description") or ""),
                 "required": bool(row.get("active_field__required")),
                 "sort_number": row.get("active_field__sort_number") or 0,
                 "attachment_url": _media_url(attachment_path) if attachment_path else "",
@@ -263,7 +281,84 @@ def validate_uploaded_file(uploaded_file) -> tuple[str | None, str | None]:
         max_mb = MAX_UPLOAD_SIZE_BYTES // (1024 * 1024)
         return None, f"حجم فایل نباید بیشتر از {max_mb} مگابایت باشد."
 
+    content_error = _validate_uploaded_file_content(uploaded_file, ext)
+    if content_error:
+        return None, content_error
+
     return safe_name, None
+
+
+def _validate_uploaded_file_content(uploaded_file, ext: str) -> str | None:
+    """Verify actual file bytes match the declared extension without trusting Content-Type."""
+    pos = None
+    try:
+        pos = uploaded_file.tell()
+    except (AttributeError, OSError):
+        pos = None
+
+    try:
+        uploaded_file.seek(0)
+        header = uploaded_file.read(16) or b""
+        if ext in _IMAGE_EXT_TO_FORMAT:
+            uploaded_file.seek(0)
+            try:
+                with Image.open(uploaded_file) as img:
+                    actual_fmt = (img.format or "").upper()
+                    img.verify()
+            except (UnidentifiedImageError, OSError, SyntaxError, Image.DecompressionBombError):
+                return "محتوای فایل تصویر معتبر نیست."
+            if actual_fmt != _IMAGE_EXT_TO_FORMAT[ext]:
+                return "محتوای واقعی تصویر با پسوند فایل مطابقت ندارد."
+        elif ext == ".pdf":
+            if not header.startswith(b"%PDF-"):
+                return "محتوای فایل PDF معتبر نیست."
+        elif ext == ".doc":
+            if not header.startswith(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"):
+                return "محتوای فایل DOC معتبر نیست."
+        elif ext in {".docx", ".zip"}:
+            if not header.startswith((b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08")):
+                return "محتوای فایل آرشیو/سند معتبر نیست."
+            uploaded_file.seek(0)
+            try:
+                with zipfile.ZipFile(uploaded_file) as zf:
+                    infos = zf.infolist()
+                    if len(infos) > _MAX_ZIP_ENTRIES:
+                        return "تعداد فایل‌های داخل آرشیو بیش از حد مجاز است."
+                    total_uncompressed = 0
+                    for info in infos:
+                        if info.flag_bits & 0x1:
+                            return "آرشیوهای رمزگذاری‌شده مجاز نیستند."
+                        total_uncompressed += info.file_size
+                        if total_uncompressed > _MAX_ZIP_UNCOMPRESSED_BYTES:
+                            return "حجم استخراج‌شده فایل آرشیو بیش از حد مجاز است."
+                        inner_name = info.filename.replace("\\", "/")
+                        if inner_name.startswith("/") or ".." in inner_name.split("/"):
+                            return "مسیر فایل داخل آرشیو نامعتبر است."
+                        if ext == ".zip":
+                            _, inner_ext = os.path.splitext(inner_name.lower())
+                            if inner_ext in _FORBIDDEN_ARCHIVE_EXTS:
+                                return "فایل آرشیو حاوی پسوند غیرمجاز است."
+                    if ext == ".docx":
+                        names = set(zf.namelist())
+                        if "[Content_Types].xml" not in names or not any(n.startswith("word/") for n in names):
+                            return "ساختار سند DOCX معتبر نیست."
+            except zipfile.BadZipFile:
+                return "فایل آرشیو/سند آسیب‌دیده یا نامعتبر است."
+        elif ext == ".txt":
+            uploaded_file.seek(0)
+            sample = uploaded_file.read(8192) or b""
+            if b"\x00" in sample:
+                return "فایل متنی نباید شامل بایت‌های باینری باشد."
+            try:
+                sample.decode("utf-8")
+            except UnicodeDecodeError:
+                return "فایل متنی باید با رمزگذاری UTF-8 معتبر باشد."
+        return None
+    finally:
+        try:
+            uploaded_file.seek(pos if pos is not None else 0)
+        except (AttributeError, OSError):
+            pass
 
 
 def _is_empty_answer(value: Any) -> bool:
@@ -478,6 +573,9 @@ def validate_dynamic_submission(
             if not isinstance(raw_val, list):
                 errors[f_key] = f"پاسخ فیلد چندانتخابی «{f_name}» باید یک لیست باشد."
                 continue
+            if len(raw_val) > _MAX_CHECKBOX_ITEMS:
+                errors[f_key] = f"تعداد گزینه‌های انتخاب‌شده برای «{f_name}» بیش از حد مجاز است."
+                continue
             labels: list[str] = []
             seen_ids: set[int] = set()
             invalid_item = False
@@ -519,7 +617,7 @@ def validate_dynamic_submission(
                     errors[f_key] = f"شناسه فایل آپلودشده برای «{f_name}» نامعتبر است."
                     continue
                 answer_id = int(raw_aid)
-                file_path = str(raw_val.get("file_path") or "").strip()
+                file_path = ""  # Must be resolved strictly from database ownership check
             elif isinstance(raw_val, int) and not isinstance(raw_val, bool):
                 answer_id = raw_val
             elif isinstance(raw_val, str) and raw_val.strip().isdigit():

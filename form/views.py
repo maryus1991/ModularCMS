@@ -13,6 +13,7 @@ from django.views.generic import ListView
 from django.views.generic.base import ContextMixin
 
 from common.path import UploadPath
+from common.ratelimit import is_rate_limited
 from common.views import BaseTemplateView
 from settings.mixins import SitePageSettingsMixin
 
@@ -25,6 +26,22 @@ from .forms import (
     validate_uploaded_file,
 )
 from .models import Form, FormAnswer, FormCategory, FormField
+
+
+_MAX_JSON_BODY_BYTES = 256 * 1024  # 256 KB
+_MAX_UPLOAD_FILES_PER_SUBMIT = 10
+_SUBMIT_RATE_LIMIT = 20
+_UPLOAD_RATE_LIMIT = 10
+
+
+def _check_form_submission_window(published_at, finished_at, now=None) -> str | None:
+    """Return an error message if a form is outside its active submission window."""
+    current = now or timezone.now()
+    if published_at is not None and current < published_at:
+        return "زمان تکمیل این فرم هنوز آغاز نشده است."
+    if finished_at is not None and current > finished_at:
+        return "مهلت تکمیل این فرم به پایان رسیده است."
+    return None
 
 
 def _fetch_form_bundle_single_query(pk: int) -> dict | None:
@@ -163,12 +180,16 @@ class FormDetailView(SitePageSettingsMixin, BaseTemplateView, ContextMixin, View
         if "multipart/form-data" in content_type or request.FILES:
             raw_form_id = request.POST.get("form_id")
             raw_answers_str = request.POST.get("answers", "{}")
+            if len(raw_answers_str) > _MAX_JSON_BODY_BYTES:
+                return None, None, "حجم پاسخ‌های ارسالی بیش از حد مجاز است."
             try:
                 raw_answers = json.loads(raw_answers_str)
             except (TypeError, json.JSONDecodeError):
                 return None, None, "ساختار JSON فیلد پاسخ‌ها نامعتبر است."
             return raw_form_id, raw_answers, None
 
+        if len(request.body or b"") > _MAX_JSON_BODY_BYTES:
+            return None, None, "حجم درخواست بیش از حد مجاز است."
         try:
             payload = json.loads((request.body or b"").decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError):
@@ -180,6 +201,12 @@ class FormDetailView(SitePageSettingsMixin, BaseTemplateView, ContextMixin, View
         return payload.get("form_id"), payload.get("answers"), None
 
     def post(self, request, pk: int, *args, **kwargs):
+        if is_rate_limited(request, scope=f"form_submit:{pk}", limit=_SUBMIT_RATE_LIMIT, window_seconds=60):
+            return JsonResponse(
+                {"ok": False, "error": "تعداد درخواست‌های شما بیش از حد مجاز است. لطفاً کمی بعد دوباره تلاش کنید."},
+                status=429,
+            )
+
         raw_form_id, raw_answers, parse_error = self._parse_request(request)
         if parse_error:
             return JsonResponse({"ok": False, "error": parse_error}, status=400)
@@ -196,6 +223,19 @@ class FormDetailView(SitePageSettingsMixin, BaseTemplateView, ContextMixin, View
             return JsonResponse(
                 {"ok": False, "error": "فرم موردنظر یافت نشد یا غیرفعال است."},
                 status=404,
+            )
+
+        window_error = _check_form_submission_window(
+            bundle["form"].get("_published_at"),
+            bundle["form"].get("_finished_at"),
+        )
+        if window_error:
+            return JsonResponse({"ok": False, "error": window_error}, status=403)
+
+        if len(request.FILES) > _MAX_UPLOAD_FILES_PER_SUBMIT:
+            return JsonResponse(
+                {"ok": False, "error": "تعداد فایل‌های ارسالی بیش از حد مجاز است."},
+                status=400,
             )
 
         fields_by_id = {f["id"]: f for f in bundle["fields"]}
@@ -255,6 +295,45 @@ class FormDetailView(SitePageSettingsMixin, BaseTemplateView, ContextMixin, View
                 status=400,
             )
 
+        # Verify any legacy pre-uploaded file answer_id belongs strictly to this form & field.
+        file_ref_ids = {
+            fid: item["file_answer_id"]
+            for fid, item in cleaned_map.items()
+            if item.get("file_answer_id") is not None
+        }
+        if file_ref_ids:
+            existing_rows = {
+                row["id"]: row
+                for row in FormAnswer.active.filter(
+                    id__in=file_ref_ids.values(),
+                    field_id__in=file_ref_ids.keys(),
+                    field__form_id=pk,
+                    field__field_type="file",
+                    json__field_type="file",
+                    json__status="uploaded",
+                ).values("id", "field_id", "file")
+            }
+            ref_errors: dict[str, str] = {}
+            for fid, aid in file_ref_ids.items():
+                row = existing_rows.get(aid)
+                if row is None or row["field_id"] != fid or not row["file"]:
+                    ref_errors[str(fid)] = "فایل پیوست‌شده یافت نشد یا متعلق به این فرم و فیلد نیست."
+                else:
+                    cleaned_map[fid]["value"] = {
+                        "answer_id": row["id"],
+                        "file_path": row["file"],
+                    }
+                    cleaned_map[fid]["description"] = row["file"]
+            if ref_errors:
+                return JsonResponse(
+                    {
+                        "ok": False,
+                        "error": "لطفاً فایل‌های پیوست را بررسی کنید.",
+                        "field_errors": ref_errors,
+                    },
+                    status=400,
+                )
+
         submission_ref = f"form-{pk}-{uuid.uuid4().hex[:12]}"
         submitted_at = timezone.now().isoformat()
 
@@ -268,52 +347,63 @@ class FormDetailView(SitePageSettingsMixin, BaseTemplateView, ContextMixin, View
         # are saved via default_storage with the exact same UploadPath("form/answers/")
         # and 0 extra SQL queries.
         upload_path_builder = UploadPath("form/answers/")
+        saved_paths: list[str] = []
         primary_file_tuple = None
         ordered_file_items = list(uploaded_files.items())
-        if ordered_file_items:
-            first_fid, (first_file, first_safe_name) = ordered_file_items[0]
-            primary_file_tuple = (first_fid, first_file, first_safe_name)
-            for extra_fid, (extra_file, extra_safe_name) in ordered_file_items[1:]:
-                target_path = upload_path_builder(None, extra_safe_name)
-                saved_path = default_storage.save(target_path, extra_file)
-                full_answers_json[str(extra_fid)] = {
-                    "filename": extra_safe_name,
+        try:
+            if ordered_file_items:
+                first_fid, (first_file, first_safe_name) = ordered_file_items[0]
+                primary_file_tuple = (first_fid, first_file, first_safe_name)
+                for extra_fid, (extra_file, extra_safe_name) in ordered_file_items[1:]:
+                    target_path = upload_path_builder(None, extra_safe_name)
+                    saved_path = default_storage.save(target_path, extra_file)
+                    saved_paths.append(saved_path)
+                    full_answers_json[str(extra_fid)] = {
+                        "filename": extra_safe_name,
+                        "file_path": saved_path,
+                        "file_url": default_storage.url(saved_path),
+                        "size": extra_file.size,
+                    }
+
+            anchor_field_id = bundle["fields"][0]["id"]
+            submission = FormAnswer(
+                field_id=anchor_field_id,
+                json={
+                    "form_id": pk,
+                    "submission_ref": submission_ref,
+                    "submitted_at": submitted_at,
+                    "answers": full_answers_json,
+                },
+                description=f"پاسخ کامل فرم «{bundle['form']['name']}» ({submission_ref})",
+                is_active=True,
+                is_deleted=False,
+                sort_number=0,
+            )
+
+            if primary_file_tuple is not None:
+                first_fid, first_file, first_safe_name = primary_file_tuple
+                # Save primary file path before INSERT so everything commits in ONE single SQL INSERT
+                target_path = upload_path_builder(submission, first_safe_name)
+                saved_path = default_storage.save(target_path, first_file)
+                saved_paths.append(saved_path)
+                submission.file.name = saved_path
+                full_answers_json[str(first_fid)] = {
+                    "filename": first_safe_name,
                     "file_path": saved_path,
                     "file_url": default_storage.url(saved_path),
-                    "size": extra_file.size,
+                    "size": first_file.size,
                 }
+                submission.json["answers"] = full_answers_json
 
-        anchor_field_id = bundle["fields"][0]["id"]
-        submission = FormAnswer(
-            field_id=anchor_field_id,
-            json={
-                "form_id": pk,
-                "submission_ref": submission_ref,
-                "submitted_at": submitted_at,
-                "answers": full_answers_json,
-            },
-            description=f"پاسخ کامل فرم «{bundle['form']['name']}» ({submission_ref})",
-            is_active=True,
-            is_deleted=False,
-            sort_number=0,
-        )
-
-        if primary_file_tuple is not None:
-            first_fid, first_file, first_safe_name = primary_file_tuple
-            # Save primary file path before INSERT so everything commits in ONE single SQL INSERT
-            target_path = upload_path_builder(submission, first_safe_name)
-            saved_path = default_storage.save(target_path, first_file)
-            submission.file.name = saved_path
-            full_answers_json[str(first_fid)] = {
-                "filename": first_safe_name,
-                "file_path": saved_path,
-                "file_url": default_storage.url(saved_path),
-                "size": first_file.size,
-            }
-            submission.json["answers"] = full_answers_json
-
-        with transaction.atomic():
-            submission.save()
+            with transaction.atomic():
+                submission.save()
+        except Exception:
+            for orphan_path in saved_paths:
+                try:
+                    default_storage.delete(orphan_path)
+                except OSError:
+                    pass
+            raise
 
         return JsonResponse(
             {
@@ -332,6 +422,12 @@ class FormFileUploadView(View):
     """Legacy standalone file-upload endpoint kept for URL backwards compatibility."""
 
     def post(self, request, pk: int, *args, **kwargs):
+        if is_rate_limited(request, scope=f"form_upload:{pk}", limit=_UPLOAD_RATE_LIMIT, window_seconds=60):
+            return JsonResponse(
+                {"ok": False, "error": "تعداد درخواست‌های آپلود بیش از حد مجاز است. لطفاً کمی بعد دوباره تلاش کنید."},
+                status=429,
+            )
+
         raw_field_id = (request.POST.get("field_id") or "").strip()
         if not raw_field_id.isdigit():
             return JsonResponse(
@@ -356,7 +452,7 @@ class FormFileUploadView(View):
                 form__is_active=True,
                 form__is_deleted=False,
             )
-            .values("id", "name")
+            .values("id", "name", "form__published_at", "form__finished_at")
             .first()
         )
         if field_row is None:
@@ -364,6 +460,13 @@ class FormFileUploadView(View):
                 {"ok": False, "error": "فیلد فایل موردنظر یافت نشد یا متعلق به این فرم نیست."},
                 status=404,
             )
+
+        window_error = _check_form_submission_window(
+            field_row.get("form__published_at"),
+            field_row.get("form__finished_at"),
+        )
+        if window_error:
+            return JsonResponse({"ok": False, "error": window_error}, status=403)
 
         uploaded_file.name = safe_name
         answer = FormAnswer.objects.create(
