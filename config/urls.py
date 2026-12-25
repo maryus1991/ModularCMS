@@ -5,7 +5,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path("_nested_admin/", include("nested_admin.urls")),
-    path("admin/", admin.site.urls),
+    path(settings.ADMIN_URL, admin.site.urls),
     path("ckeditor5/", include("django_ckeditor_5.urls")),
 
     path("departments/", include("department.urls")),

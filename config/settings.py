@@ -10,7 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 import os
+import secrets
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -19,13 +22,40 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-g%usq5u7)w&0z7d(&fnsroqo9udfq^)=s_&o-yu^bbk5b(a4n%'
+def _env_bool(name: str, default: bool = False) -> bool:
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _env_list(name: str, default: list[str]) -> list[str]:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    return [item.strip() for item in raw.split(",") if item.strip()]
+
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Defaults to True only when DJANGO_DEBUG is unset so local development keeps working;
+# set DJANGO_DEBUG=False and provide DJANGO_SECRET_KEY in production.
+DEBUG = _env_bool("DJANGO_DEBUG", default=True)
 
-ALLOWED_HOSTS = []
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "").strip()
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set when DEBUG is False.")
+    SECRET_KEY = f"dev-ephemeral-{secrets.token_urlsafe(48)}"
+elif not DEBUG and SECRET_KEY.startswith("django-insecure-"):
+    raise ImproperlyConfigured("DJANGO_SECRET_KEY must not use an insecure placeholder in production.")
+
+ALLOWED_HOSTS = _env_list(
+    "DJANGO_ALLOWED_HOSTS",
+    ["localhost", "127.0.0.1"] if DEBUG else [],
+)
+CSRF_TRUSTED_ORIGINS = _env_list("DJANGO_CSRF_TRUSTED_ORIGINS", [])
+ADMIN_URL = (os.environ.get("DJANGO_ADMIN_URL", "admin/").strip("/") or "admin") + "/"
 
 
 # Application definition
@@ -62,17 +92,18 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
 
 ]
 
 ROOT_URLCONF = 'config.urls'
 
-FORM_RENDERER = "django_rust_templates.forms.RustFormRenderer"
+# FORM_RENDERER = "django_rust_templates.forms.RustFormRenderer"
 TEMPLATES = [
     {
         "NAME": "rust",
         'BACKEND': 'django_rust_templates.RustTemplates',
-        # "BACKEND": "django.template.backends.django.DjangoTemplates",
+
         'DIRS': [
             BASE_DIR / "templates",
         ],
@@ -187,13 +218,56 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 if not DEBUG: STATIC_ROOT = os.path.join(BASE_DIR, 'static')
 else: STATICFILES_DIRS = [ BASE_DIR / "static" ]
 
+# Security headers, cookies, and CSP
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
+
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = _env_bool("DJANGO_SECURE_SSL_REDIRECT", default=True)
+    SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_SECURE_HSTS_SECONDS", "31536000"))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Enforce conservative request/upload memory caps
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10 MB
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024   # 5 MB
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 200
+
+# Baseline Content-Security-Policy (Django 6.1 built-in CSP middleware)
+# Enforces safe framing/plugin/base-uri boundaries without breaking existing inline scripts/styles.
+SECURE_CSP = {
+    "default-src": ["'self'"],
+    "object-src": ["'none'"],
+    "base-uri": ["'self'"],
+    "frame-ancestors": ["'none'"],
+    "form-action": ["'self'"],
+    "img-src": ["'self'", "data:", "blob:"],
+    "font-src": ["'self'", "data:"],
+    "script-src": ["'self'", "'unsafe-inline'"],
+    "style-src": ["'self'", "'unsafe-inline'"],
+}
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 MAILERS = {
     'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        'BACKEND': os.environ.get(
+            'DJANGO_EMAIL_BACKEND',
+            'django.core.mail.backends.console.EmailBackend'
+            if DEBUG
+            else 'django.core.mail.backends.smtp.EmailBackend',
+        ),
     },
 }
 
@@ -256,7 +330,7 @@ _MODULAR_CMS_CKEDITOR_CONFIG = {
             "link", "blockQuote", "insertTable", "|",
             "imageUpload", "mediaEmbed", "codeBlock",
             "horizontalLine", "pageBreak", "specialCharacters", "|",
-            "findAndReplace", "selectAll", "showBlocks", "sourceEditing",
+            "findAndReplace", "selectAll", "showBlocks",
         ],
         "shouldNotGroupWhenFull": True,
     },
@@ -468,15 +542,11 @@ _MODULAR_CMS_CKEDITOR_CONFIG = {
         "allow": [
             {
                 "name": "div",
-                "classes": True,
-                "styles": True,
-                "attributes": True,
+                "classes": ["cms-callout", "cms-callout--info", "cms-callout--warn"],
             },
             {
                 "name": "span",
-                "classes": True,
-                "styles": True,
-                "attributes": True,
+                "classes": ["cms-marker"],
             },
         ],
     },
@@ -494,7 +564,8 @@ CKEDITOR_5_CONFIGS = {
 }
 
 CKEDITOR_5_FILE_UPLOAD_PERMISSION = "staff"
-CKEDITOR_5_MAX_FILE_SIZE = 20
+CKEDITOR_5_UPLOAD_FILE_TYPES = ["jpg", "jpeg", "png", "webp"]
+CKEDITOR_5_MAX_FILE_SIZE = 5
 CKEDITOR_5_IMAGE_CLEANUP = True
 
 
