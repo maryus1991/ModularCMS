@@ -1,0 +1,23 @@
+<div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+    <div class="min-w-0">
+        <h1 class="text-[1.35rem] font-black text-white sm:text-[1.55rem]">{{ title|default:panel_page_title }}</h1>
+        {% if subtitle or panel_page_subtitle %}
+        <p class="mt-1 text-[13px] text-slate-400">{{ subtitle|default:panel_page_subtitle }}</p>
+        {% endif %}
+    </div>
+    {% if action_url and action_label %}
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
+        {% if secondary_url and secondary_label %}
+        <a href="{{ secondary_url }}" class="mcms-btn mcms-btn-ghost">{{ secondary_label }}</a>
+        {% endif %}
+        <a href="{{ action_url }}" class="mcms-btn mcms-btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span>{{ action_label }}</span>
+        </a>
+    </div>
+    {% elif secondary_url and secondary_label %}
+    <div class="flex items-center gap-2 shrink-0">
+        <a href="{{ secondary_url }}" class="mcms-btn mcms-btn-ghost">{{ secondary_label }}</a>
+    </div>
+    {% endif %}
+</div>

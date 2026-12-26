@@ -1,0 +1,24 @@
+{% if form.errors or form.non_field_errors %}
+<div role="alert" class="rounded-2xl border border-[#F87171]/35 bg-[#E1211C]/12 p-4 text-[13px] text-[#FECACA]">
+    <div class="flex items-center gap-2 font-bold text-[#FCA5A5]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+        <span>لطفاً خطاهای زیر را بررسی و اصلاح کنید:</span>
+    </div>
+    {% if form.non_field_errors %}
+    <ul class="mt-2 list-disc pr-5 space-y-1">
+        {% for error in form.non_field_errors %}
+        <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    {% if show_field_summary %}
+    <ul class="mt-2 list-disc pr-5 space-y-1">
+        {% for field in form %}
+            {% if field.errors %}
+            <li><strong>{{ field.label }}:</strong> {{ field.errors|join:"، " }}</li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>
+{% endif %}

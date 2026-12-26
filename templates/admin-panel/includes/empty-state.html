@@ -1,0 +1,10 @@
+<div class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-6 py-12 text-center">
+    <div class="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/12 bg-white/[0.05] text-slate-400">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+    </div>
+    <h3 class="mt-4 text-[15px] font-bold text-white">{{ title|default:"موردی یافت نشد" }}</h3>
+    <p class="mt-1.5 max-w-md text-[13px] text-slate-400">{{ description|default:"هیچ رکوردی با فیلترهای انتخاب‌شده مطابقت ندارد." }}</p>
+    {% if action_url and action_label %}
+    <a href="{{ action_url }}" class="mcms-btn mcms-btn-primary mt-5">{{ action_label }}</a>
+    {% endif %}
+</div>

@@ -1,0 +1,41 @@
+{% extends "Base/base.html" %}
+{% load static %}
+
+{% block title %}{% block admin_title %}{{ panel_page_title|default:"پیشخوان مدیریت" }}{% endblock %} | {{ site_settings.brand_title|default:site_settings.name }}{% endblock %}
+{% block data_page %}{% block admin_data_page %}admin-panel{% endblock %}{% endblock %}
+{% block data_section %}admin{% endblock %}
+{% block main_class %}relative z-10 min-h-screen{% endblock %}
+
+{# Public site dock, header, and footer MUST be hidden inside Admin Base #}
+{% block dock %}{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin-panel.css' %}">
+{% block admin_css %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+<div class="relative flex min-h-screen bg-transparent text-[#F8FAFC]" data-block="tpl-admin-dashboard-workspace">
+    {# Desktop & Mobile Drawer Sidebar #}
+    {% include "admin-panel/includes/sidebar.html" %}
+
+    {# Main Admin Workspace Column #}
+    <div class="relative z-10 flex flex-1 flex-col min-w-0">
+        {% include "admin-panel/includes/topbar.html" %}
+
+        <section class="flex-1 p-4 sm:p-6 lg:p-7 space-y-6 min-w-0">
+            {% include "admin-panel/includes/messages.html" %}
+            {% block admin_content %}{% endblock %}
+        </section>
+    </div>
+</div>
+
+{% include "admin-panel/includes/delete-confirmation.html" %}
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{% static 'js/admin-panel.js' %}"></script>
+{% block admin_js %}{% endblock %}
+{% endblock %}

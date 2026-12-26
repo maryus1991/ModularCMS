@@ -1,0 +1,38 @@
+<header class="liquid-glass-nav sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-7">
+    <div class="flex items-center gap-3 min-w-0">
+        <button type="button" data-admin-drawer-open aria-label="باز کردن منوی مدیریت" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.05] text-white hover:bg-white/[0.12] lg:hidden">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>
+        </button>
+        <div class="min-w-0">
+            {% include "admin-panel/includes/breadcrumb.html" %}
+            {% if panel_page_title %}
+            <div class="truncate text-[14px] font-extrabold text-white lg:hidden">{{ panel_page_title }}</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden sm:flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[12px]">
+            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[linear-gradient(135deg,#3B3B85,#236535)] text-[11px] font-extrabold text-white">
+                {{ request.user.username|slice:":1"|upper }}
+            </span>
+            <div class="leading-tight">
+                <div class="font-bold text-white max-w-[120px] truncate">{{ request.user.get_full_name|default:request.user.username }}</div>
+                <div class="text-[10px] text-slate-400">{% if request.user.is_superuser %}مدیر ارشد{% else %}{{ request.user.get_type_of_user_display }}{% endif %}</div>
+            </div>
+        </div>
+
+        <a href="{% url 'settings:main' %}" class="mcms-btn mcms-btn-ghost mcms-btn-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            <span class="hidden md:inline">بازگشت به سایت</span>
+        </a>
+
+        <form method="post" action="{% url 'admin_panel:logout' %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="mcms-btn mcms-btn-danger mcms-btn-sm" aria-label="خروج از حساب کاربری">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                <span class="hidden sm:inline">خروج</span>
+            </button>
+        </form>
+    </div>
+</header>

@@ -1,0 +1,27 @@
+{% load jalali_filters %}
+{% if is_paginated and page_obj.has_other_pages %}
+<nav aria-label="صفحه‌بندی" class="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 mt-4">
+    <div class="text-[12px] text-slate-400 tabular-nums">
+        نمایش {{ page_obj.start_index|fa_num }} تا {{ page_obj.end_index|fa_num }} از {{ paginator.count|fa_num }} مورد
+    </div>
+    <div class="flex flex-wrap items-center gap-1.5">
+        {% if page_obj.has_previous %}
+        <a href="?{% if querystring_without_page %}{{ querystring_without_page }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" class="mcms-btn mcms-btn-ghost mcms-btn-sm" aria-label="صفحه قبلی">قبلی</a>
+        {% endif %}
+
+        {% for num in paginator.page_range %}
+            {% if num == page_obj.number %}
+                <span aria-current="page" class="mcms-btn mcms-btn-primary mcms-btn-sm tabular-nums">{{ num|fa_num }}</span>
+            {% elif num == 1 or num == paginator.num_pages or num == page_obj.number|add:"-1" or num == page_obj.number|add:"1" or num == page_obj.number|add:"-2" or num == page_obj.number|add:"2" %}
+                <a href="?{% if querystring_without_page %}{{ querystring_without_page }}&amp;{% endif %}page={{ num }}" class="mcms-btn mcms-btn-ghost mcms-btn-sm tabular-nums">{{ num|fa_num }}</a>
+            {% elif num == 2 or num == paginator.num_pages|add:"-1" %}
+                <span class="px-1.5 text-slate-500">…</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <a href="?{% if querystring_without_page %}{{ querystring_without_page }}&amp;{% endif %}page={{ page_obj.next_page_number }}" class="mcms-btn mcms-btn-ghost mcms-btn-sm" aria-label="صفحه بعدی">بعدی</a>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}

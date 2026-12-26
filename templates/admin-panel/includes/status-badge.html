@@ -1,0 +1,17 @@
+{% if variant == 'success' %}
+<span class="mcms-badge mcms-badge-success">{{ label }}</span>
+{% elif variant == 'danger' %}
+<span class="mcms-badge mcms-badge-danger">{{ label }}</span>
+{% elif variant == 'warning' %}
+<span class="mcms-badge mcms-badge-warning">{{ label }}</span>
+{% elif variant == 'info' %}
+<span class="mcms-badge mcms-badge-info">{{ label }}</span>
+{% elif variant == 'teal' %}
+<span class="mcms-badge mcms-badge-teal">{{ label }}</span>
+{% elif active %}
+<span class="mcms-badge mcms-badge-success">{{ label|default:"فعال" }}</span>
+{% elif active == False %}
+<span class="mcms-badge mcms-badge-danger">{{ label|default:"غیرفعال" }}</span>
+{% else %}
+<span class="mcms-badge mcms-badge-muted">{{ label|default:"-" }}</span>
+{% endif %}

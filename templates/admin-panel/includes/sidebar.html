@@ -1,0 +1,152 @@
+{% load static %}
+{# Desktop Sticky Sidebar (272px matching original admin-dashboard.html) #}
+<aside class="mcms-admin-sidebar sticky top-0 hidden h-screen shrink-0 flex-col lg:flex" aria-label="منوی پنل مدیریت">
+    <div class="flex items-center gap-3 border-b border-white/10 p-5">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.94] p-1.5">
+            <img src="{{ site_settings.logo_url|default:'' }}" alt="{{ site_settings.logo_alt|default:site_settings.brand_title }}" class="h-full w-auto object-contain">
+        </div>
+        <div class="min-w-0 leading-tight">
+            <div class="truncate text-[13.5px] font-extrabold text-white">پنل مدیریت</div>
+            <div class="truncate text-[11px] text-slate-400">{{ site_settings.brand_title|default:site_settings.name }}</div>
+        </div>
+    </div>
+
+    <nav class="flex-1 space-y-1 overflow-y-auto p-3" aria-label="ناوبری اصلی مدیریت">
+        <a href="{% url 'admin_panel:dashboard' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'dashboard' %}is-active{% endif %}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+            <span class="truncate">پیشخوان مدیریت</span>
+        </a>
+
+        {% if panel_perms.post or panel_perms.post_category %}
+        <div class="mcms-admin-nav-group-label">محتوا و رویداد</div>
+        {% endif %}
+
+        {% if panel_perms.post %}
+        <a href="{% url 'admin_panel:post_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'posts' %}is-active{% endif %}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/></svg>
+            <span class="truncate">مدیریت پست‌ها</span>
+        </a>
+        {% endif %}
+
+        {% if panel_perms.post_category %}
+        <a href="{% url 'admin_panel:post_category_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'post_categories' %}is-active{% endif %}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>
+            <span class="truncate">دسته‌بندی پست‌ها</span>
+        </a>
+        {% endif %}
+
+        {% if panel_perms.event %}
+        <a href="{% url 'admin_panel:event_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'events' %}is-active{% endif %}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+            <span class="truncate">مدیریت رویدادها</span>
+        </a>
+        {% endif %}
+
+        {% if panel_perms.department %}
+        <a href="{% url 'admin_panel:department_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'departments' %}is-active{% endif %}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg>
+            <span class="truncate">مدیریت دپارتمان‌ها</span>
+        </a>
+        {% endif %}
+
+        {% if panel_perms.form or panel_perms.form_answer %}
+        <div class="mcms-admin-nav-group-label">فرم‌ها و ثبت‌نام</div>
+        {% endif %}
+
+        {% if panel_perms.form %}
+        <a href="{% url 'admin_panel:form_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'forms' %}is-active{% endif %}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+            <span class="truncate">مدیریت فرم‌ها</span>
+        </a>
+        {% endif %}
+
+        {% if panel_perms.form_answer %}
+        <a href="{% url 'admin_panel:form_answer_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'form_answers' %}is-active{% endif %}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+            <span class="truncate">پاسخ‌های فرم‌ها</span>
+        </a>
+        {% endif %}
+
+        {% if panel_perms.user or panel_perms.permission or panel_perms.settings %}
+        <div class="mcms-admin-nav-group-label">سیستم و دسترسی</div>
+        {% endif %}
+
+        {% if panel_perms.user %}
+        <a href="{% url 'admin_panel:user_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'users' %}is-active{% endif %}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span class="truncate">مدیریت کاربران</span>
+        </a>
+        {% endif %}
+
+        {% if panel_perms.permission %}
+        <a href="{% url 'admin_panel:permission_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'permissions' %}is-active{% endif %}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span class="truncate">گروه‌ها و مجوزها</span>
+        </a>
+        {% endif %}
+
+        {% if panel_perms.settings %}
+        <a href="{% url 'admin_panel:settings_edit' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'settings' %}is-active{% endif %}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span class="truncate">تنظیمات سایت</span>
+        </a>
+        {% endif %}
+        {% if user.is_superuser %}
+        <a href="{% url 'admin:index' %}" class="mcms-admin-nav-link ">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span class="truncate">ادمین مستقیم جنگو  </span>
+        </a>
+        {% endif %}
+    </nav>
+
+    <div class="border-t border-white/10 p-4 space-y-2">
+        <a href="{% url 'form:list' %}" target="_blank" rel="noopener noreferrer" class="flex w-full items-center justify-between rounded-xl border border-white/12 bg-white/[0.05] px-3.5 py-2.5 text-[12.5px] font-medium text-slate-200 hover:bg-white/[0.10] hover:text-white transition-colors">
+            <span>سامانه فرم‌ها</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+        </a>
+        <a href="{% url 'settings:main' %}" class="flex w-full items-center justify-between rounded-xl px-3.5 py-2 text-[12.5px] text-slate-400 hover:text-white transition-colors">
+            <span>بازگشت به سایت</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+    </div>
+</aside>
+
+{# Mobile Drawer Backdrop & Panel #}
+<div class="mcms-drawer-backdrop lg:hidden" data-admin-drawer-backdrop></div>
+<aside class="mcms-drawer-panel lg:hidden" data-admin-drawer-panel aria-hidden="true" aria-label="منوی موبایل پنل مدیریت">
+    <div class="flex items-center justify-between gap-3 border-b border-white/10 p-4">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.94] p-1">
+                <img src="{{ site_settings.logo_url|default:'' }}" alt="{{ site_settings.logo_alt|default:site_settings.brand_title }}" class="h-full w-auto object-contain">
+            </div>
+            <div class="min-w-0 leading-tight">
+                <div class="truncate text-[13px] font-extrabold text-white">پنل مدیریت</div>
+                <div class="truncate text-[11px] text-slate-400">{{ site_settings.brand_title|default:site_settings.name }}</div>
+            </div>
+        </div>
+        <button type="button" data-admin-drawer-close aria-label="بستن منوی مدیریت" class="mcms-icon-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+    </div>
+
+    <nav class="flex-1 space-y-1 overflow-y-auto p-3" aria-label="لینک‌های موبایل مدیریت">
+        <a href="{% url 'admin_panel:dashboard' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'dashboard' %}is-active{% endif %}">پیشخوان مدیریت</a>
+        {% if panel_perms.post %}<a href="{% url 'admin_panel:post_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'posts' %}is-active{% endif %}">مدیریت پست‌ها</a>{% endif %}
+        {% if panel_perms.post_category %}<a href="{% url 'admin_panel:post_category_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'post_categories' %}is-active{% endif %}">دسته‌بندی پست‌ها</a>{% endif %}
+        {% if panel_perms.event %}<a href="{% url 'admin_panel:event_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'events' %}is-active{% endif %}">مدیریت رویدادها</a>{% endif %}
+        {% if panel_perms.department %}<a href="{% url 'admin_panel:department_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'departments' %}is-active{% endif %}">مدیریت دپارتمان‌ها</a>{% endif %}
+        {% if panel_perms.form %}<a href="{% url 'admin_panel:form_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'forms' %}is-active{% endif %}">مدیریت فرم‌ها</a>{% endif %}
+        {% if panel_perms.form_answer %}<a href="{% url 'admin_panel:form_answer_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'form_answers' %}is-active{% endif %}">پاسخ‌های فرم‌ها</a>{% endif %}
+        {% if panel_perms.user %}<a href="{% url 'admin_panel:user_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'users' %}is-active{% endif %}">مدیریت کاربران</a>{% endif %}
+        {% if panel_perms.permission %}<a href="{% url 'admin_panel:permission_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'permissions' %}is-active{% endif %}">گروه‌ها و مجوزها</a>{% endif %}
+        {% if panel_perms.settings %}<a href="{% url 'admin_panel:settings_edit' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'settings' %}is-active{% endif %}">تنظیمات سایت</a>{% endif %}
+    </nav>
+
+    <div class="border-t border-white/10 p-4 space-y-2">
+        <a href="{% url 'settings:main' %}" class="mcms-btn mcms-btn-ghost w-full">بازگشت به سایت</a>
+        <form method="post" action="{% url 'admin_panel:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="mcms-btn mcms-btn-danger w-full">خروج از حساب</button>
+        </form>
+    </div>
+</aside>

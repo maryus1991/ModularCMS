@@ -1,0 +1,14 @@
+<nav aria-label="مسیر راهنما" class="hidden sm:flex flex-wrap items-center gap-1.5 text-[12.5px] text-slate-400">
+    <a href="{% url 'admin_panel:dashboard' %}" class="hover:text-white transition-colors">مدیریت</a>
+    {% for crumb in panel_breadcrumbs %}
+        <span class="text-slate-600" aria-hidden="true">/</span>
+        {% if crumb.url and not forloop.last %}
+            <a href="{{ crumb.url }}" class="hover:text-white transition-colors">{{ crumb.label }}</a>
+        {% else %}
+            <span class="font-bold text-white truncate max-w-[240px]" aria-current="page">{{ crumb.label }}</span>
+        {% endif %}
+    {% empty %}
+        <span class="text-slate-600" aria-hidden="true">/</span>
+        <span class="font-bold text-white">{{ panel_page_title|default:"پیشخوان مدیریت" }}</span>
+    {% endfor %}
+</nav>
