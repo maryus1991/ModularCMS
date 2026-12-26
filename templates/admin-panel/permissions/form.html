@@ -1,0 +1,85 @@
+{% extends "admin-panel/admin-base.html" %}
+{% load jalali_filters %}
+
+{% block admin_title %}{{ panel_page_title }}{% endblock %}
+{% block admin_data_page %}admin-permission-form{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+    {% url 'admin_panel:permission_list' as list_url %}
+    {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle secondary_url=list_url secondary_label="بازگشت به لیست گروه‌ها" %}
+
+    <form method="post" class="mcms-admin-form space-y-6" data-submit-loading>
+        {% csrf_token %}
+        {% include "admin-panel/includes/form-errors.html" with show_field_summary=True %}
+
+        <div class="liquid-glass-card rounded-2xl p-6 grid gap-5 md:grid-cols-2 items-end">
+            <div class="{% if form.name.errors %}has-error{% endif %}">
+                <label for="{{ form.name.id_for_label }}" class="mcms-label">{{ form.name.label }} *</label>
+                {{ form.name }}
+                {% for err in form.name.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div>
+                <label for="perm-live-search" class="mcms-label">جستجوی سریع در مجوزها</label>
+                <input id="perm-live-search" type="search" data-perm-search placeholder="مثلاً post، delete، settings..." class="mcms-input">
+            </div>
+        </div>
+
+        <div class="space-y-5">
+            {% for app in permission_apps %}
+            <div class="liquid-glass-card rounded-2xl p-5 space-y-4" data-perm-app="{{ app.key }}">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+                    <div>
+                        <h2 class="text-[15px] font-extrabold text-white">{{ app.label }}</h2>
+                        <div class="text-[11.5px] text-slate-400 font-mono" dir="ltr">{{ app.key }} · {{ app.selected|fa_num }} / {{ app.total|fa_num }}</div>
+                    </div>
+                    <label class="inline-flex items-center gap-2 text-[12.5px] font-semibold text-slate-200 cursor-pointer">
+                        <input type="checkbox" class="mcms-checkbox" data-perm-toggle-app="{{ app.key }}" {% if app.all_selected %}checked{% endif %}>
+                        <span>انتخاب همه مجوزهای این بخش</span>
+                    </label>
+                </div>
+
+                <div class="grid gap-4 md:grid-cols-2">
+                    {% for m in app.models %}
+                    <div class="mcms-permission-card p-4 space-y-3" data-perm-model="{{ m.key }}">
+                        <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+                            <div class="min-w-0">
+                                <div class="text-[13.5px] font-bold text-white truncate">{{ m.label }}</div>
+                                <div class="text-[10.5px] text-slate-500 font-mono" dir="ltr">{{ m.model_code }}</div>
+                            </div>
+                            <label class="inline-flex items-center gap-1.5 text-[11.5px] text-slate-300 cursor-pointer shrink-0">
+                                <input type="checkbox" class="mcms-checkbox" data-perm-toggle-model="{{ m.key }}" {% if m.all_selected %}checked{% endif %}>
+                                <span>همه</span>
+                            </label>
+                        </div>
+
+                        <div class="space-y-2">
+                            {% for item in m.items %}
+                            <label class="flex items-start justify-between gap-2 rounded-lg p-2 hover:bg-white/[0.04] cursor-pointer transition-colors"
+                                   data-perm-item
+                                   data-perm-text="{{ item.search_text }}">
+                                <span class="flex items-start gap-2 min-w-0">
+                                    <input type="checkbox" name="permissions" value="{{ item.id }}" class="mcms-checkbox mt-0.5 shrink-0" {% if item.checked %}checked{% endif %}>
+                                    <span class="min-w-0">
+                                        <span class="block text-[12.5px] text-slate-100 leading-snug">{{ item.name }}</span>
+                                        <span class="block text-[10.5px] text-slate-500 font-mono truncate" dir="ltr">{{ item.codename }}</span>
+                                    </span>
+                                </span>
+                                {% include "admin-panel/includes/status-badge.html" with variant=item.action_variant label=item.action_label %}
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="mcms-sticky-save p-4 flex flex-wrap items-center justify-between gap-3">
+            <a href="{{ list_url }}" class="mcms-btn mcms-btn-ghost">انصراف</a>
+            <button type="submit" class="mcms-btn mcms-btn-primary" data-loading-text="در حال ذخیره مجوزها...">ذخیره گروه و مجوزها</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

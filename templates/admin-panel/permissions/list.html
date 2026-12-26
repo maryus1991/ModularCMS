@@ -1,0 +1,67 @@
+{% extends "admin-panel/admin-base.html" %}
+{% load jalali_filters %}
+
+{% block admin_title %}گروه‌ها و مجوزها{% endblock %}
+{% block admin_data_page %}admin-permissions{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+    {% if can_add %}
+        {% url 'admin_panel:permission_create' as create_url %}
+        {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle action_url=create_url action_label="ایجاد گروه جدید" %}
+    {% else %}
+        {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle %}
+    {% endif %}
+
+    {% include "admin-panel/includes/search-filter.html" with search_placeholder="جستجو در نام گروه دسترسی..." %}
+
+    <div class="liquid-glass-card rounded-2xl p-4 sm:p-5">
+        {% if groups %}
+        <div class="mcms-table-wrap">
+            <table class="mcms-table">
+                <thead>
+                    <tr>
+                        <th>نام گروه</th>
+                        <th>تعداد مجوزها</th>
+                        <th>تعداد اعضا</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for grp in groups %}
+                    <tr>
+                        <td class="font-bold text-white">{{ grp.name }}</td>
+                        <td class="tabular-nums">
+                            <span class="mcms-badge mcms-badge-info">{{ grp.perms_count|fa_num }} از {{ total_permissions_count|fa_num }} مجوز</span>
+                        </td>
+                        <td class="tabular-nums">
+                            <span class="mcms-badge mcms-badge-teal">{{ grp.users_count|fa_num }} کاربر</span>
+                        </td>
+                        <td>
+                            <div class="flex items-center gap-1.5">
+                                {% if can_change %}
+                                <a href="{% url 'admin_panel:permission_edit' grp.pk %}" class="mcms-btn mcms-btn-ghost mcms-btn-sm">مدیریت مجوزها</a>
+                                {% endif %}
+                                {% if can_delete %}
+                                <button type="button"
+                                        class="mcms-btn mcms-btn-danger mcms-btn-sm"
+                                        data-delete-url="{% url 'admin_panel:permission_delete' grp.pk %}"
+                                        data-delete-title="حذف گروه دسترسی"
+                                        data-delete-message="آیا از حذف دائمی گروه «{{ grp.name }}» اطمینان دارید؟ کاربران عضو این گروه مجوزهای ناشی از آن را از دست خواهند داد.">
+                                    حذف
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "admin-panel/includes/pagination.html" %}
+        {% else %}
+            {% include "admin-panel/includes/empty-state.html" with title="گروهی یافت نشد" description="هنوز گروه دسترسی‌ای تعریف نشده است." %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
