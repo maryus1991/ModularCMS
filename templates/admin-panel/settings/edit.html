@@ -1,0 +1,136 @@
+{% extends "admin-panel/admin-base.html" %}
+{% load jalali_filters %}
+
+{% block admin_title %}تنظیمات یکپارچه سایت{% endblock %}
+{% block admin_data_page %}admin-settings{% endblock %}
+
+{% block admin_css %}
+{{ media.css }}
+{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+    {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle %}
+
+    {% if not can_change %}
+    <div role="status" class="rounded-2xl border border-[#D5BC91]/35 bg-[#C9A96E]/12 px-4 py-3 text-[13px] text-[#FDE68A]">
+        حالت مشاهده فقط‌خواندنی: برای ذخیره تغییرات، مجوز ویرایش تمامی ۹ بخش تنظیمات مورد نیاز است.
+    </div>
+    {% endif %}
+
+    {% if total_errors %}
+    <div role="alert" class="rounded-2xl border border-[#F87171]/35 bg-[#E1211C]/15 px-4 py-3 text-[13px] text-[#FECACA]">
+        <strong>{{ total_errors|fa_num }} خطا</strong> در بخش‌های زیر یافت شد. تا رفع کامل خطاها هیچ بخشی ذخیره نخواهد شد.
+    </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="mcms-admin-form space-y-6" data-submit-loading data-pack-settings-payload>
+        {% csrf_token %}
+        <input type="hidden" name="settings_payload" id="mcms-settings-payload" value="">
+
+        <div class="grid gap-6 items-start">
+            {# Sticky Internal 10-Section Navigation #}
+            <aside class="xl:col-span-3 xl:sticky xl:top-20 liquid-glass-card rounded-2xl p-3 space-y-1">
+                <div class="px-2 py-1.5 text-[11.5px] font-bold text-slate-400">بخش‌های تنظیمات</div>
+                {% for section in sections %}
+                <a href="#{{ section.id }}" class="mcms-settings-nav-link {% if forloop.first %}is-active{% endif %} {% if section.error_count %}has-error{% endif %}">
+                    <span class="truncate">{{ section.title }}</span>
+                    {% if section.error_count %}
+                    <span class="mcms-badge mcms-badge-danger tabular-nums">{{ section.error_count|fa_num }}</span>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </aside>
+
+            {# Sections Content #}
+            <div class="xl:col-span-9 space-y-6">
+                {% for section in sections %}
+                <section id="{{ section.id }}" class="mcms-settings-section liquid-glass-card rounded-2xl p-6 space-y-5">
+                    <div class="border-b border-white/10 pb-3 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-[16px] font-extrabold text-white">{{ section.title }}</h2>
+                            <p class="text-[12px] text-slate-400 mt-0.5">{{ section.subtitle }}</p>
+                        </div>
+                        {% if section.error_count %}
+                        <span class="mcms-badge mcms-badge-danger">{{ section.error_count|fa_num }} خطا</span>
+                        {% endif %}
+                    </div>
+
+                    {% if section.non_field_errors %}
+                    <div class="rounded-xl border border-[#F87171]/35 bg-[#E1211C]/12 p-3 text-[12.5px] text-[#FECACA] space-y-1">
+                        {% for err in section.non_field_errors %}<div>{{ err }}</div>{% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if section.id == 'section-site-branding' %}
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div class="space-y-2">
+                            <div class="text-[12px] font-bold text-slate-300">پیش‌نمایش لوگوی فعلی</div>
+                            <div id="preview-site-logo" class="mcms-preview-box">
+                                {% if section.logo_preview_url %}
+                                    <img src="{{ section.logo_preview_url }}" alt="پیش‌نمایش لوگو">
+                                {% else %}
+                                    <span class="text-xs text-slate-500">از مسیر static پیش‌فرض استفاده می‌شود</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="text-[12px] font-bold text-slate-300">پیش‌نمایش فاوآیکون فعلی</div>
+                            <div id="preview-site-favicon" class="mcms-preview-box">
+                                {% if section.favicon_preview_url %}
+                                    <img src="{{ section.favicon_preview_url }}" alt="پیش‌نمایش فاوآیکون">
+                                {% else %}
+                                    <span class="text-xs text-slate-500">از مسیر static پیش‌فرض استفاده می‌شود</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="grid gap-5 md:grid-cols-2">
+                        {% for field in section.fields %}
+                        <div class="{% if field.errors %}has-error{% endif %} {% if field.field.widget.input_type == 'textarea' or 'description' in field.name or 'svg' in field.name %}md:col-span-2{% endif %}">
+                            {% if field.field.widget.input_type == 'checkbox' %}
+                            <div class="flex items-start gap-3 pt-2">
+                                {{ field }}
+                                <div>
+                                    <label for="{{ field.id_for_label }}" class="text-[13px] font-bold text-slate-200 cursor-pointer">{{ field.label }}</label>
+                                    {% if field.help_text %}<p class="mcms-help">{{ field.help_text }}</p>{% endif %}
+                                </div>
+                            </div>
+                            {% else %}
+                            <label for="{{ field.id_for_label }}" class="mcms-label">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mcms-help">{{ field.help_text }}</p>{% endif %}
+                            {% endif %}
+                            {% for err in field.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if section.id == 'section-footer' and developer_message %}
+                    <div class="rounded-xl border border-white/10 bg-white/[0.03] p-4 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+                        <span class="text-slate-400">اعتبار توسعه‌دهنده (فقط‌خواندنی): <strong class="text-white">{{ developer_message }}</strong></span>
+                        {% if developer_link %}
+                        <a href="{{ developer_link }}" target="_blank" rel="noopener noreferrer" class="text-[#67e8f9] font-mono text-[11.5px] underline" dir="ltr">{{ developer_link }}</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </section>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if can_change %}
+        <div class="mcms-sticky-save p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-[12.5px] text-slate-300">ذخیره‌سازی به‌صورت اتمی انجام می‌شود و کش‌های عمومی به‌طور خودکار تازه‌سازی می‌گردند.</div>
+            <button type="submit" class="mcms-btn mcms-btn-primary" data-loading-text="در حال ذخیره تمامی تنظیمات...">ذخیره تمامی تنظیمات</button>
+        </div>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}
+
+{% block admin_js %}
+{{ media.js }}
+{% endblock %}
