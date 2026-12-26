@@ -1,0 +1,75 @@
+{% extends "admin-panel/admin-base.html" %}
+{% load jalali_filters %}
+
+{% block admin_title %}پاسخ‌های فرم‌ها{% endblock %}
+{% block admin_data_page %}admin-form-answers{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+    {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle %}
+
+    {% include "admin-panel/includes/search-filter.html" with search_placeholder="جستجو در نام فرم یا کد پیگیری..." %}
+
+    <div class="liquid-glass-card rounded-2xl p-4 sm:p-5">
+        {% if answer_rows %}
+        <div class="mcms-table-wrap">
+            <table class="mcms-table">
+                <thead>
+                    <tr>
+                        <th>کد پیگیری</th>
+                        <th>فرم</th>
+                        <th>تعداد پاسخ‌ها</th>
+                        <th>تاریخ ثبت</th>
+                        <th>وضعیت</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in answer_rows %}
+                    <tr>
+                        <td class="font-mono text-[12px] text-[#67e8f9]" dir="ltr">{{ row.submission_ref }}</td>
+                        <td class="font-bold text-white">{{ row.form_name }}</td>
+                        <td class="tabular-nums"><span class="mcms-badge mcms-badge-info">{{ row.answers_count|fa_num }} فیلد</span></td>
+                        <td class="text-slate-300 tabular-nums text-[12px]">{{ row.obj.created_at|jalali_fa_dt }}</td>
+                        <td>
+                            {% if row.obj.is_deleted %}
+                                {% include "admin-panel/includes/status-badge.html" with variant="danger" label="حذف‌شده" %}
+                            {% else %}
+                                {% include "admin-panel/includes/status-badge.html" with active=row.obj.is_active %}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="flex items-center gap-1.5">
+                                <a href="{% url 'admin_panel:form_answer_detail' row.obj.pk %}" class="mcms-btn mcms-btn-ghost mcms-btn-sm">مشاهده جزئیات</a>
+                                {% if row.obj.is_deleted %}
+                                    {% if can_change %}
+                                    <form method="post" action="{% url 'admin_panel:form_answer_restore' row.obj.pk %}" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="mcms-btn mcms-btn-ghost mcms-btn-sm">بازیابی</button>
+                                    </form>
+                                    {% endif %}
+                                {% else %}
+                                    {% if can_delete %}
+                                    <button type="button"
+                                            class="mcms-btn mcms-btn-danger mcms-btn-sm"
+                                            data-delete-url="{% url 'admin_panel:form_answer_delete' row.obj.pk %}"
+                                            data-delete-title="حذف پاسخ فرم"
+                                            data-delete-message="آیا از انتقال پاسخ «{{ row.submission_ref }}» به سطل بازیافت اطمینان دارید؟">
+                                        حذف
+                                    </button>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "admin-panel/includes/pagination.html" %}
+        {% else %}
+            {% include "admin-panel/includes/empty-state.html" with title="پاسخی یافت نشد" description="هنوز پاسخی با شرایط فیلتر فعلی ثبت نشده است." %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "admin-panel/admin-base.html" %}
+{% load jalali_filters %}
+
+{% block admin_title %}مدیریت فرم‌ها{% endblock %}
+{% block admin_data_page %}admin-forms{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+    {% if can_add %}
+        {% url 'admin_panel:form_create' as create_url %}
+        {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle action_url=create_url action_label="ایجاد فرم جدید" %}
+    {% else %}
+        {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle %}
+    {% endif %}
+
+    {% include "admin-panel/includes/search-filter.html" with search_placeholder="جستجو در عنوان، نامک یا تگ فرم..." %}
+
+    <div class="liquid-glass-card rounded-2xl p-4 sm:p-5">
+        {% if forms_list %}
+        <div class="mcms-table-wrap">
+            <table class="mcms-table">
+                <thead>
+                    <tr>
+                        <th>عنوان فرم</th>
+                        <th>دسته‌بندی / معاونت</th>
+                        <th>فیلدها / پاسخ‌ها</th>
+                        <th>بازه انتشار</th>
+                        <th>وضعیت</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in forms_list %}
+                    <tr>
+                        <td>
+                            <div class="min-w-[200px]">
+                                <div class="font-bold text-white">{{ f.name }}</div>
+                                <div class="text-[11px] text-slate-400 font-mono" dir="ltr">{{ f.slug }}</div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="space-y-1">
+                                <span class="mcms-badge mcms-badge-info">{{ f.category.name }}</span>
+                                {% if f.department %}<div class="text-[11px] text-slate-400">{{ f.department.name }}</div>{% endif %}
+                                {% if f.event %}<div class="text-[11px] text-[#67e8f9]">رویداد: {{ f.event.name }}</div>{% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="mcms-badge mcms-badge-teal">{{ f.fields_count|fa_num }} فیلد</span>
+                                {% if can_view_answers %}
+                                <a href="{% url 'admin_panel:form_answer_list' %}?form={{ f.pk }}" class="mcms-badge mcms-badge-success hover:opacity-85">{{ f.answers_count|fa_num }} پاسخ</a>
+                                {% else %}
+                                <span class="mcms-badge mcms-badge-muted">{{ f.answers_count|fa_num }} پاسخ</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="text-[12px] text-slate-300 tabular-nums space-y-0.5">
+                            <div>شروع: {% if f.published_at %}{{ f.published_at|jalali_fa_dt }}{% else %}-{% endif %}</div>
+                            <div>پایان: {% if f.finished_at %}{{ f.finished_at|jalali_fa_dt }}{% else %}-{% endif %}</div>
+                        </td>
+                        <td>
+                            {% if f.is_deleted %}
+                                {% include "admin-panel/includes/status-badge.html" with variant="danger" label="حذف‌شده" %}
+                            {% else %}
+                                {% include "admin-panel/includes/status-badge.html" with active=f.is_active %}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="flex items-center gap-1.5">
+                                {% if f.is_deleted %}
+                                    {% if can_change %}
+                                    <form method="post" action="{% url 'admin_panel:form_restore' f.pk %}" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="mcms-btn mcms-btn-ghost mcms-btn-sm">بازیابی</button>
+                                    </form>
+                                    {% endif %}
+                                {% else %}
+                                    {% if can_change %}
+                                    <a href="{% url 'admin_panel:form_edit' f.pk %}" class="mcms-btn mcms-btn-ghost mcms-btn-sm">ویرایش / فرم‌ساز</a>
+                                    {% endif %}
+                                    {% if can_delete %}
+                                    <button type="button"
+                                            class="mcms-btn mcms-btn-danger mcms-btn-sm"
+                                            data-delete-url="{% url 'admin_panel:form_delete' f.pk %}"
+                                            data-delete-title="حذف فرم"
+                                            data-delete-message="آیا از انتقال فرم «{{ f.name }}» به سطل بازیافت اطمینان دارید؟">
+                                        حذف
+                                    </button>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "admin-panel/includes/pagination.html" %}
+        {% else %}
+            {% include "admin-panel/includes/empty-state.html" with title="فرمی یافت نشد" description="هیچ فرم پویایی با فیلترهای فعلی پیدا نشد." %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

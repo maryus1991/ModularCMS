@@ -1,0 +1,339 @@
+{% extends "admin-panel/admin-base.html" %}
+{% load jalali_filters %}
+
+{% block admin_title %}{{ panel_page_title }}{% endblock %}
+{% block admin_data_page %}admin-form-builder{% endblock %}
+
+{% block admin_css %}
+{{ media.css }}
+{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+    {% url 'admin_panel:form_list' as list_url %}
+    {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle secondary_url=list_url secondary_label="بازگشت به لیست فرم‌ها" %}
+
+    <form method="post" enctype="multipart/form-data" class="mcms-admin-form space-y-6" data-submit-loading>
+        {% csrf_token %}
+        {% include "admin-panel/includes/form-errors.html" with show_field_summary=True %}
+
+        {% if builder_errors %}
+        <div role="alert" class="rounded-2xl border border-[#F87171]/35 bg-[#E1211C]/12 p-4 text-[13px] text-[#FECACA]">
+            <div class="font-bold text-[#FCA5A5]">خطاهای فرم‌ساز پویا:</div>
+            <ul class="mt-2 list-disc pr-5 space-y-1">
+                {% for err in builder_errors %}
+                <li>{{ err }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {# Form Metadata #}
+        <div class="grid gap-6 xl:grid-cols-12">
+            <div class="xl:col-span-8 space-y-6">
+                <div class="liquid-glass-card rounded-2xl p-6 space-y-5">
+                    <h2 class="text-[15px] font-extrabold text-white border-b border-white/10 pb-3">مشخصات اصلی فرم</h2>
+
+                    <div class="{% if form.name.errors %}has-error{% endif %}">
+                        <label for="{{ form.name.id_for_label }}" class="mcms-label">{{ form.name.label }} *</label>
+                        {{ form.name }}
+                        {% for err in form.name.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div class="{% if form.slug.errors %}has-error{% endif %}">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <label for="{{ form.slug.id_for_label }}" class="mcms-label !mb-0">{{ form.slug.label }} *</label>
+                                <button type="button" data-slug-regen="{{ form.slug.id_for_label }}" class="text-[11px] font-semibold text-[#7C82F8] hover:text-white">تولید خودکار</button>
+                            </div>
+                            {{ form.slug }}
+                            {% for err in form.slug.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+
+                        <div class="{% if form.tag.errors %}has-error{% endif %}">
+                            <label for="{{ form.tag.id_for_label }}" class="mcms-label">{{ form.tag.label }} *</label>
+                            {{ form.tag }}
+                            {% for err in form.tag.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="{% if form.short_description.errors %}has-error{% endif %}">
+                        <label for="{{ form.short_description.id_for_label }}" class="mcms-label">{{ form.short_description.label }} *</label>
+                        {{ form.short_description }}
+                        {% for err in form.short_description.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+
+                    <div class="{% if form.description.errors %}has-error{% endif %}">
+                        <label for="{{ form.description.id_for_label }}" class="mcms-label">{{ form.description.label }} *</label>
+                        {{ form.description }}
+                        {% for err in form.description.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+                </div>
+
+                {# SEO Preview Card #}
+                <div class="liquid-glass-card rounded-2xl p-6 space-y-5">
+                    <h2 class="text-[15px] font-extrabold text-white border-b border-white/10 pb-3">تنظیمات سئو</h2>
+                    <div class="rounded-xl border border-white/10 bg-[#070911]/70 p-4 space-y-1.5"
+                         data-seo-preview
+                         data-seo-title-input="{{ form.seo_title.id_for_label }}"
+                         data-seo-fallback-title="{{ form.name.id_for_label }}"
+                         data-seo-desc-input="{{ form.seo_description.id_for_label }}"
+                         data-seo-fallback-desc="{{ form.short_description.id_for_label }}"
+                         data-seo-slug-input="{{ form.slug.id_for_label }}">
+                        <div class="text-[11px] text-[#34D399] truncate" dir="ltr">/forms/<span data-seo-out-slug>slug</span>/</div>
+                        <div class="text-[15px] font-bold text-[#7C82F8] truncate" data-seo-out-title>عنوان فرم</div>
+                        <div class="text-[12.5px] text-slate-300 leading-relaxed" data-seo-out-desc>توضیحات متا برای نمایش در نتایج جستجو...</div>
+                    </div>
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div>
+                            <label for="{{ form.seo_title.id_for_label }}" class="mcms-label">{{ form.seo_title.label }}</label>
+                            {{ form.seo_title }}
+                        </div>
+                        <div>
+                            <label for="{{ form.focus_keyword.id_for_label }}" class="mcms-label">{{ form.focus_keyword.label }}</label>
+                            {{ form.focus_keyword }}
+                        </div>
+                    </div>
+                    <div>
+                        <label for="{{ form.seo_description.id_for_label }}" class="mcms-label">{{ form.seo_description.label }}</label>
+                        {{ form.seo_description }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="xl:col-span-4 space-y-6">
+                <div class="liquid-glass-card rounded-2xl p-6 space-y-4">
+                    <h2 class="text-[15px] font-extrabold text-white border-b border-white/10 pb-3">اتصالات و زمان‌بندی</h2>
+
+                    <div class="{% if form.category.errors %}has-error{% endif %}">
+                        <label for="{{ form.category.id_for_label }}" class="mcms-label">{{ form.category.label }} *</label>
+                        {{ form.category }}
+                        {% for err in form.category.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div>
+                        <label for="{{ form.department.id_for_label }}" class="mcms-label">{{ form.department.label }}</label>
+                        {{ form.department }}
+                    </div>
+                    <div>
+                        <label for="{{ form.event.id_for_label }}" class="mcms-label">{{ form.event.label }}</label>
+                        {{ form.event }}
+                    </div>
+                    <div class="{% if form.published_at.errors %}has-error{% endif %}">
+                        <label for="{{ form.published_at.id_for_label }}" class="mcms-label">{{ form.published_at.label }}</label>
+                        {{ form.published_at }}
+                        {% for err in form.published_at.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div class="{% if form.finished_at.errors %}has-error{% endif %}">
+                        <label for="{{ form.finished_at.id_for_label }}" class="mcms-label">{{ form.finished_at.label }}</label>
+                        {{ form.finished_at }}
+                        {% for err in form.finished_at.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div class="grid gap-4 grid-cols-2">
+                        <div>
+                            <label for="{{ form.complication_time.id_for_label }}" class="mcms-label">{{ form.complication_time.label }}</label>
+                            {{ form.complication_time }}
+                        </div>
+                        <div>
+                            <label for="{{ form.sort_number.id_for_label }}" class="mcms-label">{{ form.sort_number.label }}</label>
+                            {{ form.sort_number }}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 pt-2">
+                        {{ form.is_active }}
+                        <label for="{{ form.is_active.id_for_label }}" class="text-[13px] font-bold text-slate-200 cursor-pointer">{{ form.is_active.label }}</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Dynamic Form Builder #}
+        <div id="mcms-form-builder" class="liquid-glass-card rounded-2xl p-6 space-y-5">
+            <input type="hidden" name="builder_payload" id="mcms-builder-payload" value="">
+
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+                <div>
+                    <h2 class="text-[16px] font-extrabold text-white">فرم‌ساز پویا (فیلدها و گزینه‌ها)</h2>
+                    <p class="text-[12px] text-slate-400 mt-0.5">فیلدهای موجود با حفظ شناسه به‌روزرسانی می‌شوند و حذف آن‌ها به‌صورت نرم انجام می‌گردد تا پاسخ‌های قبلی سالم بمانند.</p>
+                </div>
+                <button type="button" id="mcms-add-field-btn" class="mcms-btn mcms-btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="h-4 w-4" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    <span>افزودن فیلد جدید</span>
+                </button>
+            </div>
+
+            <div id="mcms-builder-empty" class="rounded-xl border border-dashed border-white/15 py-8 text-center text-[13px] text-slate-400" {% if builder_fields %}hidden{% endif %}>
+                هنوز فیلدی به این فرم اضافه نشده است. روی دکمه «افزودن فیلد جدید» کلیک کنید.
+            </div>
+
+            <div id="mcms-builder-fields" class="space-y-4">
+                {% for bf in builder_fields %}
+                <div class="mcms-builder-field space-y-4" data-bf-card data-bf-key="{{ bf.client_key }}" data-bf-id="{{ bf.id|default:'' }}" data-bf-deleted="false">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="mcms-badge mcms-badge-info tabular-nums" data-bf-order-badge>{{ forloop.counter }}</span>
+                            {% if bf.id %}<span class="text-[11px] text-slate-500 font-mono" dir="ltr">#{{ bf.id }}</span>{% else %}<span class="mcms-badge mcms-badge-teal">جدید</span>{% endif %}
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" data-bf-move-up class="mcms-icon-btn" title="انتقال به بالا" aria-label="انتقال به بالا">↑</button>
+                            <button type="button" data-bf-move-down class="mcms-icon-btn" title="انتقال به پایین" aria-label="انتقال به پایین">↓</button>
+                            <button type="button" data-bf-remove class="mcms-icon-btn mcms-icon-btn-danger" title="حذف فیلد" aria-label="حذف فیلد">✕</button>
+                        </div>
+                    </div>
+
+                    <div class="grid gap-4 md:grid-cols-12">
+                        <div class="md:col-span-5">
+                            <label class="mcms-label">عنوان فیلد *</label>
+                            <input type="text" data-bf-name value="{{ bf.name }}" placeholder="مثلاً نام و نام خانوادگی" class="mcms-input">
+                        </div>
+                        <div class="md:col-span-4">
+                            <label class="mcms-label">نوع فیلد</label>
+                            <select data-bf-type class="mcms-select">
+                                {% for val, lbl in field_type_choices %}
+                                <option value="{{ val }}" {% if bf.field_type == val %}selected{% endif %}>{{ lbl }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="mcms-label">ترتیب نمایش</label>
+                            <input type="number" data-bf-sort value="{{ bf.sort_number }}" class="mcms-input tabular-nums">
+                        </div>
+                    </div>
+
+                    <div class="grid gap-4 md:grid-cols-12">
+                        <div class="md:col-span-8">
+                            <label class="mcms-label">توضیحات / راهنمای فیلد</label>
+                            <textarea data-bf-desc rows="2" class="mcms-textarea" placeholder="توضیحات کوتاه برای تکمیل‌کننده فرم...">{{ bf.description }}</textarea>
+                        </div>
+                        <div class="md:col-span-4 space-y-2">
+                            <label class="mcms-label">فایل ضمیمه راهنما</label>
+                            <input type="file" data-bf-file name="field_file_{{ bf.client_key }}">
+                            {% if bf.file_url %}
+                            <a href="{{ bf.file_url }}" target="_blank" rel="noopener noreferrer" class="text-[11.5px] text-[#67e8f9] underline block truncate">{{ bf.file_name|default:"مشاهده فایل فعلی" }}</a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-6">
+                        <label class="inline-flex items-center gap-2 text-[12.5px] font-bold text-slate-200 cursor-pointer">
+                            <input type="checkbox" data-bf-required class="mcms-checkbox" {% if bf.required %}checked{% endif %}>
+                            <span>اجباری</span>
+                        </label>
+                        <label class="inline-flex items-center gap-2 text-[12.5px] font-bold text-slate-200 cursor-pointer">
+                            <input type="checkbox" data-bf-active class="mcms-checkbox" {% if bf.is_active %}checked{% endif %}>
+                            <span>فعال</span>
+                        </label>
+                    </div>
+
+                    <div class="rounded-xl border border-white/10 bg-white/[0.02] p-4 space-y-3" data-bf-options-wrap>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[12.5px] font-bold text-[#67e8f9]">گزینه‌های فیلد انتخابی</span>
+                            <button type="button" data-bf-add-option class="mcms-btn mcms-btn-ghost mcms-btn-sm">+ افزودن گزینه</button>
+                        </div>
+                        <div class="space-y-2" data-bf-options-list>
+                            {% for opt in bf.options %}
+                            <div class="flex flex-wrap items-center gap-2" data-bo-row data-bo-id="{{ opt.id|default:'' }}" data-bo-deleted="false">
+                                <input type="text" data-bo-name value="{{ opt.name }}" placeholder="عنوان گزینه" class="mcms-input flex-1 min-w-[160px]">
+                                <input type="number" data-bo-sort value="{{ opt.sort_number }}" class="mcms-input w-20 tabular-nums" title="ترتیب">
+                                <label class="inline-flex items-center gap-1.5 text-[12px] text-slate-300 cursor-pointer">
+                                    <input type="checkbox" data-bo-active class="mcms-checkbox" {% if opt.is_active %}checked{% endif %}>
+                                    <span>فعال</span>
+                                </label>
+                                <button type="button" data-bo-move-up class="mcms-icon-btn" title="بالا">↑</button>
+                                <button type="button" data-bo-move-down class="mcms-icon-btn" title="پایین">↓</button>
+                                <button type="button" data-bo-remove class="mcms-icon-btn mcms-icon-btn-danger" title="حذف گزینه">✕</button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="mcms-sticky-save p-4 flex flex-wrap items-center justify-between gap-3">
+            <a href="{{ list_url }}" class="mcms-btn mcms-btn-ghost">انصراف</a>
+            <button type="submit" class="mcms-btn mcms-btn-primary" data-loading-text="در حال ذخیره فرم و فیلدها...">ذخیره فرم و فیلدها</button>
+        </div>
+    </form>
+</div>
+
+{# Templates for client-side dynamic field & option creation #}
+<template id="mcms-field-template">
+    <div class="mcms-builder-field space-y-4" data-bf-card data-bf-key="__KEY__" data-bf-id="" data-bf-deleted="false">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <div class="flex items-center gap-2">
+                <span class="mcms-badge mcms-badge-info tabular-nums" data-bf-order-badge>1</span>
+                <span class="mcms-badge mcms-badge-teal">جدید</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button type="button" data-bf-move-up class="mcms-icon-btn" title="انتقال به بالا" aria-label="انتقال به بالا">↑</button>
+                <button type="button" data-bf-move-down class="mcms-icon-btn" title="انتقال به پایین" aria-label="انتقال به پایین">↓</button>
+                <button type="button" data-bf-remove class="mcms-icon-btn mcms-icon-btn-danger" title="حذف فیلد" aria-label="حذف فیلد">✕</button>
+            </div>
+        </div>
+        <div class="grid gap-4 md:grid-cols-12">
+            <div class="md:col-span-5">
+                <label class="mcms-label">عنوان فیلد *</label>
+                <input type="text" data-bf-name value="" placeholder="مثلاً نام و نام خانوادگی" class="mcms-input">
+            </div>
+            <div class="md:col-span-4">
+                <label class="mcms-label">نوع فیلد</label>
+                <select data-bf-type class="mcms-select">
+                    {% for val, lbl in field_type_choices %}
+                    <option value="{{ val }}">{{ lbl }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="md:col-span-3">
+                <label class="mcms-label">ترتیب نمایش</label>
+                <input type="number" data-bf-sort value="1" class="mcms-input tabular-nums">
+            </div>
+        </div>
+        <div class="grid gap-4 md:grid-cols-12">
+            <div class="md:col-span-8">
+                <label class="mcms-label">توضیحات / راهنمای فیلد</label>
+                <textarea data-bf-desc rows="2" class="mcms-textarea" placeholder="توضیحات کوتاه برای تکمیل‌کننده فرم..."></textarea>
+            </div>
+            <div class="md:col-span-4 space-y-2">
+                <label class="mcms-label">فایل ضمیمه راهنما</label>
+                <input type="file" data-bf-file name="field_file___KEY__">
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-6">
+            <label class="inline-flex items-center gap-2 text-[12.5px] font-bold text-slate-200 cursor-pointer">
+                <input type="checkbox" data-bf-required class="mcms-checkbox">
+                <span>اجباری</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-[12.5px] font-bold text-slate-200 cursor-pointer">
+                <input type="checkbox" data-bf-active class="mcms-checkbox" checked>
+                <span>فعال</span>
+            </label>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-white/[0.02] p-4 space-y-3" data-bf-options-wrap hidden>
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[12.5px] font-bold text-[#67e8f9]">گزینه‌های فیلد انتخابی</span>
+                <button type="button" data-bf-add-option class="mcms-btn mcms-btn-ghost mcms-btn-sm">+ افزودن گزینه</button>
+            </div>
+            <div class="space-y-2" data-bf-options-list></div>
+        </div>
+    </div>
+</template>
+
+<template id="mcms-option-template">
+    <div class="flex flex-wrap items-center gap-2" data-bo-row data-bo-id="" data-bo-deleted="false">
+        <input type="text" data-bo-name value="" placeholder="عنوان گزینه" class="mcms-input flex-1 min-w-[160px]">
+        <input type="number" data-bo-sort value="1" class="mcms-input w-20 tabular-nums" title="ترتیب">
+        <label class="inline-flex items-center gap-1.5 text-[12px] text-slate-300 cursor-pointer">
+            <input type="checkbox" data-bo-active class="mcms-checkbox" checked>
+            <span>فعال</span>
+        </label>
+        <button type="button" data-bo-move-up class="mcms-icon-btn" title="بالا">↑</button>
+        <button type="button" data-bo-move-down class="mcms-icon-btn" title="پایین">↓</button>
+        <button type="button" data-bo-remove class="mcms-icon-btn mcms-icon-btn-danger" title="حذف گزینه">✕</button>
+    </div>
+</template>
+{% endblock %}
+
+{% block admin_js %}
+{{ media.js }}
+{% endblock %}
