@@ -1,0 +1,226 @@
+{% extends "admin-panel/admin-base.html" %}
+
+{% block admin_title %}{{ panel_page_title }}{% endblock %}
+{% block admin_data_page %}admin-post-form{% endblock %}
+
+{% block admin_css %}
+{{ media.css }}
+{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+    {% url 'admin_panel:post_list' as list_url %}
+    {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle secondary_url=list_url secondary_label="بازگشت به لیست پست‌ها" %}
+
+    <form method="post" enctype="multipart/form-data" class="mcms-admin-form space-y-6" data-submit-loading>
+        {% csrf_token %}
+        {% include "admin-panel/includes/form-errors.html" with show_field_summary=True %}
+
+        <div class="grid gap-6 xl:grid-cols-12">
+            {# Main Column #}
+            <div class="xl:col-span-8 space-y-6">
+                <div class="liquid-glass-card rounded-2xl p-6 space-y-5">
+                    <h2 class="text-[15px] font-extrabold text-white border-b border-white/10 pb-3">محتوای اصلی پست</h2>
+
+                    <div class="{% if form.name.errors %}has-error{% endif %}">
+                        <label for="{{ form.name.id_for_label }}" class="mcms-label">{{ form.name.label }} *</label>
+                        {{ form.name }}
+                        {% for err in form.name.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div class="{% if form.slug.errors %}has-error{% endif %}">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <label for="{{ form.slug.id_for_label }}" class="mcms-label !mb-0">{{ form.slug.label }} *</label>
+                                <button type="button" data-slug-regen="{{ form.slug.id_for_label }}" class="text-[11px] font-semibold text-[#7C82F8] hover:text-white">تولید خودکار</button>
+                            </div>
+                            {{ form.slug }}
+                            {% for err in form.slug.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+
+                        <div class="{% if form.tag.errors %}has-error{% endif %}">
+                            <label for="{{ form.tag.id_for_label }}" class="mcms-label">{{ form.tag.label }}</label>
+                            {{ form.tag }}
+                            {% for err in form.tag.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="{% if form.short_description.errors %}has-error{% endif %}">
+                        <label for="{{ form.short_description.id_for_label }}" class="mcms-label">{{ form.short_description.label }} *</label>
+                        {{ form.short_description }}
+                        {% for err in form.short_description.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+
+                    <div class="{% if form.description.errors %}has-error{% endif %}">
+                        <label for="{{ form.description.id_for_label }}" class="mcms-label">{{ form.description.label }} *</label>
+                        {{ form.description }}
+                        {% for err in form.description.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+                </div>
+
+                {# SEO Section with Live Preview #}
+                <div class="liquid-glass-card rounded-2xl p-6 space-y-5">
+                    <h2 class="text-[15px] font-extrabold text-white border-b border-white/10 pb-3">تنظیمات سئو و پیش‌نمایش جستجو</h2>
+
+                    <div class="rounded-xl border border-white/10 bg-[#070911]/70 p-4 space-y-1.5"
+                         data-seo-preview
+                         data-seo-title-input="{{ form.seo_title.id_for_label }}"
+                         data-seo-fallback-title="{{ form.name.id_for_label }}"
+                         data-seo-desc-input="{{ form.seo_description.id_for_label }}"
+                         data-seo-fallback-desc="{{ form.short_description.id_for_label }}"
+                         data-seo-slug-input="{{ form.slug.id_for_label }}">
+                        <div class="text-[11px] text-[#34D399] truncate" dir="ltr">/posts/<span data-seo-out-slug>slug</span>/</div>
+                        <div class="text-[15px] font-bold text-[#7C82F8] truncate" data-seo-out-title>عنوان صفحه</div>
+                        <div class="text-[12.5px] text-slate-300 leading-relaxed line-clamp-2" data-seo-out-desc>توضیحات متا برای نمایش در نتایج موتور جستجو...</div>
+                    </div>
+
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div class="{% if form.seo_title.errors %}has-error{% endif %}">
+                            <label for="{{ form.seo_title.id_for_label }}" class="mcms-label">{{ form.seo_title.label }}</label>
+                            {{ form.seo_title }}
+                            {% if form.seo_title.help_text %}<p class="mcms-help">{{ form.seo_title.help_text }}</p>{% endif %}
+                            {% for err in form.seo_title.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+
+                        <div class="{% if form.focus_keyword.errors %}has-error{% endif %}">
+                            <label for="{{ form.focus_keyword.id_for_label }}" class="mcms-label">{{ form.focus_keyword.label }}</label>
+                            {{ form.focus_keyword }}
+                            {% if form.focus_keyword.help_text %}<p class="mcms-help">{{ form.focus_keyword.help_text }}</p>{% endif %}
+                            {% for err in form.focus_keyword.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="{% if form.seo_description.errors %}has-error{% endif %}">
+                        <label for="{{ form.seo_description.id_for_label }}" class="mcms-label">{{ form.seo_description.label }}</label>
+                        {{ form.seo_description }}
+                        {% if form.seo_description.help_text %}<p class="mcms-help">{{ form.seo_description.help_text }}</p>{% endif %}
+                        {% for err in form.seo_description.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+
+                    <div class="{% if form.schema_type.errors %}has-error{% endif %}">
+                        <label for="{{ form.schema_type.id_for_label }}" class="mcms-label">{{ form.schema_type.label }}</label>
+                        {{ form.schema_type }}
+                        {% for err in form.schema_type.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+                </div>
+
+                {# Related Link #}
+                <div class="liquid-glass-card rounded-2xl p-6 space-y-5">
+                    <h2 class="text-[15px] font-extrabold text-white border-b border-white/10 pb-3">لینک و ضمیمه مرتبط</h2>
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div class="{% if form.link_name.errors %}has-error{% endif %}">
+                            <label for="{{ form.link_name.id_for_label }}" class="mcms-label">{{ form.link_name.label }}</label>
+                            {{ form.link_name }}
+                            {% for err in form.link_name.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="{% if form.link.errors %}has-error{% endif %}">
+                            <label for="{{ form.link.id_for_label }}" class="mcms-label">{{ form.link.label }}</label>
+                            {{ form.link }}
+                            {% for err in form.link.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+                    <div class="{% if form.link_description.errors %}has-error{% endif %}">
+                        <label for="{{ form.link_description.id_for_label }}" class="mcms-label">{{ form.link_description.label }}</label>
+                        {{ form.link_description }}
+                        {% for err in form.link_description.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div class="{% if form.file.errors %}has-error{% endif %}">
+                        <label for="{{ form.file.id_for_label }}" class="mcms-label">{{ form.file.label }}</label>
+                        {{ form.file }}
+                        {% for err in form.file.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            {# Sidebar Column #}
+            <div class="xl:col-span-4 space-y-6">
+                <div class="liquid-glass-card rounded-2xl p-6 space-y-4">
+                    <h2 class="text-[15px] font-extrabold text-white border-b border-white/10 pb-3">تنظیمات انتشار</h2>
+
+                    <div class="{% if form.category.errors %}has-error{% endif %}">
+                        <label for="{{ form.category.id_for_label }}" class="mcms-label">{{ form.category.label }} *</label>
+                        {{ form.category }}
+                        {% for err in form.category.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+
+                    <div class="{% if form.department.errors %}has-error{% endif %}">
+                        <label for="{{ form.department.id_for_label }}" class="mcms-label">{{ form.department.label }}</label>
+                        {{ form.department }}
+                        {% for err in form.department.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+
+                    <div class="{% if form.published_at.errors %}has-error{% endif %}">
+                        <label for="{{ form.published_at.id_for_label }}" class="mcms-label">{{ form.published_at.label }}</label>
+                        {{ form.published_at }}
+                        {% for err in form.published_at.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+
+                    <div class="grid gap-4 grid-cols-2">
+                        <div class="{% if form.reading_time.errors %}has-error{% endif %}">
+                            <label for="{{ form.reading_time.id_for_label }}" class="mcms-label">{{ form.reading_time.label }}</label>
+                            {{ form.reading_time }}
+                            {% for err in form.reading_time.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="{% if form.sort_number.errors %}has-error{% endif %}">
+                            <label for="{{ form.sort_number.id_for_label }}" class="mcms-label">{{ form.sort_number.label }}</label>
+                            {{ form.sort_number }}
+                            {% for err in form.sort_number.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3 pt-2">
+                        {{ form.is_active }}
+                        <label for="{{ form.is_active.id_for_label }}" class="text-[13px] font-bold text-slate-200 cursor-pointer">{{ form.is_active.label }}</label>
+                    </div>
+                </div>
+
+                {# Media Previews #}
+                <div class="liquid-glass-card rounded-2xl p-6 space-y-5">
+                    <h2 class="text-[15px] font-extrabold text-white border-b border-white/10 pb-3">تصاویر مقاله</h2>
+
+                    <div class="space-y-2 {% if form.logo.errors %}has-error{% endif %}">
+                        <label for="{{ form.logo.id_for_label }}" class="mcms-label">{{ form.logo.label }} *</label>
+                        <div id="preview-post-logo" class="mcms-preview-box" data-auto-preview-for="{{ form.logo.id_for_label }}">
+                            {% if form.instance.pk and form.instance.logo %}
+                                <img src="{{ form.instance.logo.url }}" alt="{{ form.instance.logo_alt|default:form.instance.name }}">
+                            {% else %}
+                                <span class="text-xs text-slate-500">پیش‌نمایش لوگو</span>
+                            {% endif %}
+                        </div>
+                        {{ form.logo }}
+                        <p class="mcms-help" data-preview-meta="preview-post-logo">فرمت مجاز: PNG, JPG, WEBP — حداکثر ۱۰۰ کیلوبایت</p>
+                        {% for err in form.logo.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        <label for="{{ form.logo_alt.id_for_label }}" class="mcms-label pt-1">{{ form.logo_alt.label }}</label>
+                        {{ form.logo_alt }}
+                    </div>
+
+                    <div class="space-y-2 border-t border-white/10 pt-4 {% if form.image.errors %}has-error{% endif %}">
+                        <label for="{{ form.image.id_for_label }}" class="mcms-label">{{ form.image.label }} *</label>
+                        <div id="preview-post-image" class="mcms-preview-box" data-auto-preview-for="{{ form.image.id_for_label }}">
+                            {% if form.instance.pk and form.instance.image %}
+                                <img src="{{ form.instance.image.url }}" alt="{{ form.instance.image_alt|default:form.instance.name }}">
+                            {% else %}
+                                <span class="text-xs text-slate-500">پیش‌نمایش تصویر اصلی</span>
+                            {% endif %}
+                        </div>
+                        {{ form.image }}
+                        <p class="mcms-help" data-preview-meta="preview-post-image">فرمت مجاز: PNG, JPG, WEBP — حداکثر ۱۰۰ کیلوبایت</p>
+                        {% for err in form.image.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        <label for="{{ form.image_alt.id_for_label }}" class="mcms-label pt-1">{{ form.image_alt.label }}</label>
+                        {{ form.image_alt }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mcms-sticky-save p-4 flex flex-wrap items-center justify-between gap-3">
+            <a href="{{ list_url }}" class="mcms-btn mcms-btn-ghost">انصراف</a>
+            <button type="submit" class="mcms-btn mcms-btn-primary" data-loading-text="در حال ذخیره پست...">ذخیره پست</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block admin_js %}
+{{ media.js }}
+{% endblock %}

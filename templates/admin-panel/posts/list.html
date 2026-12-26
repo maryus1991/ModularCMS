@@ -1,0 +1,94 @@
+{% extends "admin-panel/admin-base.html" %}
+{% load jalali_filters %}
+
+{% block admin_title %}مدیریت پست‌ها{% endblock %}
+{% block admin_data_page %}admin-posts{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+    {% if can_add %}
+        {% url 'admin_panel:post_create' as create_url %}
+        {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle action_url=create_url action_label="ایجاد پست جدید" %}
+    {% else %}
+        {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle %}
+    {% endif %}
+
+    {% include "admin-panel/includes/search-filter.html" with search_placeholder="جستجو در عنوان، نامک یا برچسب..." %}
+
+    <div class="liquid-glass-card rounded-2xl p-4 sm:p-5">
+        {% if posts %}
+        <div class="mcms-table-wrap">
+            <table class="mcms-table">
+                <thead>
+                    <tr>
+                        <th>مقاله / خبر</th>
+                        <th>دسته‌بندی</th>
+                        <th>معاونت</th>
+                        <th>تاریخ انتشار</th>
+                        <th>وضعیت</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for post in posts %}
+                    <tr>
+                        <td>
+                            <div class="flex items-center gap-3 min-w-[220px]">
+                                {% if post.logo %}
+                                <img src="{{ post.logo.url }}" alt="{{ post.logo_alt|default:post.name }}" class="h-10 w-10 rounded-xl object-cover border border-white/10 shrink-0">
+                                {% endif %}
+                                <div class="min-w-0">
+                                    <div class="font-bold text-white truncate max-w-[260px]">{{ post.name }}</div>
+                                    <div class="text-[11px] text-slate-400 font-mono truncate max-w-[240px]" dir="ltr">{{ post.slug }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="mcms-badge mcms-badge-info">{{ post.category.name }}</span></td>
+                        <td class="text-slate-300">{% if post.department %}{{ post.department.name }}{% else %}-{% endif %}</td>
+                        <td class="text-slate-300 tabular-nums text-[12px]">
+                            {% if post.published_at %}{{ post.published_at|jalali_fa_dt }}{% else %}<span class="mcms-badge mcms-badge-warning">پیش‌نویس</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if post.is_deleted %}
+                                {% include "admin-panel/includes/status-badge.html" with variant="danger" label="حذف‌شده" %}
+                            {% else %}
+                                {% include "admin-panel/includes/status-badge.html" with active=post.is_active %}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="flex items-center gap-1.5">
+                                {% if post.is_deleted %}
+                                    {% if can_change %}
+                                    <form method="post" action="{% url 'admin_panel:post_restore' post.pk %}" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="mcms-btn mcms-btn-ghost mcms-btn-sm">بازیابی</button>
+                                    </form>
+                                    {% endif %}
+                                {% else %}
+                                    {% if can_change %}
+                                    <a href="{% url 'admin_panel:post_edit' post.pk %}" class="mcms-btn mcms-btn-ghost mcms-btn-sm">ویرایش</a>
+                                    {% endif %}
+                                    {% if can_delete %}
+                                    <button type="button"
+                                            class="mcms-btn mcms-btn-danger mcms-btn-sm"
+                                            data-delete-url="{% url 'admin_panel:post_delete' post.pk %}"
+                                            data-delete-title="حذف پست"
+                                            data-delete-message="آیا از انتقال پست «{{ post.name }}» به سطل بازیافت اطمینان دارید؟">
+                                        حذف
+                                    </button>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "admin-panel/includes/pagination.html" %}
+        {% else %}
+            {% include "admin-panel/includes/empty-state.html" with title="پستی یافت نشد" description="مقاله یا اطلاعیه‌ای با فیلترهای انتخاب‌شده پیدا نشد." %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

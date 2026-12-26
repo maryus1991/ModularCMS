@@ -1,0 +1,84 @@
+{% extends "admin-panel/admin-base.html" %}
+{% load jalali_filters %}
+
+{% block admin_title %}دسته‌بندی پست‌ها{% endblock %}
+{% block admin_data_page %}admin-post-categories{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+    {% if can_add %}
+        {% url 'admin_panel:post_category_create' as create_url %}
+        {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle action_url=create_url action_label="ایجاد دسته‌بندی جدید" %}
+    {% else %}
+        {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle %}
+    {% endif %}
+
+    {% include "admin-panel/includes/search-filter.html" with search_placeholder="جستجو در نام یا نامک دسته‌بندی..." %}
+
+    <div class="liquid-glass-card rounded-2xl p-4 sm:p-5">
+        {% if categories %}
+        <div class="mcms-table-wrap">
+            <table class="mcms-table">
+                <thead>
+                    <tr>
+                        <th>نام دسته‌بندی</th>
+                        <th>نامک (Slug)</th>
+                        <th>تعداد پست‌ها</th>
+                        <th>ترتیب نمایش</th>
+                        <th>وضعیت</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat in categories %}
+                    <tr>
+                        <td class="font-bold text-white">{{ cat.name }}</td>
+                        <td class="text-slate-300 font-mono text-[12px]" dir="ltr">{{ cat.slug }}</td>
+                        <td class="tabular-nums">
+                            <span class="mcms-badge mcms-badge-info">{{ cat.posts_count|fa_num }} پست</span>
+                        </td>
+                        <td class="tabular-nums text-slate-300">{{ cat.sort_number|fa_num }}</td>
+                        <td>
+                            {% if cat.is_deleted %}
+                                {% include "admin-panel/includes/status-badge.html" with variant="danger" label="حذف‌شده" %}
+                            {% else %}
+                                {% include "admin-panel/includes/status-badge.html" with active=cat.is_active %}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="flex items-center gap-1.5">
+                                {% if cat.is_deleted %}
+                                    {% if can_change %}
+                                    <form method="post" action="{% url 'admin_panel:post_category_restore' cat.pk %}" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="mcms-btn mcms-btn-ghost mcms-btn-sm">بازیابی</button>
+                                    </form>
+                                    {% endif %}
+                                {% else %}
+                                    {% if can_change %}
+                                    <a href="{% url 'admin_panel:post_category_edit' cat.pk %}" class="mcms-btn mcms-btn-ghost mcms-btn-sm">ویرایش</a>
+                                    {% endif %}
+                                    {% if can_delete %}
+                                    <button type="button"
+                                            class="mcms-btn mcms-btn-danger mcms-btn-sm"
+                                            data-delete-url="{% url 'admin_panel:post_category_delete' cat.pk %}"
+                                            data-delete-title="حذف دسته‌بندی"
+                                            data-delete-message="آیا از حذف نرم دسته‌بندی «{{ cat.name }}» اطمینان دارید؟">
+                                        حذف
+                                    </button>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "admin-panel/includes/pagination.html" %}
+        {% else %}
+            {% include "admin-panel/includes/empty-state.html" with title="دسته‌بندی‌ای یافت نشد" description="هیچ دسته‌بندی پستی با شرایط فیلتر فعلی وجود ندارد." %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
