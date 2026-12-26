@@ -1,0 +1,136 @@
+{% extends "admin-panel/admin-base.html" %}
+
+{% block admin_title %}{{ panel_page_title }}{% endblock %}
+{% block admin_data_page %}admin-department-form{% endblock %}
+
+{% block admin_css %}
+{{ media.css }}
+{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+    {% url 'admin_panel:department_list' as list_url %}
+    {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle secondary_url=list_url secondary_label="بازگشت به لیست دپارتمان‌ها" %}
+
+    <form method="post" enctype="multipart/form-data" class="mcms-admin-form space-y-6" data-submit-loading>
+        {% csrf_token %}
+        {% include "admin-panel/includes/form-errors.html" with show_field_summary=True %}
+
+        <div class="grid gap-6 xl:grid-cols-12">
+            <div class="xl:col-span-8 space-y-6">
+                <div class="liquid-glass-card rounded-2xl p-6 space-y-5">
+                    <h2 class="text-[15px] font-extrabold text-white border-b border-white/10 pb-3">مشخصات دپارتمان</h2>
+
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div class="{% if form.name.errors %}has-error{% endif %}">
+                            <label for="{{ form.name.id_for_label }}" class="mcms-label">{{ form.name.label }} *</label>
+                            {{ form.name }}
+                            {% for err in form.name.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+
+                        <div class="{% if form.parent.errors %}has-error{% endif %}">
+                            <label for="{{ form.parent.id_for_label }}" class="mcms-label">{{ form.parent.label }}</label>
+                            {{ form.parent }}
+                            {% for err in form.parent.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="{% if form.short_description.errors %}has-error{% endif %}">
+                        <label for="{{ form.short_description.id_for_label }}" class="mcms-label">{{ form.short_description.label }} *</label>
+                        {{ form.short_description }}
+                        {% for err in form.short_description.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+
+                    <div class="{% if form.description.errors %}has-error{% endif %}">
+                        <label for="{{ form.description.id_for_label }}" class="mcms-label">{{ form.description.label }} *</label>
+                        {{ form.description }}
+                        {% for err in form.description.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+                </div>
+
+                {# Read-only related Working Groups & Core Objectives when editing #}
+                {% if form.instance.pk %}
+                <div class="grid gap-6 md:grid-cols-2">
+                    <div class="liquid-glass-card rounded-2xl p-5 space-y-3">
+                        <h3 class="text-[14px] font-extrabold text-white border-b border-white/10 pb-2">کارگروه‌های تخصصی مرتبط (فقط نمایش)</h3>
+                        {% if working_groups %}
+                        <ul class="space-y-2">
+                            {% for wg in working_groups %}
+                            <li class="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                                <div class="text-[13px] font-bold text-white">{{ wg.name }}</div>
+                                <div class="text-[11.5px] text-slate-400 mt-1">{{ wg.short_description }}</div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p class="text-[12.5px] text-slate-500">کارگروه تخصصی فعالی ثبت نشده است.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="liquid-glass-card rounded-2xl p-5 space-y-3">
+                        <h3 class="text-[14px] font-extrabold text-white border-b border-white/10 pb-2">اهداف و اولویت‌های محوری (فقط نمایش)</h3>
+                        {% if core_objectives %}
+                        <ul class="space-y-2">
+                            {% for obj in core_objectives %}
+                            <li class="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                                <div class="text-[13px] font-bold text-white">{{ obj.title }}</div>
+                                {% if obj.description %}<div class="text-[11.5px] text-slate-400 mt-1">{{ obj.description }}</div>{% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p class="text-[12.5px] text-slate-500">هدف محوری فعالی ثبت نشده است.</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="xl:col-span-4 space-y-6">
+                <div class="liquid-glass-card rounded-2xl p-6 space-y-4">
+                    <h2 class="text-[15px] font-extrabold text-white border-b border-white/10 pb-3">تنظیمات نمایش</h2>
+
+                    <div class="{% if form.sort_number.errors %}has-error{% endif %}">
+                        <label for="{{ form.sort_number.id_for_label }}" class="mcms-label">{{ form.sort_number.label }}</label>
+                        {{ form.sort_number }}
+                        {% for err in form.sort_number.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+
+                    <div class="flex items-center gap-3 pt-1">
+                        {{ form.show_in_main_page }}
+                        <label for="{{ form.show_in_main_page.id_for_label }}" class="text-[13px] font-bold text-slate-200 cursor-pointer">{{ form.show_in_main_page.label }}</label>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        {{ form.is_active }}
+                        <label for="{{ form.is_active.id_for_label }}" class="text-[13px] font-bold text-slate-200 cursor-pointer">{{ form.is_active.label }}</label>
+                    </div>
+                </div>
+
+                <div class="liquid-glass-card rounded-2xl p-6 space-y-3 {% if form.logo.errors %}has-error{% endif %}">
+                    <h2 class="text-[15px] font-extrabold text-white border-b border-white/10 pb-3">لوگوی دپارتمان</h2>
+                    <div id="preview-dept-logo" class="mcms-preview-box" data-auto-preview-for="{{ form.logo.id_for_label }}">
+                        {% if form.instance.pk and form.instance.logo %}
+                            <img src="{{ form.instance.logo.url }}" alt="{{ form.instance.name }}">
+                        {% else %}
+                            <span class="text-xs text-slate-500">پیش‌نمایش لوگو (۱۶:۹)</span>
+                        {% endif %}
+                    </div>
+                    {{ form.logo }}
+                    <p class="mcms-help" data-preview-meta="preview-dept-logo">{{ form.logo.help_text }}</p>
+                    {% for err in form.logo.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="mcms-sticky-save p-4 flex flex-wrap items-center justify-between gap-3">
+            <a href="{{ list_url }}" class="mcms-btn mcms-btn-ghost">انصراف</a>
+            <button type="submit" class="mcms-btn mcms-btn-primary" data-loading-text="در حال ذخیره دپارتمان...">ذخیره دپارتمان</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block admin_js %}
+{{ media.js }}
+{% endblock %}
