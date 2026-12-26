@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 import secrets
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlsplit
 from django.urls import reverse_lazy
 from django.core.exceptions import ImproperlyConfigured
 
@@ -34,6 +35,36 @@ def _env_list(name: str, default: list[str]) -> list[str]:
     if not raw:
         return default
     return [item.strip() for item in raw.split(",") if item.strip()]
+
+
+def _parse_database_url(url: str) -> dict[str, object]:
+    """Parse a PostgreSQL DATABASE_URL into a Django DATABASES entry."""
+    parsed = urlsplit(url)
+    if parsed.scheme not in {"postgres", "postgresql"}:
+        raise ImproperlyConfigured(
+            "DATABASE_URL must use the 'postgres://' or 'postgresql://' scheme."
+        )
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise ImproperlyConfigured("DATABASE_URL contains an invalid port.") from exc
+
+    name = unquote(parsed.path.lstrip("/"))
+    if not name:
+        raise ImproperlyConfigured("DATABASE_URL must specify a database name.")
+
+    options = {key: values[-1] for key, values in parse_qs(parsed.query).items()}
+    db_config: dict[str, object] = {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": name,
+        "USER": unquote(parsed.username) if parsed.username is not None else "",
+        "PASSWORD": unquote(parsed.password) if parsed.password is not None else "",
+        "HOST": parsed.hostname or options.pop("host", ""),
+        "PORT": str(port) if port is not None else "",
+    }
+    if options:
+        db_config["OPTIONS"] = options
+    return db_config
 
 
 def _load_or_create_dev_secret_key(path: Path) -> str:
@@ -191,15 +222,21 @@ else:
     }
 
 
-# Database
+# Database (uses PostgreSQL when DATABASE_URL is set, otherwise falls back to SQLite)
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+if DATABASE_URL:
+    DATABASES = {
+        "default": _parse_database_url(DATABASE_URL),
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 USER_MODEL = 'user.User'
