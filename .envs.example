@@ -1,6 +1,6 @@
-# Copy values into your shell, process manager, or container runtime and replace placeholders.
-# Note: config/settings.py reads process environment variables directly (os.environ)
-# and does not automatically load .env files.
+# Copy this file to .envs and replace placeholders (or export values in your shell/runtime).
+# config/settings.py automatically loads BASE_DIR/.envs without overriding existing
+# process environment variables (os.environ).
 
 # Core Django
 # DJANGO_SETTINGS_MODULE=config.settings

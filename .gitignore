@@ -154,6 +154,7 @@ activemq-data/
 
 # Environments
 .env
+.envs
 .envrc
 .dev_secret_key
 .dev_secret_key.*.tmp

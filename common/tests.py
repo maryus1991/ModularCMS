@@ -1,9 +1,15 @@
+import os
 from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase
 from PIL import Image
+
+from config.settings import _load_env_file
 
 from .path import UploadPath
 from .sanitizer import is_safe_url, sanitize_html, sanitize_url, validate_svg_xml
@@ -91,3 +97,76 @@ class UploadPathAndValidatorTests(SimpleTestCase):
         fake_png = SimpleUploadedFile("bad.png", b"<script>alert(1)</script>", content_type="image/png")
         with self.assertRaises(ValidationError):
             validate_image_content(fake_png)
+
+
+class EnvFileLoaderTests(SimpleTestCase):
+    def test_load_env_file_parses_values_without_overriding_environ(self):
+        env_content = "\ufeff" + "\n".join(
+            [
+                "# comment",
+                "",
+                "EXISTING_VAR=from_file",
+                "EMPTY_EXISTING=from_file",
+                "PLAIN_VAR=hello",
+                "export EXPORTED_VAR=world",
+                "INLINE_COMMENT=value # trailing comment",
+                "HASH_IN_VALUE=abc#123",
+                'DOUBLE_QUOTED="a \\"quoted\\" # value\\nline2\\\\end"',
+                "SINGLE_QUOTED='raw \\\"value\\\" # keep'",
+                "QUOTED_WITH_COMMENT=\"ok\" # comment",
+                "QUOTED_HASH_COMMENT=\"ok\"#comment",
+                "EMPTY_VAR=",
+                "URL_WITH_EQUALS=postgresql://u:p@127.0.0.1:5432/db?sslmode=require",
+                "PERSIAN_VAR=سلام دنیا",
+                "LINE_WITHOUT_EQUALS",
+                "export_PREFIX_KEY=kept",
+            ]
+        )
+        with TemporaryDirectory() as tmp:
+            env_path = Path(tmp) / ".envs"
+            env_path.write_text(env_content, encoding="utf-8")
+            with patch.dict(
+                os.environ,
+                {"EXISTING_VAR": "from_os", "EMPTY_EXISTING": ""},
+                clear=True,
+            ):
+                _load_env_file(env_path)
+                self.assertEqual(os.environ["EXISTING_VAR"], "from_os")
+                self.assertEqual(os.environ["EMPTY_EXISTING"], "")
+                self.assertEqual(os.environ["PLAIN_VAR"], "hello")
+                self.assertEqual(os.environ["EXPORTED_VAR"], "world")
+                self.assertEqual(os.environ["INLINE_COMMENT"], "value")
+                self.assertEqual(os.environ["HASH_IN_VALUE"], "abc#123")
+                self.assertEqual(
+                    os.environ["DOUBLE_QUOTED"], 'a "quoted" # value\nline2\\end'
+                )
+                self.assertEqual(os.environ["SINGLE_QUOTED"], 'raw \\"value\\" # keep')
+                self.assertEqual(os.environ["QUOTED_WITH_COMMENT"], "ok")
+                self.assertEqual(os.environ["QUOTED_HASH_COMMENT"], "ok")
+                self.assertEqual(os.environ["EMPTY_VAR"], "")
+                self.assertEqual(
+                    os.environ["URL_WITH_EQUALS"],
+                    "postgresql://u:p@127.0.0.1:5432/db?sslmode=require",
+                )
+                self.assertEqual(os.environ["PERSIAN_VAR"], "سلام دنیا")
+                self.assertEqual(os.environ["export_PREFIX_KEY"], "kept")
+                self.assertNotIn("LINE_WITHOUT_EQUALS", os.environ)
+
+    def test_load_env_file_ignores_missing_file(self):
+        with TemporaryDirectory() as tmp:
+            _load_env_file(Path(tmp) / ".envs")
+
+    def test_load_env_file_rejects_malformed_lines_without_leaking_values(self):
+        cases = (
+            'SECRET_KEY="supersecret-unterminated',
+            'SECRET_KEY="supersecret"extra',
+            "1INVALID=supersecret",
+        )
+        with TemporaryDirectory() as tmp:
+            env_path = Path(tmp) / ".envs"
+            for content in cases:
+                env_path.write_text(content, encoding="utf-8")
+                with patch.dict(os.environ, {}, clear=True):
+                    with self.assertRaises(ImproperlyConfigured) as ctx:
+                        _load_env_file(env_path)
+                    self.assertNotIn("supersecret", str(ctx.exception))

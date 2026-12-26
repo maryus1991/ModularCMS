@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 import os
+import re
 import secrets
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -18,6 +19,96 @@ from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+_ENV_KEY_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_DOUBLE_QUOTED_ESCAPES = {
+    '"': '"',
+    "\\": "\\",
+    "n": "\n",
+    "r": "\r",
+    "t": "\t",
+}
+
+
+def _parse_env_value(raw: str, path: Path, line_no: int) -> str:
+    """Parse a single quoted or unquoted value from a .envs file."""
+    value = raw.strip()
+    if not value:
+        return ""
+
+    quote = value[0]
+    if quote in {'"', "'"}:
+        chars: list[str] = []
+        idx = 1
+        length = len(value)
+        closed = False
+        while idx < length:
+            ch = value[idx]
+            if quote == '"' and ch == "\\" and idx + 1 < length:
+                nxt = value[idx + 1]
+                if nxt in _DOUBLE_QUOTED_ESCAPES:
+                    chars.append(_DOUBLE_QUOTED_ESCAPES[nxt])
+                else:
+                    chars.append(ch)
+                    chars.append(nxt)
+                idx += 2
+                continue
+            if ch == quote:
+                closed = True
+                idx += 1
+                break
+            chars.append(ch)
+            idx += 1
+        if not closed:
+            raise ImproperlyConfigured(
+                f"Unterminated quoted value in {path.name} on line {line_no}."
+            )
+        trailing = value[idx:].lstrip()
+        if trailing and not trailing.startswith("#"):
+            raise ImproperlyConfigured(
+                f"Invalid trailing characters in {path.name} on line {line_no}."
+            )
+        return "".join(chars)
+
+    # Unquoted value: treat whitespace followed by '#' as an inline comment.
+    for idx, ch in enumerate(value):
+        if ch == "#" and idx > 0 and value[idx - 1].isspace():
+            return value[:idx].rstrip()
+    return value
+
+
+def _load_env_file(path: Path) -> None:
+    """Load key=value pairs from a .envs file without overriding os.environ."""
+    if not path.is_file():
+        return
+
+    try:
+        content = path.read_text(encoding="utf-8-sig")
+    except OSError as exc:
+        raise ImproperlyConfigured(
+            f"Could not read environment file {path.name}."
+        ) from exc
+
+    for line_no, line in enumerate(content.splitlines(), start=1):
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if stripped.startswith(("export ", "export\t")):
+            stripped = stripped[6:].lstrip()
+
+        key, sep, raw_value = stripped.partition("=")
+        if not sep:
+            continue
+        key = key.strip()
+        if not _ENV_KEY_RE.fullmatch(key):
+            raise ImproperlyConfigured(
+                f"Invalid variable name in {path.name} on line {line_no}."
+            )
+
+        os.environ.setdefault(key, _parse_env_value(raw_value, path, line_no))
+
+
+_load_env_file(BASE_DIR / ".envs")
 
 
 # Quick-start development settings - unsuitable for production
