@@ -130,7 +130,7 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'config.urls'
-LOGIN_REDIRECT_URL = reverse_lazy("admin:index")
+LOGIN_REDIRECT_URL = reverse_lazy("admin_panel:dashboard")
 
 
 FORM_RENDERER = "django_rust_templates.forms.RustFormRenderer"

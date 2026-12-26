@@ -1,0 +1,444 @@
+"""Comprehensive tests for the ModularCMS custom Django Admin Panel."""
+
+from __future__ import annotations
+
+import io
+import json
+
+from django.contrib.auth.models import Group, Permission
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase
+from django.urls import reverse
+from PIL import Image
+
+from department.models import Department, DepartmentCoreObjective, DepartmentSpecializedWorkingGroup
+from event.models import Event
+from form.models import Form, FormAnswer, FormCategory, FormField, FormFieldOptions
+from post.models import Post, PostCategory
+from settings.admin_views import _build_settings_forms
+from settings.services import get_all_singleton_instances, get_site_settings
+from user.models import User
+
+
+def _make_png(name: str = "test.png", size=(16, 9)) -> SimpleUploadedFile:
+    buf = io.BytesIO()
+    img = Image.new("RGB", size, color=(30, 80, 120))
+    img.save(buf, format="PNG")
+    return SimpleUploadedFile(name, buf.getvalue(), content_type="image/png")
+
+
+def _make_large_png(name: str = "large.png") -> SimpleUploadedFile:
+    # Create an uncompressed PNG above 50KB for Department logo validation check
+    buf = io.BytesIO()
+    img = Image.effect_noise((220, 220), 100).convert("RGB")
+    img.save(buf, format="PNG")
+    return SimpleUploadedFile(name, buf.getvalue(), content_type="image/png")
+
+
+class CustomAdminPanelTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.superuser = User.objects.create_superuser(
+            username="panel_super",
+            email="super@example.com",
+            password="StrongPassword123!",
+            type_of_user=User.TypeOfUser.MANAGER,
+        )
+        cls.staff_no_perms = User.objects.create_user(
+            username="panel_staff_none",
+            email="staffnone@example.com",
+            password="StrongPassword123!",
+            is_staff=True,
+            type_of_user=User.TypeOfUser.WRITER,
+        )
+        cls.regular_user = User.objects.create_user(
+            username="regular_user",
+            email="reg@example.com",
+            password="StrongPassword123!",
+            type_of_user=User.TypeOfUser.WRITER,
+        )
+        cls.post_viewer = User.objects.create_user(
+            username="post_viewer",
+            email="pv@example.com",
+            password="StrongPassword123!",
+            is_staff=True,
+            type_of_user=User.TypeOfUser.INSPECTOR,
+        )
+        view_post_perm = Permission.objects.get(content_type__app_label="post", codename="view_post")
+        cls.post_viewer.user_permissions.add(view_post_perm)
+
+        cls.dept_root = Department.objects.create(
+            name="معاونت فرهنگی",
+            short_description="توضیح کوتاه",
+            description="<p>معرفی</p>",
+            logo=_make_png("dept_root.png"),
+            show_in_main_page=True,
+        )
+        cls.dept_child = Department.objects.create(
+            name="واحد رسانه",
+            short_description="زیرمجموعه فرهنگی",
+            description="<p>زیرمجموعه</p>",
+            logo=_make_png("dept_child.png"),
+            parent=cls.dept_root,
+        )
+        DepartmentSpecializedWorkingGroup.objects.create(
+            name="کارگروه تولید محتوا",
+            short_description="توضیح کارگروه",
+            department=cls.dept_root,
+        )
+        DepartmentCoreObjective.objects.create(
+            title="ارتقای سواد رسانه‌ای",
+            description="توضیح هدف",
+            department=cls.dept_root,
+        )
+
+        cls.post_cat = PostCategory.objects.create(name="اخبار", slug="news")
+        cls.post = Post.objects.create(
+            name="خبر تستی اول",
+            slug="test-post-1",
+            category=cls.post_cat,
+            department=cls.dept_root,
+            short_description="خلاصه خبر تستی",
+            description="<p>متن کامل خبر</p>",
+            logo=_make_png("post_logo.png"),
+            image=_make_png("post_img.png"),
+        )
+        cls.event = Event.objects.create(
+            name="همایش دانشجویی",
+            short_description="شرح کوتاه همایش",
+            description="<p>توضیحات همایش</p>",
+            location="تالار مرکزی",
+            start_date="1405/07/15",
+            presenter="بسیج دانشجویی",
+            department=cls.dept_root,
+            logo=_make_png("event_logo.png"),
+        )
+        cls.form_cat = FormCategory.objects.create(name="ثبت‌نام", slug="register")
+        cls.form_obj = Form.objects.create(
+            name="فرم ثبت‌نام همایش",
+            slug="seminar-reg",
+            tag="seminar",
+            category=cls.form_cat,
+            department=cls.dept_root,
+            event=cls.event,
+            short_description="فرم نمونه",
+            description="<p>توضیح فرم</p>",
+        )
+        cls.field_name = FormField.objects.create(
+            form=cls.form_obj,
+            field_type="text",
+            name="نام و نام خانوادگی",
+            description="نام کامل",
+            required=True,
+            sort_number=1,
+        )
+        cls.field_choice = FormField.objects.create(
+            form=cls.form_obj,
+            field_type="select",
+            name="رشته تحصیلی",
+            description="انتخاب رشته",
+            required=False,
+            sort_number=2,
+        )
+        cls.opt_1 = FormFieldOptions.objects.create(field=cls.field_choice, name="علوم تربیتی", sort_number=1)
+        cls.opt_2 = FormFieldOptions.objects.create(field=cls.field_choice, name="ادبیات", sort_number=2)
+
+        cls.answer = FormAnswer.objects.create(
+            field=cls.field_name,
+            json={
+                "form_id": cls.form_obj.pk,
+                "submission_ref": "form-test-001",
+                "submitted_at": "2026-12-20T10:00:00+00:00",
+                "answers": {
+                    str(cls.field_name.pk): "علی رضایی",
+                    str(cls.field_choice.pk): "علوم تربیتی",
+                    "99999": "کلید قدیمی حذف‌شده",
+                },
+            },
+        )
+        # Temporary pre-upload record MUST be excluded from lists/counts
+        cls.temp_upload = FormAnswer.objects.create(
+            field=cls.field_name,
+            json={"status": "uploaded", "file_path": "tmp/test.pdf"},
+        )
+
+    def test_anonymous_redirects_to_login(self):
+        resp = self.client.get(reverse("admin_panel:dashboard"))
+        self.assertEqual(resp.status_code, 302)
+        self.assertIn(reverse("user:login"), resp["Location"])
+
+    def test_regular_user_denied_panel_access(self):
+        self.client.force_login(self.regular_user)
+        resp = self.client.get(reverse("admin_panel:dashboard"))
+        self.assertEqual(resp.status_code, 403)
+
+    def test_scoped_permission_enforcement(self):
+        self.client.force_login(self.post_viewer)
+        self.assertEqual(self.client.get(reverse("admin_panel:dashboard")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("admin_panel:post_list")).status_code, 200)
+        # Cannot access create/edit/delete or other apps
+        self.assertEqual(self.client.get(reverse("admin_panel:post_create")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("admin_panel:event_list")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("admin_panel:user_list")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("admin_panel:settings_edit")).status_code, 403)
+
+    def test_dashboard_and_all_list_views_render_without_public_header_footer(self):
+        self.client.force_login(self.superuser)
+        urls = [
+            reverse("admin_panel:dashboard"),
+            reverse("admin_panel:post_list"),
+            reverse("admin_panel:post_category_list"),
+            reverse("admin_panel:event_list"),
+            reverse("admin_panel:department_list"),
+            reverse("admin_panel:user_list"),
+            reverse("admin_panel:permission_list"),
+            reverse("admin_panel:form_list"),
+            reverse("admin_panel:form_answer_list"),
+            reverse("admin_panel:settings_edit"),
+        ]
+        for url in urls:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200, f"Failed rendering {url}")
+            body = resp.content.decode("utf-8")
+            # Shared admin base structure present
+            self.assertIn("mcms-admin-sidebar", body)
+            self.assertIn("liquid-glass-nav", body)
+            # Public header/footer absent
+            self.assertNotIn("horizontal-navbar", body)
+            self.assertNotIn("<footer", body)
+            # Never leak password hashes
+            self.assertNotIn("pbkdf2_", body)
+            self.assertNotIn("md5$", body)
+
+    def test_post_create_pages_render_and_soft_delete_works(self):
+        self.client.force_login(self.superuser)
+        for name in (
+            "admin_panel:post_create",
+            "admin_panel:post_category_create",
+            "admin_panel:event_create",
+            "admin_panel:department_create",
+            "admin_panel:user_create",
+            "admin_panel:permission_create",
+            "admin_panel:form_create",
+        ):
+            self.assertEqual(self.client.get(reverse(name)).status_code, 200, f"Failed GET {name}")
+
+        # Edit views
+        self.assertEqual(self.client.get(reverse("admin_panel:post_edit", args=[self.post.pk])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("admin_panel:event_edit", args=[self.event.pk])).status_code, 200)
+        dept_resp = self.client.get(reverse("admin_panel:department_edit", args=[self.dept_root.pk]))
+        self.assertEqual(dept_resp.status_code, 200)
+        self.assertIn("کارگروه تولید محتوا", dept_resp.content.decode("utf-8"))
+        self.assertIn("ارتقای سواد رسانه‌ای", dept_resp.content.decode("utf-8"))
+
+        # Soft delete & restore post
+        resp = self.client.post(reverse("admin_panel:post_delete", args=[self.post.pk]))
+        self.assertEqual(resp.status_code, 302)
+        self.post.refresh_from_db()
+        self.assertTrue(self.post.is_deleted)
+        self.assertFalse(self.post.is_active)
+
+        resp = self.client.post(reverse("admin_panel:post_restore", args=[self.post.pk]))
+        self.assertEqual(resp.status_code, 302)
+        self.post.refresh_from_db()
+        self.assertFalse(self.post.is_deleted)
+        self.assertTrue(self.post.is_active)
+
+    def test_department_cycle_prevention_and_50kb_logo_limit(self):
+        self.client.force_login(self.superuser)
+        # Setting root's parent to its child must fail
+        resp = self.client.post(
+            reverse("admin_panel:department_edit", args=[self.dept_root.pk]),
+            data={
+                "name": self.dept_root.name,
+                "parent": self.dept_child.pk,
+                "short_description": self.dept_root.short_description,
+                "description": self.dept_root.description,
+                "sort_number": 0,
+                "is_active": "on",
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.dept_root.refresh_from_db()
+        self.assertIsNone(self.dept_root.parent_id)
+        self.assertIn("has-error", resp.content.decode("utf-8"))
+
+        # Logo over 50KB must be rejected
+        large_file = _make_large_png()
+        self.assertGreater(large_file.size, 50 * 1024)
+        resp = self.client.post(
+            reverse("admin_panel:department_create"),
+            data={
+                "name": "معاونت تستی سنگین",
+                "short_description": "شرح",
+                "description": "<p>تست</p>",
+                "logo": large_file,
+                "sort_number": 0,
+                "is_active": "on",
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("۵۰", resp.content.decode("utf-8").replace("50", "۵۰"))
+        self.assertFalse(Department.objects.filter(name="معاونت تستی سنگین").exists())
+
+    def test_user_create_hashes_password_and_guards_self_lock(self):
+        self.client.force_login(self.superuser)
+        resp = self.client.post(
+            reverse("admin_panel:user_create"),
+            data={
+                "username": "new_writer_1",
+                "first_name": "زهرا",
+                "last_name": "کریمی",
+                "email": "zahra@example.com",
+                "type_of_user": User.TypeOfUser.WRITER,
+                "department": self.dept_root.pk,
+                "is_active": "on",
+                "is_staff": "on",
+                "password1": "VeryStrongPass!99",
+                "password2": "VeryStrongPass!99",
+            },
+        )
+        self.assertEqual(resp.status_code, 302)
+        created = User.objects.get(username="new_writer_1")
+        self.assertTrue(created.check_password("VeryStrongPass!99"))
+        self.assertNotEqual(created.password, "VeryStrongPass!99")
+
+        # Cannot lock self
+        self.client.post(reverse("admin_panel:user_toggle_lock", args=[self.superuser.pk]))
+        self.superuser.refresh_from_db()
+        self.assertTrue(self.superuser.is_active)
+
+    def test_group_permission_matrix_saves_m2m(self):
+        self.client.force_login(self.superuser)
+        perm = Permission.objects.get(content_type__app_label="event", codename="view_event")
+        resp = self.client.post(
+            reverse("admin_panel:permission_create"),
+            data={"name": "ناظر رویداد", "permissions": [perm.pk]},
+        )
+        self.assertEqual(resp.status_code, 302)
+        grp = Group.objects.get(name="ناظر رویداد")
+        self.assertTrue(grp.permissions.filter(pk=perm.pk).exists())
+
+    def test_form_builder_preserves_existing_ids_and_soft_deletes(self):
+        self.client.force_login(self.superuser)
+        payload = {
+            "fields": [
+                {
+                    "client_key": f"f{self.field_name.pk}",
+                    "id": self.field_name.pk,
+                    "name": "نام کامل کاربر",
+                    "field_type": "text",
+                    "description": "راهنمای جدید",
+                    "required": True,
+                    "is_active": True,
+                    "sort_number": 1,
+                    "is_deleted": False,
+                    "options": [],
+                },
+                {
+                    "client_key": f"f{self.field_choice.pk}",
+                    "id": self.field_choice.pk,
+                    "name": "رشته تحصیلی",
+                    "field_type": "select",
+                    "description": "انتخاب رشته",
+                    "required": False,
+                    "is_active": True,
+                    "sort_number": 2,
+                    "is_deleted": False,
+                    "options": [
+                        {"id": self.opt_1.pk, "name": "علوم تربیتی (ویرایش‌شده)", "sort_number": 1, "is_active": True, "is_deleted": False},
+                        {"id": self.opt_2.pk, "name": "ادبیات", "sort_number": 2, "is_active": True, "is_deleted": True},
+                        {"id": None, "name": "روان‌شناسی", "sort_number": 3, "is_active": True, "is_deleted": False},
+                    ],
+                },
+            ]
+        }
+        resp = self.client.post(
+            reverse("admin_panel:form_edit", args=[self.form_obj.pk]),
+            data={
+                "name": self.form_obj.name,
+                "slug": self.form_obj.slug,
+                "tag": self.form_obj.tag,
+                "category": self.form_cat.pk,
+                "department": self.dept_root.pk,
+                "event": self.event.pk,
+                "short_description": self.form_obj.short_description,
+                "description": self.form_obj.description,
+                "complication_time": 5,
+                "sort_number": 0,
+                "is_active": "on",
+                "builder_payload": json.dumps(payload),
+            },
+        )
+        self.assertEqual(resp.status_code, 302)
+        self.field_name.refresh_from_db()
+        self.opt_1.refresh_from_db()
+        self.opt_2.refresh_from_db()
+        self.assertEqual(self.field_name.name, "نام کامل کاربر")
+        self.assertEqual(self.opt_1.name, "علوم تربیتی (ویرایش‌شده)")
+        self.assertTrue(self.opt_2.is_deleted)
+        self.assertTrue(self.field_choice.options.filter(name="روان‌شناسی", is_deleted=False).exists())
+
+    def test_form_answers_exclude_uploaded_temps_and_map_fields(self):
+        self.client.force_login(self.superuser)
+        list_resp = self.client.get(reverse("admin_panel:form_answer_list"))
+        self.assertEqual(list_resp.status_code, 200)
+        list_html = list_resp.content.decode("utf-8")
+        self.assertIn("form-test-001", list_html)
+        self.assertNotIn("tmp/test.pdf", list_html)
+
+        detail_resp = self.client.get(reverse("admin_panel:form_answer_detail", args=[self.answer.pk]))
+        self.assertEqual(detail_resp.status_code, 200)
+        detail_html = detail_resp.content.decode("utf-8")
+        self.assertIn("علی رضایی", detail_html)
+        self.assertIn("علوم تربیتی", detail_html)
+        self.assertIn("کلید قدیمی حذف‌شده", detail_html)
+
+    def test_unified_settings_rejects_partial_save_and_saves_atomically(self):
+        self.client.force_login(self.superuser)
+        instances = get_all_singleton_instances()
+        forms_map = _build_settings_forms(instances)
+        original_name = instances["site"].name
+
+        post_data = {}
+        for prefix, form in forms_map.items():
+            for fname, field in form.fields.items():
+                val = form.initial.get(fname, getattr(form.instance, fname, ""))
+                if val is None or fname in ("logo", "favicon", "hero_banner_image") or fname.startswith("social_media_icon_"):
+                    continue
+                if hasattr(val, "pk"):
+                    val = val.pk
+                elif isinstance(val, bool):
+                    if val:
+                        post_data[f"{prefix}-{fname}"] = "on"
+                    continue
+                post_data[f"{prefix}-{fname}"] = val
+
+        # Trigger invalid URL in social media while modifying site-name (via compact settings_payload)
+        bad_data = dict(post_data)
+        bad_data["site-name"] = "نام نامعتبر نباید ذخیره شود"
+        bad_data["social-social_media_url_1"] = "javascript:alert(1)"
+        resp = self.client.post(
+            reverse("admin_panel:settings_edit"),
+            data={"settings_payload": json.dumps(bad_data)},
+        )
+        self.assertEqual(resp.status_code, 200)
+        instances["site"].refresh_from_db()
+        self.assertEqual(instances["site"].name, original_name)
+
+        # Valid atomic save updates settings & invalidates cache
+        good_data = dict(post_data)
+        good_data["site-name"] = "نام جدید سایت تستی"
+        resp = self.client.post(
+            reverse("admin_panel:settings_edit"),
+            data={"settings_payload": json.dumps(good_data)},
+        )
+        self.assertEqual(resp.status_code, 302)
+        instances["site"].refresh_from_db()
+        self.assertEqual(instances["site"].name, "نام جدید سایت تستی")
+        self.assertEqual(get_site_settings()["name"], "نام جدید سایت تستی")
+
+    def test_logout_requires_post(self):
+        self.client.force_login(self.superuser)
+        self.assertEqual(self.client.get(reverse("admin_panel:logout")).status_code, 405)
+        self.assertEqual(self.client.post(reverse("admin_panel:logout")).status_code, 302)
