@@ -606,6 +606,7 @@ DEMO_EVENTS = [
         ),
         "location": "پردیس شهید باهنر اصفهان — سالن کارگاه رسانه",
         "offset_days": 10,
+        "start_time": "14:00",
         "duration_note": "۲ جلسه عملی · مهلت ثبت‌نام تا ۳ روز پیش از شروع",
         "presenter": "استادان و منتورهای معاونت رسانه و فضای مجازی",
         "department_name": "معاونت رسانه و فضای مجازی",
@@ -632,6 +633,7 @@ DEMO_EVENTS = [
         ),
         "location": "سالن همایش‌های مرکزی دانشگاه فرهنگیان اصفهان",
         "offset_days": 18,
+        "start_time": "09:00",
         "duration_note": "یک‌روزه (صبح و بعدازظهر) · مهلت ثبت‌نام تا ۵ روز پیش از شروع",
         "presenter": "دبیرخانه علمی با همکاری اساتید مدعو",
         "department_name": "معاونت علمی و پژوهشی",
@@ -656,6 +658,7 @@ DEMO_EVENTS = [
         ),
         "location": "کتابخانه مرکزی پردیس فاطمة‌الزهرا (س)",
         "offset_days": 7,
+        "start_time": "10:30",
         "duration_note": "یک نشست ۲ ساعته · ثبت‌نام جهت برآورد ظرفیت و بسته مطالعاتی",
         "presenter": "کارگروه کتاب و اندیشه معاونت فرهنگی",
         "department_name": "معاونت فرهنگی",
@@ -680,6 +683,7 @@ DEMO_EVENTS = [
         ),
         "location": "مرکز آموزش عالی شهید رجایی — سالن نشست‌های دانشجویی",
         "offset_days": 25,
+        "start_time": "13:00",
         "duration_note": "مهلت ارسال ایده اولیه ۲ هفته · داوری نهایی حضوری",
         "presenter": "معاونت اجتماعی و هیئت داوران تخصصی",
         "department_name": "معاونت اجتماعی",
@@ -704,6 +708,7 @@ DEMO_EVENTS = [
         ),
         "location": "پردیس شهید آیت نجف‌آباد — ساختمان آموزشی",
         "offset_days": 14,
+        "start_time": "15:00",
         "duration_note": "۴ هفته (هفته‌ای یک نشست ۳ ساعته) · ظرفیت محدود",
         "presenter": "مربیان معاونت تربیت و آموزش",
         "department_name": "معاونت تربیت و آموزش",
@@ -729,6 +734,7 @@ DEMO_EVENTS = [
         ),
         "location": "شهرستان‌های شرق استان اصفهان (اعزام از پردیس مرکزی)",
         "offset_days": 38,
+        "start_time": "08:00",
         "duration_note": "برنامه ۳ روزه · وضعیت: در حال هماهنگی نهایی",
         "presenter": "معاونت جهاد تبیین با مشارکت گروه‌های جهادی",
         "department_name": "معاونت جهاد تبیین",
@@ -780,7 +786,7 @@ DEMO_FORMS = [
             {
                 "ref": "sub-1",
                 "respondent": "سارا احمدی",
-                "days_ago": 2,
+                "days_ago": 5,
                 "answers": {
                     "full_name": "سارا احمدی",
                     "student_id": "4011234501",
@@ -793,7 +799,7 @@ DEMO_FORMS = [
             {
                 "ref": "sub-2",
                 "respondent": "مهدی جعفری",
-                "days_ago": 1,
+                "days_ago": 3,
                 "answers": {
                     "full_name": "مهدی جعفری",
                     "student_id": "4021234588",
@@ -806,7 +812,7 @@ DEMO_FORMS = [
             {
                 "ref": "sub-3",
                 "respondent": "زهرا هاشمی",
-                "days_ago": 1,
+                "days_ago": 0,
                 "answers": {
                     "full_name": "زهرا هاشمی",
                     "student_id": "4031234512",
@@ -847,12 +853,12 @@ DEMO_FORMS = [
             {
                 "ref": "sub-1",
                 "respondent": "مریم صالحی",
-                "days_ago": 1,
+                "days_ago": 4,
                 "answers": {
                     "full_name": "مریم صالحی",
                     "entry_year": 1401,
                     "session_slot": "ساعت ۱۴ تا ۱۶",
-                    "preferred_date": "2026-12-28",
+                    "preferred_date": {"date_offset": 7},
                     "extras": ["دریافت نسخه چاپی جزوه", "حضور در حلقه ادامه‌دار"],
                     "question": "چگونه می‌توان مطالعه آزاد را با برنامه فشرده درسی هماهنگ کرد؟",
                 },
@@ -865,7 +871,7 @@ DEMO_FORMS = [
                     "full_name": "نرگس موسوی",
                     "entry_year": 1403,
                     "session_slot": "ساعت ۱۰ تا ۱۲",
-                    "preferred_date": "2026-12-28",
+                    "preferred_date": {"date_offset": 7},
                     "extras": ["گواهی شرکت"],
                     "question": "معرفی منابع تکمیلی در حوزه تاریخ آموزش و پرورش معاصر.",
                 },
@@ -895,7 +901,20 @@ DEMO_FORMS = [
             {"key": "email", "name": "ایمیل ارتباطی", "field_type": "email", "required": True, "description": "<p>برای هماهنگی جلسه معارفه.</p>", "options": []},
             {"key": "preferred_dept", "name": "معاونت مورد نظر", "field_type": "select", "required": True, "description": "<p>اولویت اول همکاری خود را انتخاب کنید.</p>", "options": ["معاونت فرهنگی", "معاونت علمی و پژوهشی", "معاونت رسانه و فضای مجازی", "معاونت اجتماعی"]},
             {"key": "skills", "name": "مهارت‌های تخصصی", "field_type": "checkbox", "required": True, "description": "<p>حداقل یک مورد انتخاب نمایید.</p>", "options": ["طراحی گرافیک", "نویسندگی و ویراستاری", "پژوهش و آمار", "اجرا و هماهنگی", "تدریس تقویتی"]},
-            {"key": "resume", "name": "ارسال رزومه یا نمونه کار", "field_type": "file", "required": False, "description": "<p>فایل متنی یا تصویری کوتاه (اختیاری).</p>", "options": []},
+            {
+                "key": "resume",
+                "name": "ارسال رزومه یا نمونه کار",
+                "field_type": "file",
+                "required": False,
+                "description": "<p>فایل متنی یا تصویری کوتاه (اختیاری).</p>",
+                "options": [],
+                "file_attachment": (
+                    "demo-resume-guide.txt",
+                    "راهنمای کوتاه ارسال رزومه نمایشی\n"
+                    "---------------------------------\n"
+                    "لطفاً نام، رشته تحصیلی، سال ورود و خلاصه سوابق گروهی را درج کنید.\n",
+                ),
+            },
             {"key": "motivation", "name": "انگیزه و معرفی کوتاه", "field_type": "textarea", "required": True, "description": "<p>در چند سطر از سوابق و علاقه خود بنویسید.</p>", "options": []},
         ],
         "submissions": [
@@ -1022,9 +1041,14 @@ DEMO_FORMS = [
                     "sender_name": "علی اکبری",
                     "email": "ali.akbari@example.local",
                     "topic": "پیشنهاد برنامه جدید",
-                    "issue_date": "2026-12-15",
+                    "issue_date": {"date_offset": -11},
                     "details": "پیشنهاد می‌شود کارگاه‌های فشرده آشنایی با اکسل و تحلیل داده‌های آموزشی در آخر هفته‌ها برگزار شود.",
-                    "attachment": None,
+                    "attachment": (
+                        "demo-proposal-excel-workshop.txt",
+                        "پیشنهاد برگزاری کارگاه اکسل و تحلیل داده‌های آموزشی\n"
+                        "مخاطبان هدف: دانشجومعلمان تمام رشته‌ها\n"
+                        "مدت پیشنهادی: دو جلسه دو ساعته در آخر هفته\n",
+                    ),
                 },
             },
             {
@@ -1035,7 +1059,7 @@ DEMO_FORMS = [
                     "sender_name": "",
                     "email": "",
                     "topic": "انتقاد از نحوه اجرا",
-                    "issue_date": "2026-12-18",
+                    "issue_date": {"date_offset": -8},
                     "details": "زمان‌بندی اطلاع‌رسانی ثبت‌نام رویدادهای اخیر کوتاه بود؛ لطفاً حداقل یک هفته قبل اعلام شود.",
                     "attachment": None,
                 },
@@ -1079,17 +1103,46 @@ DEMO_FORMS = [
                     "email": "m.mahdavi@example.local",
                     "campus": "مرکز شهید آیت نجف‌آباد",
                     "passed_units": 92,
-                    "start_pref": "2026-12-01",
+                    "start_pref": {"date_offset": -25},
                     "experience": "همکاری در اجرای دو دوره علمی و مدیریت تیم پشتیبانی مراسم ورودی‌ها.",
                 },
             },
         ],
+    },
+    {
+        "name": "فرم ثبت‌نام تیم‌های مسابقه ایده‌پردازی اجتماعی",
+        "slug": "demo-form-ideation-upcoming",
+        "tag": "ideation-competition",
+        "category_slug": "demo-cultural-events",
+        "department_name": "معاونت اجتماعی",
+        "event_name": "مسابقه ایده‌پردازی و حل مسائل اجتماعی دانشجویی",
+        "short_description": "ثبت‌نام تیم‌های ۲ تا ۴ نفره برای ارسال طرح اولیه در مسابقه حل مسائل اجتماعی دانشجویی (آغاز به‌زودی).",
+        "description": "<p>مهلت تکمیل این فرم به‌زودی آغاز می‌شود. اطلاعات تیم، محور انتخابی و خلاصه ایده اولیه خود را آماده کنید.</p>",
+        "complication_time": 4,
+        "pub_offset_days": 5,
+        "fin_offset_days": 20,
+        "is_active": True,
+        "sort_number": 15,
+        "seo_title": "ثبت‌نام مسابقه ایده‌پردازی و حل مسائل اجتماعی",
+        "seo_description": "فرم پیش‌رو برای ثبت‌نام تیم‌ها و ارسال طرح اولیه مسابقه ایده‌پردازی اجتماعی دانشجویی.",
+        "focus_keyword": "مسابقه ایده‌پردازی اجتماعی",
+        "fields": [
+            {"key": "team_name", "name": "نام تیم", "field_type": "text", "required": True, "description": "<p>یک نام کوتاه و منحصربه‌فرد برای تیم خود انتخاب کنید.</p>", "options": []},
+            {"key": "leader_id", "name": "کد دانشجویی سرگروه", "field_type": "ID", "required": True, "description": "<p>برای هماهنگی جلسات داوری استفاده می‌شود.</p>", "options": []},
+            {"key": "leader_email", "name": "ایمیل سرگروه", "field_type": "email", "required": True, "description": "<p>جهت ارسال تأییدیه ثبت طرح.</p>", "options": []},
+            {"key": "team_size", "name": "تعداد اعضای تیم", "field_type": "number", "required": True, "description": "<p>بین ۲ تا ۴ نفر.</p>", "options": []},
+            {"key": "track", "name": "محور مسئله", "field_type": "select", "required": True, "description": "<p>محور اصلی طرح پیشنهادی خود را انتخاب کنید.</p>", "options": ["عدالت آموزشی", "خدمات رفاهی دانشجویی", "فعالیت فرهنگی پردیس", "محیط زیست و مسئولیت اجتماعی"]},
+            {"key": "pitch", "name": "خلاصه ایده اولیه", "field_type": "textarea", "required": True, "description": "<p>مسئله، راهکار و اثرگذاری مورد انتظار را در چند سطر بنویسید.</p>", "options": []},
+        ],
+        "submissions": [],
     },
 ]
 
 DEMO_SITE_SETTINGS = {
     "tag": DEMO_SITE_TAG,
     "name": "پایگاه اطلاع‌رسانی بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان",
+    "brand_title": "بسیج دانشجویی",
+    "brand_subtitle": "دانشگاه فرهنگیان استان اصفهان",
     "short_description": "درگاه رسمی معرفی معاونت‌ها، آرشیو اخبار، رویدادهای آموزشی و سامانه فرم‌ها و پرسشنامه‌های دانشجومعلمان استان اصفهان.",
     "description": (
         "<p>این پایگاه با هدف اطلاع‌رسانی شفاف، معرفی ساختار و مأموریت معاونت‌های تخصصی، انتشار "
@@ -1098,5 +1151,9 @@ DEMO_SITE_SETTINGS = {
     ),
     "seo_title": "بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان",
     "seo_description": "پایگاه اطلاع‌رسانی، معرفی معاونت‌ها، آرشیو اخبار و سامانه ثبت‌نام دوره‌ها و پرسشنامه‌های دانشجومعلمان استان اصفهان.",
+    "logo_static_path": "images/basij-logo.webp",
+    "favicon_static_path": "images/basij-logo.webp",
     "logo_alt": "لوگوی رسمی بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان",
+    "footer_logo_alt": "لوگوی بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان",
+    "storage_warning_text": "ذخیره‌سازی در این مرورگر در دسترس نیست.",
 }

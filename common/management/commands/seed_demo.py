@@ -75,12 +75,10 @@ class Command(BaseCommand):
                     if do_users:
                         r = reset_users()
                         self.stdout.write(f"  پاک‌سازی کاربران دمو: {r}")
-                    if run_all or do_content:
+                    if run_all:
                         # Only remove demo departments if no dependent non-demo users/events/posts/forms remain
-                        # (forms/events/content/users reset already ran when run_all is True)
-                        if run_all:
-                            r = reset_departments()
-                            self.stdout.write(f"  پاک‌سازی معاونت‌های دمو: {r}")
+                        r = reset_departments()
+                        self.stdout.write(f"  پاک‌سازی معاونت‌های دمو: {r}")
 
                 dept_map, dept_stats = seed_departments()
                 self.stdout.write(self.style.SUCCESS(f"معاونت‌ها آماده شد: {dept_stats}"))

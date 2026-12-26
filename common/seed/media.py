@@ -25,6 +25,41 @@ def _load_brand_logo(max_size: int) -> Image.Image | None:
         return logo.copy()
 
 
+def _resolve_image_format(filename: str) -> tuple[str, str]:
+    """Return (safe_filename, PIL_format) matching the filename extension."""
+    lower = filename.lower()
+    if lower.endswith(".png"):
+        return filename, "PNG"
+    if lower.endswith(".webp"):
+        return filename, "WEBP"
+    if lower.endswith((".jpg", ".jpeg")):
+        return filename, "JPEG"
+    return f"{filename}.jpg", "JPEG"
+
+
+def _encode_under_limit(img: Image.Image, img_format: str, max_bytes: int) -> bytes:
+    """Encode img in img_format strictly within max_bytes when achievable."""
+    candidate = img
+    qualities = (82, 70, 58, 46, 34, 24) if img_format in ("JPEG", "WEBP") else (None,)
+    payload = b""
+    for _scale_attempt in range(8):
+        for quality in qualities:
+            buf = BytesIO()
+            save_kwargs = {"format": img_format, "optimize": True}
+            if quality is not None:
+                save_kwargs["quality"] = quality
+            candidate.save(buf, **save_kwargs)
+            payload = buf.getvalue()
+            if len(payload) <= max_bytes:
+                return payload
+        new_w = max(64, int(candidate.width * 0.8))
+        new_h = max(64, int(candidate.height * 0.8))
+        if (new_w, new_h) == candidate.size:
+            break
+        candidate = candidate.resize((new_w, new_h), Image.Resampling.LANCZOS)
+    return payload
+
+
 def build_demo_image(
     filename: str,
     accent_hex: str = "#3B3B85",
@@ -32,11 +67,12 @@ def build_demo_image(
     width: int = 960,
     height: int = 540,
     include_logo: bool = True,
+    max_kb: int = 90,
 ) -> ContentFile:
     """
-    Create a compact (< 100 KB) dark-obsidian geometric JPEG using Pillow and
-    optionally composite the local project emblem from static/images/basij-logo.webp.
-    No external network requests are performed.
+    Create a compact dark-obsidian geometric image (JPEG/PNG/WebP matching the
+    filename extension) strictly capped at max_kb KB using Pillow, optionally
+    compositing static/images/basij-logo.webp. No external network requests.
     """
     base = _hex_to_rgb("#070911")
     accent = _hex_to_rgb(accent_hex)
@@ -77,10 +113,10 @@ def build_demo_image(
         )
 
     # Inner frame hairline
-    pad = 22
+    pad = min(22, max(6, min(width, height) // 16))
     draw.rounded_rectangle(
         (pad, pad, width - pad, height - pad),
-        radius=20,
+        radius=min(20, pad),
         outline=(255, 255, 255, 36),
         width=2,
     )
@@ -117,15 +153,8 @@ def build_demo_image(
             fill=(*accent, 140),
         )
 
-    # Ensure JPEG stays well below validate_image_size (100 KB)
-    safe_name = filename if filename.lower().endswith((".jpg", ".jpeg", ".png")) else f"{filename}.jpg"
-    for quality in (82, 70, 55):
-        buf = BytesIO()
-        img.save(buf, format="JPEG", quality=quality, optimize=True)
-        payload = buf.getvalue()
-        if len(payload) <= 90 * 1024:
-            return ContentFile(payload, name=safe_name)
-
+    safe_name, img_format = _resolve_image_format(filename)
+    payload = _encode_under_limit(img, img_format, max_kb * 1024)
     return ContentFile(payload, name=safe_name)
 
 
