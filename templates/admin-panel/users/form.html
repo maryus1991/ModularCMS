@@ -1,0 +1,142 @@
+{% extends "admin-panel/admin-base.html" %}
+
+{% block admin_title %}{{ panel_page_title }}{% endblock %}
+{% block admin_data_page %}admin-user-form{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+    {% url 'admin_panel:user_list' as list_url %}
+    {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle secondary_url=list_url secondary_label="بازگشت به لیست کاربران" %}
+
+    <form method="post" class="mcms-admin-form space-y-6" data-submit-loading>
+        {% csrf_token %}
+        {% include "admin-panel/includes/form-errors.html" with show_field_summary=True %}
+
+        <div class="grid gap-6 xl:grid-cols-12">
+            <div class="xl:col-span-8 space-y-6">
+                <div class="liquid-glass-card rounded-2xl p-6 space-y-5">
+                    <h2 class="text-[15px] font-extrabold text-white border-b border-white/10 pb-3">مشخصات حساب کاربری</h2>
+
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div class="{% if form.username.errors %}has-error{% endif %}">
+                            <label for="{{ form.username.id_for_label }}" class="mcms-label">{{ form.username.label }} *</label>
+                            {{ form.username }}
+                            {% for err in form.username.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+
+                        <div class="{% if form.email.errors %}has-error{% endif %}">
+                            <label for="{{ form.email.id_for_label }}" class="mcms-label">{{ form.email.label }}</label>
+                            {{ form.email }}
+                            {% for err in form.email.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div class="{% if form.first_name.errors %}has-error{% endif %}">
+                            <label for="{{ form.first_name.id_for_label }}" class="mcms-label">{{ form.first_name.label }}</label>
+                            {{ form.first_name }}
+                            {% for err in form.first_name.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+
+                        <div class="{% if form.last_name.errors %}has-error{% endif %}">
+                            <label for="{{ form.last_name.id_for_label }}" class="mcms-label">{{ form.last_name.label }}</label>
+                            {{ form.last_name }}
+                            {% for err in form.last_name.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div class="{% if form.type_of_user.errors %}has-error{% endif %}">
+                            <label for="{{ form.type_of_user.id_for_label }}" class="mcms-label">{{ form.type_of_user.label }}</label>
+                            {{ form.type_of_user }}
+                            {% for err in form.type_of_user.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+
+                        <div class="{% if form.department.errors %}has-error{% endif %}">
+                            <label for="{{ form.department.id_for_label }}" class="mcms-label">{{ form.department.label }}</label>
+                            {{ form.department }}
+                            {% for err in form.department.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                {# Password Section (never displays hash) #}
+                <div class="liquid-glass-card rounded-2xl p-6 space-y-5">
+                    <h2 class="text-[15px] font-extrabold text-white border-b border-white/10 pb-3">
+                        {% if is_create %}تعیین رمز عبور{% else %}تغییر اختیاری رمز عبور{% endif %}
+                    </h2>
+
+                    {% if is_create %}
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div class="{% if form.password1.errors %}has-error{% endif %}">
+                            <label for="{{ form.password1.id_for_label }}" class="mcms-label">{{ form.password1.label }} *</label>
+                            {{ form.password1 }}
+                            {% for err in form.password1.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="{% if form.password2.errors %}has-error{% endif %}">
+                            <label for="{{ form.password2.id_for_label }}" class="mcms-label">{{ form.password2.label }} *</label>
+                            {{ form.password2 }}
+                            {% for err in form.password2.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div class="{% if form.new_password1.errors %}has-error{% endif %}">
+                            <label for="{{ form.new_password1.id_for_label }}" class="mcms-label">{{ form.new_password1.label }}</label>
+                            {{ form.new_password1 }}
+                            {% if form.new_password1.help_text %}<p class="mcms-help">{{ form.new_password1.help_text }}</p>{% endif %}
+                            {% for err in form.new_password1.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="{% if form.new_password2.errors %}has-error{% endif %}">
+                            <label for="{{ form.new_password2.id_for_label }}" class="mcms-label">{{ form.new_password2.label }}</label>
+                            {{ form.new_password2 }}
+                            {% for err in form.new_password2.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="xl:col-span-4 space-y-6">
+                <div class="liquid-glass-card rounded-2xl p-6 space-y-4">
+                    <h2 class="text-[15px] font-extrabold text-white border-b border-white/10 pb-3">وضعیت و سطوح دسترسی</h2>
+
+                    <div class="flex items-center gap-3">
+                        {{ form.is_active }}
+                        <label for="{{ form.is_active.id_for_label }}" class="text-[13px] font-bold text-slate-200 cursor-pointer">{{ form.is_active.label }}</label>
+                    </div>
+                    {% for err in form.is_active.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+
+                    <div class="flex items-center gap-3">
+                        {{ form.is_staff }}
+                        <label for="{{ form.is_staff.id_for_label }}" class="text-[13px] font-bold text-slate-200 cursor-pointer">{{ form.is_staff.label }}</label>
+                    </div>
+
+                    {% if form.is_superuser %}
+                    <div class="flex items-center gap-3">
+                        {{ form.is_superuser }}
+                        <label for="{{ form.is_superuser.id_for_label }}" class="text-[13px] font-bold text-[#FDE68A] cursor-pointer">{{ form.is_superuser.label }}</label>
+                    </div>
+                    {% for err in form.is_superuser.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    {% endif %}
+                </div>
+
+                <div class="liquid-glass-card rounded-2xl p-6 space-y-4">
+                    <h2 class="text-[15px] font-extrabold text-white border-b border-white/10 pb-3">عضویت در گروه‌ها</h2>
+                    <div class="{% if form.groups.errors %}has-error{% endif %}">
+                        <label for="{{ form.groups.id_for_label }}" class="mcms-label">{{ form.groups.label }}</label>
+                        {{ form.groups }}
+                        <p class="mcms-help">برای انتخاب چندگانه کلید Ctrl (یا Cmd) را نگه دارید.</p>
+                        {% for err in form.groups.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mcms-sticky-save p-4 flex flex-wrap items-center justify-between gap-3">
+            <a href="{{ list_url }}" class="mcms-btn mcms-btn-ghost">انصراف</a>
+            <button type="submit" class="mcms-btn mcms-btn-primary" data-loading-text="در حال ذخیره کاربر...">ذخیره کاربر</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

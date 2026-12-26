@@ -1,0 +1,97 @@
+{% extends "admin-panel/admin-base.html" %}
+{% load jalali_filters %}
+
+{% block admin_title %}مدیریت کاربران{% endblock %}
+{% block admin_data_page %}admin-users{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+    {% if can_add %}
+        {% url 'admin_panel:user_create' as create_url %}
+        {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle action_url=create_url action_label="ایجاد کاربر جدید" %}
+    {% else %}
+        {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle %}
+    {% endif %}
+
+    {% include "admin-panel/includes/search-filter.html" with search_placeholder="جستجو در نام کاربری، نام، ایمیل..." %}
+
+    <div class="liquid-glass-card rounded-2xl p-4 sm:p-5">
+        {% if users %}
+        <div class="mcms-table-wrap">
+            <table class="mcms-table">
+                <thead>
+                    <tr>
+                        <th>کاربر</th>
+                        <th>نوع حساب</th>
+                        <th>معاونت</th>
+                        <th>گروه‌ها</th>
+                        <th>وضعیت / تلاش ورود</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>
+                            <div class="min-w-0">
+                                <div class="font-bold text-white flex items-center gap-2">
+                                    <span dir="ltr">{{ u.username }}</span>
+                                    {% if u.is_superuser %}<span class="mcms-badge mcms-badge-warning">مدیر ارشد</span>{% elif u.is_staff %}<span class="mcms-badge mcms-badge-info">کارمند</span>{% endif %}
+                                </div>
+                                <div class="text-[11.5px] text-slate-400">
+                                    {{ u.get_full_name|default:"-" }}{% if u.email %} · <span dir="ltr">{{ u.email }}</span>{% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="mcms-badge mcms-badge-teal">{{ u.get_type_of_user_display }}</span></td>
+                        <td class="text-slate-300">{% if u.department %}{{ u.department.name }}{% else %}-{% endif %}</td>
+                        <td>
+                            <div class="flex flex-wrap gap-1">
+                                {% for grp in u.groups.all %}
+                                    <span class="mcms-badge mcms-badge-muted">{{ grp.name }}</span>
+                                {% empty %}
+                                    <span class="text-slate-500 text-[12px]">-</span>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                {% if u.is_active %}
+                                    {% include "admin-panel/includes/status-badge.html" with variant="success" label="فعال" %}
+                                {% elif u.login_temp >= 3 %}
+                                    {% include "admin-panel/includes/status-badge.html" with variant="danger" label="قفل‌شده" %}
+                                {% else %}
+                                    {% include "admin-panel/includes/status-badge.html" with variant="danger" label="غیرفعال" %}
+                                {% endif %}
+                                <span class="text-[11px] text-slate-400 tabular-nums">({{ u.login_temp|fa_num }} تلاش)</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                {% if can_change %}
+                                    {% if request.user.is_superuser or not u.is_superuser %}
+                                    <a href="{% url 'admin_panel:user_edit' u.pk %}" class="mcms-btn mcms-btn-ghost mcms-btn-sm">ویرایش</a>
+                                    {% if u.pk != request.user.pk %}
+                                    <form method="post" action="{% url 'admin_panel:user_toggle_lock' u.pk %}" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="mcms-btn {% if u.is_active %}mcms-btn-danger{% else %}mcms-btn-ghost{% endif %} mcms-btn-sm">
+                                            {% if u.is_active %}قفل حساب{% else %}باز کردن قفل{% endif %}
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "admin-panel/includes/pagination.html" %}
+        {% else %}
+            {% include "admin-panel/includes/empty-state.html" with title="کاربری یافت نشد" description="هیچ کاربری با شرایط جستجوی فعلی پیدا نشد." %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
