@@ -121,11 +121,13 @@
                     <div class="{% if form.published_at.errors %}has-error{% endif %}">
                         <label for="{{ form.published_at.id_for_label }}" class="mcms-label">{{ form.published_at.label }}</label>
                         {{ form.published_at }}
+                        <p class="mcms-help">تاریخ و ساعت شمسی (مثال: ۱۴۰۵/۱۰/۰۶ - ۱۸:۰۰)</p>
                         {% for err in form.published_at.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
                     </div>
                     <div class="{% if form.finished_at.errors %}has-error{% endif %}">
                         <label for="{{ form.finished_at.id_for_label }}" class="mcms-label">{{ form.finished_at.label }}</label>
                         {{ form.finished_at }}
+                        <p class="mcms-help">تاریخ و ساعت شمسی (مثال: ۱۴۰۵/۱۰/۱۰ - ۲۳:۵۹)</p>
                         {% for err in form.finished_at.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
                     </div>
                     <div class="grid gap-4 grid-cols-2">

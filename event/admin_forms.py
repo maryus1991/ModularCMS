@@ -1,4 +1,4 @@
-"""Admin panel form for Event (keeping start_date strictly as a text input)."""
+"""Admin panel form for Event (keeping start_date as a free-text input with Jalali picker)."""
 
 from __future__ import annotations
 
@@ -28,7 +28,16 @@ class EventAdminForm(DarkGlassFormMixin, forms.ModelForm):
         widgets = {
             "description": CKEditor5Widget(config_name="default"),
             "short_description": forms.Textarea(attrs={"rows": 3}),
-            "start_date": forms.TextInput(attrs={"placeholder": "مثال: ۱۴۰۴/۰۷/۱۵ یا 2026-10-07 14:00"}),
+            "start_date": forms.TextInput(
+                attrs={
+                    "placeholder": "مثال: ۱۴۰۵/۰۷/۱۵ یا ۱۴۰۵/۰۷/۱۵ - ۱۴:۰۰",
+                    "class": "mcms-jalali-input tabular-nums",
+                    "data-mcms-jalali-picker": "datetime-optional",
+                    "data-digits": "farsi",
+                    "autocomplete": "off",
+                    "dir": "ltr",
+                }
+            ),
         }
 
     def __init__(self, *args, **kwargs):

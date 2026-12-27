@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import io
 import json
 
+import jdatetime
 from django.contrib.auth.models import Group, Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from PIL import Image
 
+from common.jalali import format_jalali_datetime, parse_and_format_start_date, parse_jalali_datetime_input
 from department.models import Department, DepartmentCoreObjective, DepartmentSpecializedWorkingGroup
 from event.models import Event
 from form.models import Form, FormAnswer, FormCategory, FormField, FormFieldOptions
@@ -442,3 +446,192 @@ class CustomAdminPanelTests(TestCase):
         self.client.force_login(self.superuser)
         self.assertEqual(self.client.get(reverse("admin_panel:logout")).status_code, 405)
         self.assertEqual(self.client.post(reverse("admin_panel:logout")).status_code, 302)
+
+    def test_parse_jalali_datetime_input_handles_jalali_gregorian_and_invalid(self):
+        # Persian digits with standard " - " separator -> Asia/Tehran aware datetime
+        parsed = parse_jalali_datetime_input("۱۴۰۵/۱۰/۰۶ - ۱۸:۳۰")
+        local_dt = timezone.localtime(parsed)
+        self.assertEqual(
+            (local_dt.year, local_dt.month, local_dt.day, local_dt.hour, local_dt.minute),
+            (2026, 12, 27, 18, 30),
+        )
+        self.assertEqual(format_jalali_datetime(parsed), "۱۴۰۵/۱۰/۰۶ - ۱۸:۳۰")
+        self.assertEqual(parse_and_format_start_date("1405/10/06 - 18:30"), "۱۴۰۵/۱۰/۰۶ - ۱۸:۳۰")
+
+        # Leap-year Esfand 30 valid in 1403, invalid in 1404
+        leap_dt = parse_jalali_datetime_input("1403/12/30 09:15")
+        self.assertEqual(jdatetime.date.fromgregorian(date=timezone.localtime(leap_dt).date()), jdatetime.date(1403, 12, 30))
+        with self.assertRaises(ValueError):
+            parse_jalali_datetime_input("۱۴۰۴/۱۲/۳۰ - ۰۹:۱۵")
+
+        # Gregorian ISO backward compatibility & Arabic-Indic digits
+        greg_dt = parse_jalali_datetime_input("٢٠٢٦-١٢-٢٧T١٤:٣٠:٠٠Z")
+        self.assertEqual(greg_dt, dt.datetime(2026, 12, 27, 14, 30, tzinfo=dt.timezone.utc))
+        self.assertEqual(format_jalali_datetime(greg_dt), "۱۴۰۵/۱۰/۰۶ - ۱۸:۰۰")
+
+        # Missing time or out-of-range hour must fail
+        with self.assertRaises(ValueError):
+            parse_jalali_datetime_input("۱۴۰۵/۱۰/۰۶")
+        with self.assertRaises(ValueError):
+            parse_jalali_datetime_input("۱۴۰۵/۱۰/۰۶ - ۲۵:۰۰")
+        self.assertIsNone(parse_jalali_datetime_input(""))
+
+    def test_post_admin_jalali_datetime_input_roundtrip_and_invalid_echo(self):
+        self.client.force_login(self.superuser)
+
+        # GET renders single Jalali text input with picker hook (not datetime-local)
+        get_resp = self.client.get(reverse("admin_panel:post_edit", args=[self.post.pk]))
+        self.assertEqual(get_resp.status_code, 200)
+        get_html = get_resp.content.decode("utf-8")
+        self.assertIn('data-mcms-jalali-picker="datetime"', get_html)
+        self.assertNotIn('type="datetime-local"', get_html)
+
+        # POST valid Jalali datetime saves Gregorian UTC equivalent and re-displays Jalali
+        resp = self.client.post(
+            reverse("admin_panel:post_edit", args=[self.post.pk]),
+            data={
+                "name": self.post.name,
+                "slug": self.post.slug,
+                "tag": self.post.tag,
+                "category": self.post_cat.pk,
+                "department": self.dept_root.pk,
+                "short_description": self.post.short_description,
+                "description": self.post.description,
+                "reading_time": 4,
+                "published_at": "۱۴۰۵/۱۰/۰۶ - ۱۸:۱۵",
+                "sort_number": 0,
+                "is_active": "on",
+                "schema_type": Post.SchemaType.BLOG_POSTING,
+            },
+        )
+        self.assertEqual(resp.status_code, 302)
+        self.post.refresh_from_db()
+        self.assertIsNotNone(self.post.published_at)
+        self.assertEqual(format_jalali_datetime(self.post.published_at), "۱۴۰۵/۱۰/۰۶ - ۱۸:۱۵")
+
+        edit_html = self.client.get(reverse("admin_panel:post_edit", args=[self.post.pk])).content.decode("utf-8")
+        self.assertIn('value="۱۴۰۵/۱۰/۰۶ - ۱۸:۱۵"', edit_html)
+
+        # POST invalid Jalali date rejects and echoes raw string back
+        bad_resp = self.client.post(
+            reverse("admin_panel:post_edit", args=[self.post.pk]),
+            data={
+                "name": self.post.name,
+                "slug": self.post.slug,
+                "tag": self.post.tag,
+                "category": self.post_cat.pk,
+                "department": self.dept_root.pk,
+                "short_description": self.post.short_description,
+                "description": self.post.description,
+                "reading_time": 4,
+                "published_at": "۱۴۰۴/۱۲/۳۰ - ۱۰:۰۰",
+                "sort_number": 0,
+                "is_active": "on",
+                "schema_type": Post.SchemaType.BLOG_POSTING,
+            },
+        )
+        self.assertEqual(bad_resp.status_code, 200)
+        bad_html = bad_resp.content.decode("utf-8")
+        self.assertIn("has-error", bad_html)
+        self.assertIn('value="۱۴۰۴/۱۲/۳۰ - ۱۰:۰۰"', bad_html)
+
+    def test_form_admin_jalali_window_validation_and_roundtrip(self):
+        self.client.force_login(self.superuser)
+
+        get_html = self.client.get(reverse("admin_panel:form_edit", args=[self.form_obj.pk])).content.decode("utf-8")
+        self.assertIn('data-mcms-jalali-picker="datetime"', get_html)
+        self.assertNotIn('type="datetime-local"', get_html)
+
+        # finished_at before published_at must fail validation
+        bad_resp = self.client.post(
+            reverse("admin_panel:form_edit", args=[self.form_obj.pk]),
+            data={
+                "name": self.form_obj.name,
+                "slug": self.form_obj.slug,
+                "tag": self.form_obj.tag,
+                "category": self.form_cat.pk,
+                "department": self.dept_root.pk,
+                "event": self.event.pk,
+                "short_description": self.form_obj.short_description,
+                "description": self.form_obj.description,
+                "complication_time": 5,
+                "published_at": "۱۴۰۵/۱۰/۱۰ - ۱۲:۰۰",
+                "finished_at": "۱۴۰۵/۱۰/۰۸ - ۱۲:۰۰",
+                "sort_number": 0,
+                "is_active": "on",
+            },
+        )
+        self.assertEqual(bad_resp.status_code, 200)
+        self.assertIn("تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.", bad_resp.content.decode("utf-8"))
+
+        # Valid Jalali window saves cleanly and re-renders formatted in Persian
+        ok_resp = self.client.post(
+            reverse("admin_panel:form_edit", args=[self.form_obj.pk]),
+            data={
+                "name": self.form_obj.name,
+                "slug": self.form_obj.slug,
+                "tag": self.form_obj.tag,
+                "category": self.form_cat.pk,
+                "department": self.dept_root.pk,
+                "event": self.event.pk,
+                "short_description": self.form_obj.short_description,
+                "description": self.form_obj.description,
+                "complication_time": 5,
+                "published_at": "۱۴۰۵/۱۰/۰۸ - ۰۸:۰۰",
+                "finished_at": "۱۴۰۵/۱۰/۲۰ - ۲۳:۵۹",
+                "sort_number": 0,
+                "is_active": "on",
+            },
+        )
+        self.assertEqual(ok_resp.status_code, 302)
+        self.form_obj.refresh_from_db()
+        self.assertEqual(format_jalali_datetime(self.form_obj.published_at), "۱۴۰۵/۱۰/۰۸ - ۰۸:۰۰")
+        self.assertEqual(format_jalali_datetime(self.form_obj.finished_at), "۱۴۰۵/۱۰/۲۰ - ۲۳:۵۹")
+
+        edit_html = self.client.get(reverse("admin_panel:form_edit", args=[self.form_obj.pk])).content.decode("utf-8")
+        self.assertIn('value="۱۴۰۵/۱۰/۰۸ - ۰۸:۰۰"', edit_html)
+        self.assertIn('value="۱۴۰۵/۱۰/۲۰ - ۲۳:۵۹"', edit_html)
+
+    def test_event_admin_start_date_keeps_free_text_and_exposes_jalali_picker(self):
+        self.client.force_login(self.superuser)
+
+        get_html = self.client.get(reverse("admin_panel:event_edit", args=[self.event.pk])).content.decode("utf-8")
+        self.assertIn('data-mcms-jalali-picker="datetime-optional"', get_html)
+
+        # Free-text value remains accepted
+        resp = self.client.post(
+            reverse("admin_panel:event_edit", args=[self.event.pk]),
+            data={
+                "name": self.event.name,
+                "short_description": self.event.short_description,
+                "description": self.event.description,
+                "location": self.event.location,
+                "start_date": "پاییز ۱۴۰۵ - متعاقباً اعلام می‌شود",
+                "presenter": self.event.presenter,
+                "department": self.dept_root.pk,
+                "sort_number": 0,
+                "is_active": "on",
+            },
+        )
+        self.assertEqual(resp.status_code, 302)
+        self.event.refresh_from_db()
+        self.assertEqual(self.event.start_date, "پاییز ۱۴۰۵ - متعاقباً اعلام می‌شود")
+
+        # Jalali datetime string also saves cleanly
+        resp2 = self.client.post(
+            reverse("admin_panel:event_edit", args=[self.event.pk]),
+            data={
+                "name": self.event.name,
+                "short_description": self.event.short_description,
+                "description": self.event.description,
+                "location": self.event.location,
+                "start_date": "۱۴۰۵/۰۷/۱۵ - ۱۴:۰۰",
+                "presenter": self.event.presenter,
+                "department": self.dept_root.pk,
+                "sort_number": 0,
+                "is_active": "on",
+            },
+        )
+        self.assertEqual(resp2.status_code, 302)
+        self.event.refresh_from_db()
+        self.assertEqual(self.event.start_date, "۱۴۰۵/۰۷/۱۵ - ۱۴:۰۰")

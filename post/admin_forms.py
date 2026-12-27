@@ -5,7 +5,7 @@ from __future__ import annotations
 from django import forms
 from django_ckeditor_5.widgets import CKEditor5Widget
 
-from common.admin_forms import DarkGlassFormMixin
+from common.admin_forms import DarkGlassFormMixin, JalaliAdminDateTimeField
 from department.models import Department
 from post.models import Post, PostCategory
 
@@ -55,7 +55,9 @@ class PostAdminForm(DarkGlassFormMixin, forms.ModelForm):
             "short_description": forms.Textarea(attrs={"rows": 3}),
             "seo_description": forms.Textarea(attrs={"rows": 3}),
             "link_description": forms.Textarea(attrs={"rows": 2}),
-            "published_at": forms.DateTimeInput(attrs={"type": "datetime-local"}),
+        }
+        field_classes = {
+            "published_at": JalaliAdminDateTimeField,
         }
 
     def __init__(self, *args, **kwargs):
@@ -63,7 +65,6 @@ class PostAdminForm(DarkGlassFormMixin, forms.ModelForm):
         self.fields["category"].queryset = PostCategory.objects.filter(is_deleted=False).order_by("-sort_number", "name")
         self.fields["department"].queryset = Department.objects.filter(is_deleted=False).order_by("-sort_number", "name")
         self.fields["department"].empty_label = "بدون معاونت"
-        self._format_datetime_initial(("published_at",))
         self._style_admin_fields()
         self.fields["name"].widget.attrs.setdefault("data-slug-target", "id_slug")
         self.fields["slug"].widget.attrs.setdefault("dir", "ltr")

@@ -27,10 +27,21 @@ JALALI_DATETIME_FORMAT = "%Y/%m/%d - %H:%M"
 _STRICT_DATE_RE = re.compile(r"^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$")
 _STRICT_DATETIME_RE = re.compile(
     r"^(\d{4})[-/](\d{1,2})[-/](\d{1,2})"
-    r"[T\s]+(\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?"
+    r"(?:[T\s]+|\s+-\s+)(\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?"
     r"\s*(Z|[+-]\d{2}:?\d{2})?$"
 )
 _JALALI_YEAR_LIMIT = 1700
+
+
+def _parse_tz_offset(offset: str) -> dt.tzinfo:
+    """Parse ``Z`` or ``±HHMM``/``±HH:MM`` into a fixed-offset ``tzinfo``."""
+    if offset == "Z":
+        return dt.timezone.utc
+    sign = -1 if offset[0] == "-" else 1
+    clean_off = offset[1:].replace(":", "")
+    return dt.timezone(
+        sign * dt.timedelta(hours=int(clean_off[:2]), minutes=int(clean_off[2:]))
+    )
 
 
 def format_jalali_date(value, *, empty: str = "") -> str:
@@ -107,29 +118,12 @@ def parse_and_format_start_date(value: str | None) -> str:
             if year < _JALALI_YEAR_LIMIT:
                 jdt = jdatetime.datetime(year, month, day, hour, minute, second)
                 if offset:
-                    gdt = jdt.togregorian()
-                    if offset == "Z":
-                        tz = dt.timezone.utc
-                    else:
-                        sign = -1 if offset[0] == "-" else 1
-                        clean_off = offset[1:].replace(":", "")
-                        tz = dt.timezone(
-                            sign * dt.timedelta(hours=int(clean_off[:2]), minutes=int(clean_off[2:]))
-                        )
-                    gdt = gdt.replace(tzinfo=tz)
+                    gdt = jdt.togregorian().replace(tzinfo=_parse_tz_offset(offset))
                     return format_jalali_datetime(gdt)
                 return to_farsi_digits(jdt.strftime(JALALI_DATETIME_FORMAT))
             gdt = dt.datetime(year, month, day, hour, minute, second)
             if offset:
-                if offset == "Z":
-                    tz = dt.timezone.utc
-                else:
-                    sign = -1 if offset[0] == "-" else 1
-                    clean_off = offset[1:].replace(":", "")
-                    tz = dt.timezone(
-                        sign * dt.timedelta(hours=int(clean_off[:2]), minutes=int(clean_off[2:]))
-                    )
-                gdt = gdt.replace(tzinfo=tz)
+                gdt = gdt.replace(tzinfo=_parse_tz_offset(offset))
             else:
                 gdt = _make_aware(gdt)
             return format_jalali_datetime(gdt)
@@ -178,6 +172,47 @@ def parse_jalali_date_input(value: str | dt.date | jdatetime.date | None) -> dt.
     if year < _JALALI_YEAR_LIMIT:
         return jdatetime.date(year, month, day).togregorian()
     return dt.date(year, month, day)
+
+
+def parse_jalali_datetime_input(
+    value: str | dt.datetime | jdatetime.datetime | None,
+) -> dt.datetime | None:
+    """Parse a Jalali (or ISO Gregorian) datetime with Persian, Arabic, or English digits.
+
+    Accepts ``YYYY/MM/DD - HH:MM``, ``YYYY/MM/DD HH:MM[:SS]``, ``YYYY-MM-DDTHH:MM[:SS]``,
+    and optional timezone offsets. Years below ``1700`` are treated as Jalali;
+    years ``>= 1700`` are treated as Gregorian. Naive inputs are localized in
+    the active Django time zone (``Asia/Tehran``).
+    """
+    if value in (None, ""):
+        return None
+    if isinstance(value, jdatetime.datetime):
+        gdt = value.togregorian()
+        return _make_aware(gdt) if timezone.is_naive(gdt) else gdt
+    if isinstance(value, dt.datetime):
+        return _make_aware(value) if timezone.is_naive(value) else value
+
+    text = normalize_digits(str(value).strip())
+    if not text:
+        return None
+
+    match = _STRICT_DATETIME_RE.fullmatch(text)
+    if not match:
+        raise ValueError("فرمت تاریخ و ساعت باید به صورت YYYY/MM/DD - HH:MM باشد.")
+
+    year, month, day, hour, minute = (int(match.group(i)) for i in range(1, 6))
+    second = int(match.group(6) or 0)
+    microsecond = int((match.group(7) or "")[:6].ljust(6, "0"))
+    offset = match.group(8)
+
+    if year < _JALALI_YEAR_LIMIT:
+        gdt = jdatetime.datetime(year, month, day, hour, minute, second, microsecond).togregorian()
+    else:
+        gdt = dt.datetime(year, month, day, hour, minute, second, microsecond)
+
+    if offset:
+        return gdt.replace(tzinfo=_parse_tz_offset(offset))
+    return _make_aware(gdt)
 
 
 def format_json_date_preview(data):

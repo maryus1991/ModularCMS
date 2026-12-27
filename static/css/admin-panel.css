@@ -678,3 +678,297 @@ body[data-section="admin"] .ck.ck-dialog {
   border-top-color: #ffffff;
   animation: mcms-spin 0.7s linear infinite;
 }
+
+/* ------------------------------------------------------------------
+   Jalali Date / DateTime Picker (Liquid Glass Dark Obsidian)
+   ------------------------------------------------------------------ */
+.mcms-jalali-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.mcms-admin-form input.mcms-jalali-input,
+input.mcms-jalali-input {
+  padding-left: 2.65rem;
+  text-align: right;
+}
+
+.mcms-jalali-trigger {
+  position: absolute;
+  left: 0.45rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.95rem;
+  height: 1.95rem;
+  border-radius: 0.55rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.mcms-jalali-trigger:hover,
+.mcms-jalali-trigger:focus-visible {
+  color: #e0e7ff;
+  background: rgba(124, 130, 248, 0.18);
+  border-color: rgba(124, 130, 248, 0.4);
+  outline: none;
+}
+
+.mcms-jalali-picker {
+  position: fixed;
+  z-index: 90;
+  width: 19.5rem;
+  max-width: calc(100vw - 16px);
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(13, 17, 30, 0.96);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.85);
+  color: #f8fafc;
+  direction: rtl;
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  font-size: 0.82rem;
+  overflow: hidden;
+  user-select: none;
+}
+
+.mcms-jalali-picker[hidden] {
+  display: none !important;
+}
+
+.mcms-jalali-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  padding: 0.65rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.mcms-jalali-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.mcms-jalali-control strong {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.mcms-jalali-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.mcms-jalali-nav-btn:hover,
+.mcms-jalali-nav-btn:focus-visible {
+  background: rgba(124, 130, 248, 0.24);
+  border-color: rgba(124, 130, 248, 0.55);
+  color: #ffffff;
+  outline: none;
+}
+
+.mcms-jalali-weekdays,
+.mcms-jalali-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+}
+
+.mcms-jalali-weekdays {
+  padding: 0.5rem 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.025);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.mcms-jalali-weekdays span:last-child {
+  color: #fca5a5;
+}
+
+.mcms-jalali-days {
+  gap: 0.2rem;
+  padding: 0.5rem;
+}
+
+.mcms-jalali-day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 0.55rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #e2e8f0;
+  font: inherit;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.mcms-jalali-day:hover,
+.mcms-jalali-day:focus-visible {
+  background: rgba(124, 130, 248, 0.26);
+  border-color: rgba(124, 130, 248, 0.5);
+  color: #ffffff;
+  outline: none;
+}
+
+.mcms-jalali-day.is-friday {
+  color: #fca5a5;
+}
+
+.mcms-jalali-day.is-today {
+  border-color: rgba(124, 130, 248, 0.7);
+  color: #c7d2fe;
+  font-weight: 700;
+}
+
+.mcms-jalali-day.is-selected {
+  background: linear-gradient(135deg, rgba(59, 59, 133, 0.95), rgba(35, 101, 53, 0.9));
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.mcms-jalali-blank {
+  aspect-ratio: 1;
+}
+
+.mcms-jalali-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.mcms-jalali-time-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.mcms-jalali-time-label input[type="checkbox"] {
+  width: 0.95rem;
+  height: 0.95rem;
+  accent-color: #34d399;
+  cursor: pointer;
+}
+
+.mcms-jalali-time-fields {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  direction: ltr;
+}
+
+.mcms-jalali-time-fields.is-disabled {
+  opacity: 0.42;
+}
+
+.mcms-jalali-time-input {
+  width: 2.6rem;
+  height: 1.95rem;
+  padding: 0 0.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(7, 9, 17, 0.75);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.mcms-jalali-time-input:focus {
+  border-color: rgba(124, 130, 248, 0.8);
+  box-shadow: 0 0 0 2px rgba(124, 130, 248, 0.22);
+}
+
+.mcms-jalali-time-input:disabled {
+  cursor: not-allowed;
+}
+
+.mcms-jalali-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.55rem 0.65rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.mcms-jalali-footer-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.mcms-jalali-btn {
+  padding: 0.38rem 0.68rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.mcms-jalali-btn:hover,
+.mcms-jalali-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  outline: none;
+}
+
+.mcms-jalali-btn-primary {
+  background: linear-gradient(135deg, #3b3b85 0%, #236535 100%);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.mcms-jalali-btn-primary:hover,
+.mcms-jalali-btn-primary:focus-visible {
+  filter: brightness(1.1);
+}

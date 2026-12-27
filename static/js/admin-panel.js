@@ -510,6 +510,594 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     12. Jalali Date / DateTime Picker (CSP-Safe, Obsidian Dark Glass)
+     ------------------------------------------------------------------ */
+  const jalaliInputs = document.querySelectorAll("input[data-mcms-jalali-picker]");
+  if (jalaliInputs.length) {
+    const JALALI_MONTHS = [
+      "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+      "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
+    ];
+    const JALALI_WEEKDAYS = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
+    const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+    const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+    const LEAP_REMAINDERS = [1, 5, 9, 13, 17, 22, 26, 30];
+    const JALALI_YEAR_LIMIT = 1700;
+    const PICKER_RE = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:(?:\s+-\s+|[T\s]+)(\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:\s*(Z|[+-]\d{2}:?\d{2}))?)?$/;
+
+    let closeActiveJalali = null;
+
+    function toFarsiDigits(value) {
+      return String(value).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
+    }
+
+    function normalizeDigits(value) {
+      return String(value || "").replace(/[۰-۹٠-٩]/g, (ch) => {
+        const fi = FA_DIGITS.indexOf(ch);
+        return fi >= 0 ? String(fi) : String(AR_DIGITS.indexOf(ch));
+      });
+    }
+
+    function pad2(num) {
+      return String(num).padStart(2, "0");
+    }
+
+    function isJalaliLeap(year) {
+      return LEAP_REMAINDERS.indexOf(((year % 33) + 33) % 33) !== -1;
+    }
+
+    function jalaliDaysInMonth(year, month) {
+      if (month < 7) return 31;
+      if (month < 12) return 30;
+      return isJalaliLeap(year) ? 30 : 29;
+    }
+
+    // Farvardin 1, 1403 was Wednesday (index 4 where Saturday = 0).
+    function jalaliWeekday(year, month, day) {
+      let cursor;
+      let offset = day - 1;
+      if (year >= 1403) {
+        for (cursor = 1403; cursor < year; cursor += 1) offset += jalaliDaysInMonth(cursor, 12);
+      } else {
+        for (cursor = year; cursor < 1403; cursor += 1) offset -= jalaliDaysInMonth(cursor, 12);
+      }
+      for (cursor = 1; cursor < month; cursor += 1) offset += jalaliDaysInMonth(year, cursor);
+      return ((4 + offset) % 7 + 7) % 7;
+    }
+
+    function gregorianDateToJalali(dateObj, timeZone) {
+      try {
+        const parts = new Intl.DateTimeFormat("en-US-u-ca-persian", {
+          timeZone,
+          year: "numeric",
+          month: "numeric",
+          day: "numeric",
+        }).formatToParts(dateObj);
+        const map = {};
+        parts.forEach((p) => {
+          if (p.type !== "literal") map[p.type] = Number(normalizeDigits(p.value));
+        });
+        if (Number.isFinite(map.year) && Number.isFinite(map.month) && Number.isFinite(map.day)) {
+          return { year: map.year, month: map.month, day: map.day };
+        }
+      } catch (_) {
+        return null;
+      }
+      return null;
+    }
+
+    function tehranNow() {
+      const now = new Date();
+      const jDate = gregorianDateToJalali(now, "Asia/Tehran") || { year: 1405, month: 1, day: 1 };
+      let hour = now.getHours();
+      let minute = now.getMinutes();
+      try {
+        const tParts = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Tehran",
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23",
+        }).formatToParts(now);
+        tParts.forEach((p) => {
+          if (p.type === "hour") hour = Number(normalizeDigits(p.value)) % 24;
+          if (p.type === "minute") minute = Number(normalizeDigits(p.value)) % 60;
+        });
+      } catch (_) {
+        // Fallback to local clock if Intl timeZone is unavailable
+      }
+      return { year: jDate.year, month: jDate.month, day: jDate.day, hour, minute };
+    }
+
+    function sameJalaliDate(a, b) {
+      return Boolean(a && b && a.year === b.year && a.month === b.month && a.day === b.day);
+    }
+
+    function parseOffsetMs(offsetStr) {
+      if (!offsetStr) return null;
+      if (offsetStr === "Z") return 0;
+      const sign = offsetStr[0] === "-" ? -1 : 1;
+      const clean = offsetStr.slice(1).replace(":", "");
+      return sign * (Number(clean.slice(0, 2)) * 60 + Number(clean.slice(2, 4))) * 60000;
+    }
+
+    function parseInputDate(raw) {
+      const text = normalizeDigits(raw).trim();
+      if (!text) return null;
+      const match = PICKER_RE.exec(text);
+      if (!match) return null;
+
+      const year = Number(match[1]);
+      const month = Number(match[2]);
+      const day = Number(match[3]);
+      const hasTime = match[4] !== undefined && match[5] !== undefined;
+      const hour = hasTime ? Number(match[4]) : 0;
+      const minute = hasTime ? Number(match[5]) : 0;
+      const second = match[6] !== undefined ? Number(match[6]) : 0;
+      const offsetStr = match[7] || "";
+
+      if (month < 1 || month > 12) return null;
+      if (hasTime && (hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59)) return null;
+
+      if (year < JALALI_YEAR_LIMIT) {
+        if (day < 1 || day > jalaliDaysInMonth(year, month)) return null;
+        return { year, month, day, hasTime, hour, minute };
+      }
+
+      const check = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
+      if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) {
+        return null;
+      }
+
+      if (hasTime && offsetStr) {
+        const offMs = parseOffsetMs(offsetStr);
+        if (offMs !== null) {
+          const utcMs = Date.UTC(year, month - 1, day, hour, minute, second) - offMs;
+          const exactDate = new Date(utcMs);
+          const jConverted = gregorianDateToJalali(exactDate, "Asia/Tehran");
+          if (!jConverted) return null;
+          let tHour = hour;
+          let tMin = minute;
+          try {
+            const tParts = new Intl.DateTimeFormat("en-US", {
+              timeZone: "Asia/Tehran",
+              hour: "2-digit",
+              minute: "2-digit",
+              hourCycle: "h23",
+            }).formatToParts(exactDate);
+            tParts.forEach((p) => {
+              if (p.type === "hour") tHour = Number(normalizeDigits(p.value)) % 24;
+              if (p.type === "minute") tMin = Number(normalizeDigits(p.value)) % 60;
+            });
+          } catch (_) {
+            // Keep parsed time
+          }
+          return { year: jConverted.year, month: jConverted.month, day: jConverted.day, hasTime: true, hour: tHour, minute: tMin };
+        }
+      }
+
+      const jConverted = gregorianDateToJalali(check, "UTC");
+      if (!jConverted) return null;
+      return { year: jConverted.year, month: jConverted.month, day: jConverted.day, hasTime, hour, minute };
+    }
+
+    function attachJalaliPicker(input) {
+      if (input.dataset.mcmsJalaliReady === "1") return;
+      input.dataset.mcmsJalaliReady = "1";
+
+      const mode = input.dataset.mcmsJalaliPicker || "datetime";
+      const optionalTime = mode === "datetime-optional";
+      const useFarsi = input.dataset.digits !== "latin";
+
+      function formatDigits(val) {
+        return useFarsi ? toFarsiDigits(val) : String(val);
+      }
+
+      function formatOutput(dateObj, includeTime, hour, minute) {
+        const dateStr = `${String(dateObj.year).padStart(4, "0")}/${pad2(dateObj.month)}/${pad2(dateObj.day)}`;
+        const full = includeTime ? `${dateStr} - ${pad2(hour)}:${pad2(minute)}` : dateStr;
+        return formatDigits(full);
+      }
+
+      const wrap = document.createElement("div");
+      wrap.className = "mcms-jalali-wrap";
+      input.parentNode.insertBefore(wrap, input);
+      wrap.appendChild(input);
+
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = "mcms-jalali-trigger";
+      trigger.setAttribute("aria-label", "باز کردن تقویم شمسی");
+      trigger.title = "انتخاب تاریخ شمسی";
+      trigger.innerHTML =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>' +
+        '<line x1="16" y1="2" x2="16" y2="6"/>' +
+        '<line x1="8" y1="2" x2="8" y2="6"/>' +
+        '<line x1="3" y1="10" x2="21" y2="10"/>' +
+        "</svg>";
+      wrap.appendChild(trigger);
+
+      const picker = document.createElement("div");
+      picker.className = "mcms-jalali-picker";
+      picker.setAttribute("role", "dialog");
+      picker.setAttribute("aria-label", "تقویم شمسی");
+      picker.dir = "rtl";
+      picker.hidden = true;
+      document.body.appendChild(picker);
+
+      const nowInit = tehranNow();
+      let selected = null;
+      let viewYear = nowInit.year;
+      let viewMonth = nowInit.month;
+      let hour = nowInit.hour;
+      let minute = nowInit.minute;
+      let includeTime = !optionalTime;
+      let suppressNextFocus = false;
+
+      const header = document.createElement("div");
+      header.className = "mcms-jalali-header";
+
+      const monthCtrl = document.createElement("div");
+      monthCtrl.className = "mcms-jalali-control";
+      const prevMonthBtn = makeNavBtn("−", "ماه قبل");
+      const monthLabel = document.createElement("strong");
+      const nextMonthBtn = makeNavBtn("+", "ماه بعد");
+      monthCtrl.append(prevMonthBtn, monthLabel, nextMonthBtn);
+
+      const yearCtrl = document.createElement("div");
+      yearCtrl.className = "mcms-jalali-control";
+      const prevYearBtn = makeNavBtn("−", "سال قبل");
+      const yearLabel = document.createElement("strong");
+      yearLabel.className = "tabular-nums";
+      const nextYearBtn = makeNavBtn("+", "سال بعد");
+      yearCtrl.append(prevYearBtn, yearLabel, nextYearBtn);
+
+      header.append(monthCtrl, yearCtrl);
+
+      const weekdaysRow = document.createElement("div");
+      weekdaysRow.className = "mcms-jalali-weekdays";
+      JALALI_WEEKDAYS.forEach((wd) => {
+        const span = document.createElement("span");
+        span.textContent = wd;
+        weekdaysRow.appendChild(span);
+      });
+
+      const daysGrid = document.createElement("div");
+      daysGrid.className = "mcms-jalali-days";
+
+      const timeBar = document.createElement("div");
+      timeBar.className = "mcms-jalali-time";
+
+      const timeLabel = document.createElement("label");
+      timeLabel.className = "mcms-jalali-time-label";
+      let timeToggle = null;
+      if (optionalTime) {
+        timeToggle = document.createElement("input");
+        timeToggle.type = "checkbox";
+        timeToggle.checked = includeTime;
+        timeLabel.appendChild(timeToggle);
+      }
+      const timeLabelText = document.createElement("span");
+      timeLabelText.textContent = optionalTime ? "افزودن ساعت" : "ساعت";
+      timeLabel.appendChild(timeLabelText);
+
+      const timeFields = document.createElement("div");
+      timeFields.className = "mcms-jalali-time-fields";
+      const hourInput = document.createElement("input");
+      hourInput.type = "text";
+      hourInput.className = "mcms-jalali-time-input";
+      hourInput.setAttribute("inputmode", "numeric");
+      hourInput.setAttribute("maxlength", "2");
+      hourInput.setAttribute("aria-label", "ساعت");
+      const colon = document.createElement("span");
+      colon.textContent = ":";
+      const minuteInput = document.createElement("input");
+      minuteInput.type = "text";
+      minuteInput.className = "mcms-jalali-time-input";
+      minuteInput.setAttribute("inputmode", "numeric");
+      minuteInput.setAttribute("maxlength", "2");
+      minuteInput.setAttribute("aria-label", "دقیقه");
+      timeFields.append(hourInput, colon, minuteInput);
+      timeBar.append(timeLabel, timeFields);
+
+      const footer = document.createElement("div");
+      footer.className = "mcms-jalali-footer";
+      const footerLeft = document.createElement("div");
+      footerLeft.className = "mcms-jalali-footer-group";
+      const todayBtn = makeFooterBtn("امروز", "mcms-jalali-btn");
+      const clearBtn = makeFooterBtn("پاک کردن", "mcms-jalali-btn");
+      footerLeft.append(todayBtn, clearBtn);
+      const doneBtn = makeFooterBtn("تأیید", "mcms-jalali-btn mcms-jalali-btn-primary");
+      footer.append(footerLeft, doneBtn);
+
+      picker.append(header, weekdaysRow, daysGrid, timeBar, footer);
+
+      function makeNavBtn(text, ariaLabel) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mcms-jalali-nav-btn";
+        btn.setAttribute("aria-label", ariaLabel);
+        btn.textContent = text;
+        return btn;
+      }
+
+      function makeFooterBtn(text, className) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = className;
+        btn.textContent = text;
+        return btn;
+      }
+
+      function syncTimeUI() {
+        hourInput.value = formatDigits(pad2(hour));
+        minuteInput.value = formatDigits(pad2(minute));
+        const enabled = !optionalTime || includeTime;
+        if (timeToggle) timeToggle.checked = includeTime;
+        hourInput.disabled = !enabled;
+        minuteInput.disabled = !enabled;
+        timeFields.classList.toggle("is-disabled", !enabled);
+      }
+
+      function renderCalendar() {
+        const currentToday = tehranNow();
+        monthLabel.textContent = JALALI_MONTHS[viewMonth - 1];
+        yearLabel.textContent = formatDigits(viewYear);
+        daysGrid.textContent = "";
+
+        const leading = jalaliWeekday(viewYear, viewMonth, 1);
+        for (let b = 0; b < leading; b += 1) {
+          const blank = document.createElement("span");
+          blank.className = "mcms-jalali-blank";
+          daysGrid.appendChild(blank);
+        }
+
+        const totalDays = jalaliDaysInMonth(viewYear, viewMonth);
+        for (let d = 1; d <= totalDays; d += 1) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mcms-jalali-day";
+          btn.dataset.day = String(d);
+          btn.textContent = formatDigits(d);
+          const candidate = { year: viewYear, month: viewMonth, day: d };
+          if ((leading + d - 1) % 7 === 6) btn.classList.add("is-friday");
+          if (sameJalaliDate(candidate, currentToday)) btn.classList.add("is-today");
+          if (sameJalaliDate(candidate, selected)) btn.classList.add("is-selected");
+          daysGrid.appendChild(btn);
+        }
+      }
+
+      function positionPicker() {
+        if (picker.hidden) return;
+        const rect = input.getBoundingClientRect();
+        const pw = picker.offsetWidth || 312;
+        const ph = picker.offsetHeight || 360;
+        const margin = 8;
+
+        let left = rect.right - pw;
+        if (left < margin) left = margin;
+        if (left + pw > window.innerWidth - margin) {
+          left = Math.max(margin, window.innerWidth - pw - margin);
+        }
+
+        let top = rect.bottom + 6;
+        if (top + ph > window.innerHeight - margin && rect.top - ph - 6 >= margin) {
+          top = rect.top - ph - 6;
+        } else if (top + ph > window.innerHeight - margin) {
+          top = Math.max(margin, window.innerHeight - ph - margin);
+        }
+
+        picker.style.left = `${Math.round(left)}px`;
+        picker.style.top = `${Math.round(top)}px`;
+      }
+
+      function emitValueChange() {
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+
+      function commitSelection() {
+        if (!selected) return;
+        input.value = formatOutput(selected, !optionalTime || includeTime, hour, minute);
+        emitValueChange();
+      }
+
+      function closePicker(returnFocus = false) {
+        if (picker.hidden) return;
+        picker.hidden = true;
+        if (closeActiveJalali === closePicker) closeActiveJalali = null;
+        if (returnFocus) {
+          suppressNextFocus = true;
+          input.focus();
+        }
+      }
+
+      function openPicker() {
+        if (closeActiveJalali && closeActiveJalali !== closePicker) {
+          closeActiveJalali(false);
+        }
+        const now = tehranNow();
+        const parsed = parseInputDate(input.value);
+        if (parsed) {
+          selected = { year: parsed.year, month: parsed.month, day: parsed.day };
+          viewYear = parsed.year;
+          viewMonth = parsed.month;
+          includeTime = optionalTime ? parsed.hasTime : true;
+          if (parsed.hasTime) {
+            hour = parsed.hour;
+            minute = parsed.minute;
+          } else {
+            hour = now.hour;
+            minute = now.minute;
+          }
+        } else {
+          selected = null;
+          viewYear = now.year;
+          viewMonth = now.month;
+          hour = now.hour;
+          minute = now.minute;
+          includeTime = !optionalTime;
+        }
+        syncTimeUI();
+        renderCalendar();
+        picker.hidden = false;
+        closeActiveJalali = closePicker;
+        positionPicker();
+      }
+
+      function changeMonth(step) {
+        viewMonth += step;
+        if (viewMonth < 1) {
+          viewMonth = 12;
+          viewYear -= 1;
+        } else if (viewMonth > 12) {
+          viewMonth = 1;
+          viewYear += 1;
+        }
+        renderCalendar();
+      }
+
+      function parseTimeField(el, maxVal, fallback) {
+        const cleaned = normalizeDigits(el.value).replace(/\D/g, "");
+        if (cleaned === "") return fallback;
+        const num = Number(cleaned);
+        if (!Number.isFinite(num)) return fallback;
+        return Math.min(maxVal, Math.max(0, num));
+      }
+
+      prevMonthBtn.addEventListener("click", () => changeMonth(-1));
+      nextMonthBtn.addEventListener("click", () => changeMonth(1));
+      prevYearBtn.addEventListener("click", () => {
+        viewYear -= 1;
+        renderCalendar();
+      });
+      nextYearBtn.addEventListener("click", () => {
+        viewYear += 1;
+        renderCalendar();
+      });
+
+      daysGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-day]");
+        if (!btn) return;
+        selected = { year: viewYear, month: viewMonth, day: Number(btn.dataset.day) };
+        commitSelection();
+        renderCalendar();
+      });
+
+      timeToggle?.addEventListener("change", () => {
+        includeTime = timeToggle.checked;
+        syncTimeUI();
+        if (selected) commitSelection();
+      });
+
+      hourInput.addEventListener("input", () => {
+        const cleaned = normalizeDigits(hourInput.value).replace(/\D/g, "");
+        if (cleaned === "") return;
+        const num = Number(cleaned);
+        if (num >= 0 && num <= 23) {
+          hour = num;
+          if (selected) commitSelection();
+        }
+      });
+      hourInput.addEventListener("blur", () => {
+        hour = parseTimeField(hourInput, 23, hour);
+        hourInput.value = formatDigits(pad2(hour));
+        if (selected) commitSelection();
+      });
+
+      minuteInput.addEventListener("input", () => {
+        const cleaned = normalizeDigits(minuteInput.value).replace(/\D/g, "");
+        if (cleaned === "") return;
+        const num = Number(cleaned);
+        if (num >= 0 && num <= 59) {
+          minute = num;
+          if (selected) commitSelection();
+        }
+      });
+      minuteInput.addEventListener("blur", () => {
+        minute = parseTimeField(minuteInput, 59, minute);
+        minuteInput.value = formatDigits(pad2(minute));
+        if (selected) commitSelection();
+      });
+
+      todayBtn.addEventListener("click", () => {
+        const now = tehranNow();
+        selected = { year: now.year, month: now.month, day: now.day };
+        viewYear = now.year;
+        viewMonth = now.month;
+        hour = now.hour;
+        minute = now.minute;
+        syncTimeUI();
+        commitSelection();
+        renderCalendar();
+      });
+
+      clearBtn.addEventListener("click", () => {
+        selected = null;
+        input.value = "";
+        emitValueChange();
+        renderCalendar();
+      });
+
+      doneBtn.addEventListener("click", () => {
+        hour = parseTimeField(hourInput, 23, hour);
+        minute = parseTimeField(minuteInput, 59, minute);
+        syncTimeUI();
+        if (selected) commitSelection();
+        closePicker(true);
+      });
+
+      picker.addEventListener("click", (e) => e.stopPropagation());
+      picker.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          closePicker(true);
+        }
+      });
+
+      trigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (picker.hidden) openPicker();
+        else closePicker(false);
+      });
+
+      input.addEventListener("focus", () => {
+        if (suppressNextFocus) {
+          suppressNextFocus = false;
+          return;
+        }
+        openPicker();
+      });
+      input.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (picker.hidden) openPicker();
+      });
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !picker.hidden) {
+          e.stopPropagation();
+          closePicker(false);
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!picker.hidden && e.target !== input && !trigger.contains(e.target) && !picker.contains(e.target)) {
+          closePicker(false);
+        }
+      });
+      window.addEventListener("resize", positionPicker);
+      window.addEventListener(
+        "scroll",
+        (e) => {
+          if (!picker.hidden && !picker.contains(e.target)) positionPicker();
+        },
+        true
+      );
+    }
+
+    jalaliInputs.forEach(attachJalaliPicker);
+  }
+
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
