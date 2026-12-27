@@ -1,4 +1,4 @@
-"""Custom admin panel views for Form, dynamic Form Builder, and FormAnswer."""
+"""Custom admin panel views for FormCategory, Form, dynamic Form Builder, and FormAnswer."""
 
 from __future__ import annotations
 
@@ -7,10 +7,10 @@ from django.contrib import messages
 from django.db import transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.views import View
-from django.views.generic import ListView, TemplateView
+from django.views.generic import CreateView, ListView, TemplateView, UpdateView
 
 from common.admin_mixins import (
     AdminPanelContextMixin,
@@ -24,7 +24,11 @@ from common.jalali import parse_and_format_start_date
 from common.sanitizer import is_safe_url
 from department.models import Department
 from event.models import Event
-from form.admin_forms import FormAdminForm, parse_and_validate_builder_payload
+from form.admin_forms import (
+    FormAdminForm,
+    FormCategoryAdminForm,
+    parse_and_validate_builder_payload,
+)
 from form.models import Form, FormAnswer, FormCategory, FormField, FormFieldOptions
 
 
@@ -154,6 +158,127 @@ def _save_builder_fields(form_obj: Form, parsed_fields: list[dict]) -> None:
                     sort_number=odata["sort_number"],
                     is_active=odata["is_active"],
                 )
+
+
+class AdminFormCategoryListView(AdminPanelContextMixin, AdminPanelPermissionMixin, ListView):
+    template_name = "admin-panel/form-categories/list.html"
+    context_object_name = "categories"
+    paginate_by = 20
+    required_perms = (
+        "form.view_formcategory",
+        "form.add_formcategory",
+        "form.change_formcategory",
+        "form.delete_formcategory",
+    )
+    require_all_perms = False
+    panel_active_nav = "form_categories"
+    panel_page_title = "دسته‌بندی فرم‌ها"
+    panel_page_subtitle = "مدیریت و سازماندهی دسته‌بندی‌های فرم‌ها و ثبت‌نام‌ها"
+
+    def get_queryset(self):
+        deleted_flag = self.request.GET.get("deleted", "")
+        qs = FormCategory.objects.annotate(
+            forms_count=Count("forms", filter=Q(forms__is_deleted=False), distinct=True)
+        )
+        qs = qs.filter(is_deleted=True) if deleted_flag == "1" else qs.filter(is_deleted=False)
+
+        q = (self.request.GET.get("q") or "").strip()
+        if q:
+            qs = qs.filter(Q(name__icontains=q) | Q(slug__icontains=q))
+
+        active = self.request.GET.get("is_active", "")
+        if active == "1":
+            qs = qs.filter(is_active=True)
+        elif active == "0":
+            qs = qs.filter(is_active=False)
+
+        return qs.order_by("-sort_number", "-pk")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["search_query"] = (self.request.GET.get("q") or "").strip()
+        context["show_deleted"] = self.request.GET.get("deleted", "") == "1"
+        context["filter_fields"] = [
+            build_filter_field("is_active", "وضعیت", [("1", "فعال"), ("0", "غیرفعال")], self.request.GET.get("is_active", "")),
+            build_filter_field("deleted", "سطل بازیافت", [("0", "موارد فعال/موجود"), ("1", "حذف‌شده")], self.request.GET.get("deleted", "")),
+        ]
+        context["reset_url"] = reverse("admin_panel:form_category_list")
+        context["can_add"] = self.request.user.is_superuser or self.request.user.has_perm("form.add_formcategory")
+        context["can_change"] = self.request.user.is_superuser or self.request.user.has_perm("form.change_formcategory")
+        context["can_delete"] = self.request.user.is_superuser or self.request.user.has_perm("form.delete_formcategory")
+        return context
+
+
+class AdminFormCategoryCreateView(AdminPanelContextMixin, AdminPanelPermissionMixin, CreateView):
+    model = FormCategory
+    form_class = FormCategoryAdminForm
+    template_name = "admin-panel/form-categories/form.html"
+    success_url = reverse_lazy("admin_panel:form_category_list")
+    required_perms = ("form.add_formcategory",)
+    panel_active_nav = "form_categories"
+    panel_page_title = "ایجاد دسته‌بندی فرم"
+    panel_page_subtitle = "افزودن دسته‌بندی جدید برای فرم‌ها و ثبت‌نام‌ها"
+
+    def get_panel_breadcrumbs(self):
+        return [
+            {"label": "دسته‌بندی فرم‌ها", "url": reverse("admin_panel:form_category_list")},
+            {"label": "ایجاد دسته‌بندی", "url": ""},
+        ]
+
+    def form_valid(self, form):
+        messages.success(self.request, "دسته‌بندی فرم با موفقیت ایجاد شد.")
+        return super().form_valid(form)
+
+
+class AdminFormCategoryUpdateView(AdminPanelContextMixin, AdminPanelPermissionMixin, UpdateView):
+    model = FormCategory
+    form_class = FormCategoryAdminForm
+    template_name = "admin-panel/form-categories/form.html"
+    success_url = reverse_lazy("admin_panel:form_category_list")
+    required_perms = ("form.change_formcategory",)
+    panel_active_nav = "form_categories"
+    panel_page_title = "ویرایش دسته‌بندی فرم"
+    panel_page_subtitle = "به‌روزرسانی مشخصات و وضعیت دسته‌بندی"
+
+    def get_queryset(self):
+        return FormCategory.objects.all()
+
+    def get_panel_breadcrumbs(self):
+        return [
+            {"label": "دسته‌بندی فرم‌ها", "url": reverse("admin_panel:form_category_list")},
+            {"label": self.object.name, "url": ""},
+        ]
+
+    def form_valid(self, form):
+        messages.success(self.request, "دسته‌بندی فرم با موفقیت ویرایش شد.")
+        return super().form_valid(form)
+
+
+class AdminFormCategoryDeleteView(AdminPanelPermissionMixin, View):
+    required_perms = ("form.delete_formcategory",)
+
+    def post(self, request, pk):
+        obj = get_object_or_404(FormCategory.objects, pk=pk)
+        active_forms = obj.forms.filter(is_deleted=False).count()
+        if active_forms > 0:
+            messages.warning(
+                request,
+                f"این دسته‌بندی دارای {active_forms} فرم فعال/موجود است. دسته‌بندی به‌صورت نرم حذف شد تا یکپارچگی داده‌ها حفظ شود.",
+            )
+        else:
+            messages.success(request, "دسته‌بندی فرم با موفقیت حذف شد.")
+        soft_delete_instance(obj)
+        return redirect("admin_panel:form_category_list")
+
+
+class AdminFormCategoryRestoreView(AdminPanelPermissionMixin, View):
+    required_perms = ("form.change_formcategory",)
+
+    def post(self, request, pk):
+        obj = get_object_or_404(FormCategory.objects, pk=pk)
+        restore_instance(obj)
+        messages.success(request, "دسته‌بندی فرم با موفقیت بازیابی شد.")
+        return redirect("admin_panel:form_category_list")
 
 
 class AdminFormListView(AdminPanelContextMixin, AdminPanelPermissionMixin, ListView):

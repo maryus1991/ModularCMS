@@ -37,6 +37,7 @@ def compute_panel_perms(user) -> dict[str, bool]:
             "event": False,
             "department": False,
             "form": False,
+            "form_category": False,
             "form_answer": False,
             "user": False,
             "permission": False,
@@ -66,6 +67,14 @@ def compute_panel_perms(user) -> dict[str, bool]:
             )
         ),
         "form": has_any(("form.view_form", "form.add_form", "form.change_form", "form.delete_form")),
+        "form_category": has_any(
+            (
+                "form.view_formcategory",
+                "form.add_formcategory",
+                "form.change_formcategory",
+                "form.delete_formcategory",
+            )
+        ),
         "form_answer": has_any(
             ("form.view_formanswer", "form.change_formanswer", "form.delete_formanswer")
         ),

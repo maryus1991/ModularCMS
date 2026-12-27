@@ -197,6 +197,7 @@ class CustomAdminPanelTests(TestCase):
             reverse("admin_panel:user_list"),
             reverse("admin_panel:permission_list"),
             reverse("admin_panel:form_list"),
+            reverse("admin_panel:form_category_list"),
             reverse("admin_panel:form_answer_list"),
             reverse("admin_panel:settings_edit"),
         ]
@@ -224,12 +225,14 @@ class CustomAdminPanelTests(TestCase):
             "admin_panel:user_create",
             "admin_panel:permission_create",
             "admin_panel:form_create",
+            "admin_panel:form_category_create",
         ):
             self.assertEqual(self.client.get(reverse(name)).status_code, 200, f"Failed GET {name}")
 
         # Edit views
         self.assertEqual(self.client.get(reverse("admin_panel:post_edit", args=[self.post.pk])).status_code, 200)
         self.assertEqual(self.client.get(reverse("admin_panel:event_edit", args=[self.event.pk])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("admin_panel:form_category_edit", args=[self.form_cat.pk])).status_code, 200)
         dept_resp = self.client.get(reverse("admin_panel:department_edit", args=[self.dept_root.pk]))
         self.assertEqual(dept_resp.status_code, 200)
         self.assertIn("کارگروه تولید محتوا", dept_resp.content.decode("utf-8"))
@@ -635,3 +638,119 @@ class CustomAdminPanelTests(TestCase):
         self.assertEqual(resp2.status_code, 302)
         self.event.refresh_from_db()
         self.assertEqual(self.event.start_date, "۱۴۰۵/۰۷/۱۵ - ۱۴:۰۰")
+
+    def test_form_category_crud_soft_delete_restore_and_permissions(self):
+        # Anonymous redirects to login
+        anon_resp = self.client.get(reverse("admin_panel:form_category_list"))
+        self.assertEqual(anon_resp.status_code, 302)
+        self.assertIn(reverse("user:login"), anon_resp["Location"])
+
+        # User with unrelated permission is denied
+        self.client.force_login(self.post_viewer)
+        self.assertEqual(self.client.get(reverse("admin_panel:form_category_list")).status_code, 403)
+
+        # User with only view_formcategory can access panel + list and see sidebar link,
+        # but cannot create/edit/delete/restore or view other form sections
+        viewer = User.objects.create_user(
+            username="form_cat_viewer",
+            email="fcv@example.com",
+            password="StrongPassword123!",
+            type_of_user=User.TypeOfUser.INSPECTOR,
+        )
+        view_perm = Permission.objects.get(content_type__app_label="form", codename="view_formcategory")
+        add_perm = Permission.objects.get(content_type__app_label="form", codename="add_formcategory")
+        change_perm = Permission.objects.get(content_type__app_label="form", codename="change_formcategory")
+        delete_perm = Permission.objects.get(content_type__app_label="form", codename="delete_formcategory")
+        viewer.user_permissions.add(view_perm)
+
+        self.client.force_login(viewer)
+        self.assertEqual(self.client.get(reverse("admin_panel:dashboard")).status_code, 200)
+        list_resp = self.client.get(reverse("admin_panel:form_category_list"))
+        self.assertEqual(list_resp.status_code, 200)
+        list_html = list_resp.content.decode("utf-8")
+        self.assertIn("دسته‌بندی فرم‌ها", list_html)
+        self.assertIn("ثبت‌نام", list_html)
+        self.assertIn("فرم‌ها و ثبت‌نام", list_html)
+        self.assertNotIn("ایجاد دسته‌بندی جدید", list_html)
+        self.assertEqual(self.client.get(reverse("admin_panel:form_list")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("admin_panel:form_category_create")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("admin_panel:form_category_edit", args=[self.form_cat.pk])).status_code, 403)
+        self.assertEqual(self.client.post(reverse("admin_panel:form_category_delete", args=[self.form_cat.pk])).status_code, 403)
+        self.assertEqual(self.client.post(reverse("admin_panel:form_category_restore", args=[self.form_cat.pk])).status_code, 403)
+
+        # Grant add/change/delete and verify full lifecycle
+        viewer.user_permissions.add(add_perm, change_perm, delete_perm)
+        viewer = User.objects.get(pk=viewer.pk)
+        self.client.force_login(viewer)
+
+        # Create
+        create_resp = self.client.post(
+            reverse("admin_panel:form_category_create"),
+            data={"name": "نظرسنجی", "slug": "survey", "sort_number": 5, "is_active": "on"},
+        )
+        self.assertEqual(create_resp.status_code, 302)
+        created = FormCategory.objects.get(slug="survey")
+        self.assertEqual(created.name, "نظرسنجی")
+        self.assertEqual(created.sort_number, 5)
+        self.assertTrue(created.is_active)
+
+        # Duplicate slug rejected
+        dup_resp = self.client.post(
+            reverse("admin_panel:form_category_create"),
+            data={"name": "تکراری", "slug": "survey", "sort_number": 1, "is_active": "on"},
+        )
+        self.assertEqual(dup_resp.status_code, 200)
+        self.assertIn("has-error", dup_resp.content.decode("utf-8"))
+
+        # Update
+        update_resp = self.client.post(
+            reverse("admin_panel:form_category_edit", args=[created.pk]),
+            data={"name": "نظرسنجی عمومی", "slug": "survey", "sort_number": 10},
+        )
+        self.assertEqual(update_resp.status_code, 302)
+        created.refresh_from_db()
+        self.assertEqual(created.name, "نظرسنجی عمومی")
+        self.assertEqual(created.sort_number, 10)
+        self.assertFalse(created.is_active)
+
+        # List filters (search & inactive) and forms_count annotation
+        search_html = self.client.get(
+            reverse("admin_panel:form_category_list"),
+            data={"q": "survey", "is_active": "0"},
+        ).content.decode("utf-8")
+        self.assertIn("نظرسنجی عمومی", search_html)
+        self.assertNotIn("register", search_html)
+
+        active_html = self.client.get(
+            reverse("admin_panel:form_category_list"),
+            data={"q": "ثبت‌نام"},
+        ).content.decode("utf-8")
+        self.assertIn("۱ فرم", active_html)
+
+        # Soft delete category with active form warns and soft-deletes
+        del_resp = self.client.post(reverse("admin_panel:form_category_delete", args=[self.form_cat.pk]), follow=True)
+        self.assertEqual(del_resp.status_code, 200)
+        self.form_cat.refresh_from_db()
+        self.assertTrue(self.form_cat.is_deleted)
+        self.assertFalse(self.form_cat.is_active)
+        self.assertIn("دارای 1 فرم فعال/موجود است", del_resp.content.decode("utf-8"))
+
+        # Appears under deleted=1 and restores cleanly
+        deleted_html = self.client.get(
+            reverse("admin_panel:form_category_list"),
+            data={"deleted": "1"},
+        ).content.decode("utf-8")
+        self.assertIn("ثبت‌نام", deleted_html)
+
+        restore_resp = self.client.post(reverse("admin_panel:form_category_restore", args=[self.form_cat.pk]))
+        self.assertEqual(restore_resp.status_code, 302)
+        self.form_cat.refresh_from_db()
+        self.assertFalse(self.form_cat.is_deleted)
+        self.assertTrue(self.form_cat.is_active)
+
+        # Soft delete empty category shows normal success message
+        del_empty = self.client.post(reverse("admin_panel:form_category_delete", args=[created.pk]), follow=True)
+        self.assertEqual(del_empty.status_code, 200)
+        created.refresh_from_db()
+        self.assertTrue(created.is_deleted)
+        self.assertIn("دسته‌بندی فرم با موفقیت حذف شد.", del_empty.content.decode("utf-8"))

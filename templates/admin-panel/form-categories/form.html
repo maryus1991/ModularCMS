@@ -1,0 +1,51 @@
+{% extends "admin-panel/admin-base.html" %}
+
+{% block admin_title %}{{ panel_page_title }}{% endblock %}
+{% block admin_data_page %}admin-form-category-form{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+    {% url 'admin_panel:form_category_list' as list_url %}
+    {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle secondary_url=list_url secondary_label="بازگشت به لیست" %}
+
+    <form method="post" class="mcms-admin-form space-y-6" data-submit-loading>
+        {% csrf_token %}
+        {% include "admin-panel/includes/form-errors.html" with show_field_summary=True %}
+
+        <div class="liquid-glass-card rounded-2xl p-6 max-w-3xl space-y-5">
+            <div class="{% if form.name.errors %}has-error{% endif %}">
+                <label for="{{ form.name.id_for_label }}" class="mcms-label">{{ form.name.label }} *</label>
+                {{ form.name }}
+                {% for err in form.name.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+            </div>
+
+            <div class="{% if form.slug.errors %}has-error{% endif %}">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <label for="{{ form.slug.id_for_label }}" class="mcms-label !mb-0">{{ form.slug.label }} *</label>
+                    <button type="button" data-slug-regen="{{ form.slug.id_for_label }}" class="text-[11.5px] font-semibold text-[#7C82F8] hover:text-white">تولید خودکار از نام</button>
+                </div>
+                {{ form.slug }}
+                {% for err in form.slug.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div class="{% if form.sort_number.errors %}has-error{% endif %}">
+                    <label for="{{ form.sort_number.id_for_label }}" class="mcms-label">{{ form.sort_number.label }}</label>
+                    {{ form.sort_number }}
+                    {% for err in form.sort_number.errors %}<div class="mcms-field-error">{{ err }}</div>{% endfor %}
+                </div>
+
+                <div class="flex items-center gap-3 pt-7">
+                    {{ form.is_active }}
+                    <label for="{{ form.is_active.id_for_label }}" class="text-[13px] font-bold text-slate-200 cursor-pointer">{{ form.is_active.label }}</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="mcms-sticky-save p-4 flex flex-wrap items-center justify-between gap-3 max-w-3xl">
+            <a href="{{ list_url }}" class="mcms-btn mcms-btn-ghost">انصراف</a>
+            <button type="submit" class="mcms-btn mcms-btn-primary" data-loading-text="در حال ذخیره...">ذخیره دسته‌بندی</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

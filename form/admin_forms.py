@@ -24,6 +24,18 @@ ALLOWED_BUILDER_FILE_EXTENSIONS = {
 MAX_BUILDER_FILE_BYTES = 5 * 1024 * 1024  # 5 MB
 
 
+class FormCategoryAdminForm(DarkGlassFormMixin, forms.ModelForm):
+    class Meta:
+        model = FormCategory
+        fields = ("name", "slug", "sort_number", "is_active")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._style_admin_fields()
+        self.fields["name"].widget.attrs.setdefault("data-slug-target", "id_slug")
+        self.fields["slug"].widget.attrs.setdefault("dir", "ltr")
+
+
 class FormAdminForm(DarkGlassFormMixin, forms.ModelForm):
     class Meta:
         model = Form

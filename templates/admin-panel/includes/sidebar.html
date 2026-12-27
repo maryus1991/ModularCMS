@@ -49,7 +49,7 @@
         </a>
         {% endif %}
 
-        {% if panel_perms.form or panel_perms.form_answer %}
+        {% if panel_perms.form or panel_perms.form_category or panel_perms.form_answer %}
         <div class="mcms-admin-nav-group-label">فرم‌ها و ثبت‌نام</div>
         {% endif %}
 
@@ -57,6 +57,13 @@
         <a href="{% url 'admin_panel:form_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'forms' %}is-active{% endif %}">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
             <span class="truncate">مدیریت فرم‌ها</span>
+        </a>
+        {% endif %}
+
+        {% if panel_perms.form_category %}
+        <a href="{% url 'admin_panel:form_category_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'form_categories' %}is-active{% endif %}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>
+            <span class="truncate">دسته‌بندی فرم‌ها</span>
         </a>
         {% endif %}
 
@@ -136,6 +143,7 @@
         {% if panel_perms.event %}<a href="{% url 'admin_panel:event_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'events' %}is-active{% endif %}">مدیریت رویدادها</a>{% endif %}
         {% if panel_perms.department %}<a href="{% url 'admin_panel:department_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'departments' %}is-active{% endif %}">مدیریت دپارتمان‌ها</a>{% endif %}
         {% if panel_perms.form %}<a href="{% url 'admin_panel:form_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'forms' %}is-active{% endif %}">مدیریت فرم‌ها</a>{% endif %}
+        {% if panel_perms.form_category %}<a href="{% url 'admin_panel:form_category_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'form_categories' %}is-active{% endif %}">دسته‌بندی فرم‌ها</a>{% endif %}
         {% if panel_perms.form_answer %}<a href="{% url 'admin_panel:form_answer_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'form_answers' %}is-active{% endif %}">پاسخ‌های فرم‌ها</a>{% endif %}
         {% if panel_perms.user %}<a href="{% url 'admin_panel:user_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'users' %}is-active{% endif %}">مدیریت کاربران</a>{% endif %}
         {% if panel_perms.permission %}<a href="{% url 'admin_panel:permission_list' %}" class="mcms-admin-nav-link {% if panel_active_nav == 'permissions' %}is-active{% endif %}">گروه‌ها و مجوزها</a>{% endif %}
