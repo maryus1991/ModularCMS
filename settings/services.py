@@ -253,7 +253,7 @@ def _serialize_footer(footer: SiteFooter) -> dict:
         1: "settings:main",
         2: "post:list",
         3: "event:list",
-        4: "admin:index",
+        4: "admin_panel:dashboard",
         5: "department:list",
         6: "form:list",
     }

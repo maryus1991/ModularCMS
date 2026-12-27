@@ -78,7 +78,7 @@
           <a class="rounded-xl border px-3 py-2.5 text-sm font-semibold text-white text-right {% if request.resolver_match.app_name == 'department' %}border-[#34D399]/50 bg-white/[0.14]{% else %}border-white/12 bg-white/[0.06]{% endif %}" href="{% url 'department:list' %}"{% if request.resolver_match.app_name == 'department' %} aria-current="page"{% endif %}>{{ header_settings.link_3_name }}</a>
           <a class="rounded-xl border px-3 py-2.5 text-sm font-semibold text-white text-right {% if request.resolver_match.app_name == 'event' %}border-[#34D399]/50 bg-white/[0.14]{% else %}border-white/12 bg-white/[0.06]{% endif %}" href="{% url 'event:list' %}"{% if request.resolver_match.app_name == 'event' %} aria-current="page"{% endif %}>{{ header_settings.link_4_name }}</a>
           <a class="rounded-xl px-3 py-2.5 text-sm font-semibold text-white text-right {% if request.resolver_match.app_name == 'form' %}bg-[#2d8244] border border-[#34D399]/60{% else %}bg-[#236535]{% endif %}" href="{% url 'form:list' %}"{% if request.resolver_match.app_name == 'form' %} aria-current="page"{% endif %}>{{ header_settings.mobile_forms_label }}</a>
-          <a class="rounded-xl border border-white/20 bg-white/[0.12] px-3 py-2.5 text-sm font-semibold text-white text-right" href="{% url 'admin:index' %}">{{ header_settings.mobile_admin_label }}</a>
+          <a class="rounded-xl border border-white/20 bg-white/[0.12] px-3 py-2.5 text-sm font-semibold text-white text-right" href="{% url 'user:login' %}">{{ header_settings.mobile_admin_label }}</a>
         </div>
         <div class="flex items-center justify-between border-t border-white/10 pt-3">
           <span class="text-[11px] text-slate-400">{{ social_media.mobile_links_label }}</span>
