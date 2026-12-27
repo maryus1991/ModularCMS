@@ -1,13 +1,23 @@
 from django.contrib import admin
+from django.contrib.sitemaps import views as sitemap_views
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+
+from common.sitemaps import SITEMAPS
 
 urlpatterns = [
     path("", include("user.urls")),
     path("_nested_admin/", include("nested_admin.urls")),
     path(settings.ADMIN_URL, admin.site.urls),
     path("ckeditor5/", include("django_ckeditor_5.urls")),
+    path("sitemap.xml", sitemap_views.sitemap, {"sitemaps": SITEMAPS}, name="sitemap"),
+    path(
+        "sitemap-<section>.xml",
+        sitemap_views.sitemap,
+        {"sitemaps": SITEMAPS},
+        name="django.contrib.sitemaps.views.sitemap",
+    ),
 
     path("departments/", include("department.urls")),
     path("posts/", include("post.urls")),

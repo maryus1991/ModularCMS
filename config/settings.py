@@ -222,6 +222,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sitemaps',
 
     # third party apps
     "django_ckeditor_5",
@@ -377,10 +378,10 @@ JALALI_SUITE = {
 STATIC_URL = '/static/'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
-STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+# STATIC_ROOT = os.path.join(BASE_DIR, 'static')
 
-# if not DEBUG: STATIC_ROOT = os.path.join(BASE_DIR, 'static')
-# else: STATICFILES_DIRS = [ BASE_DIR / "static" ]
+if not DEBUG: STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+else: STATICFILES_DIRS = [ BASE_DIR / "static" ]
 
 # Security headers, cookies, and CSP
 SESSION_COOKIE_AGE = 60 * 60 * 12  # 24 hours
