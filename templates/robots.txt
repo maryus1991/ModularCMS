@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+{% for path in disallow_paths %}Disallow: {{ path }}
+{% endfor %}{% if sitemap_url %}
+Sitemap: {{ sitemap_url }}
+{% endif %}

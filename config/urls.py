@@ -5,12 +5,14 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 from common.sitemaps import SITEMAPS
+from common.views import robots_txt_view
 
 urlpatterns = [
     path("", include("user.urls")),
     path("_nested_admin/", include("nested_admin.urls")),
     path(settings.ADMIN_URL, admin.site.urls),
     path("ckeditor5/", include("django_ckeditor_5.urls")),
+    path("robots.txt", robots_txt_view, name="robots_txt"),
     path("sitemap.xml", sitemap_views.sitemap, {"sitemaps": SITEMAPS}, name="sitemap"),
     path(
         "sitemap-<section>.xml",
