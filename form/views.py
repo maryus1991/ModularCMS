@@ -108,6 +108,7 @@ class FormListView(SitePageSettingsMixin, BaseTemplateView, ListView):
     queryset = (
         Form.active.select_related("category", "department", "event")
         .defer("description")
+        .order_by("-sort_number", "-pk")
     )
     context_object_name = "items"
     template_name = "form/list.html"
@@ -119,7 +120,7 @@ class FormListView(SitePageSettingsMixin, BaseTemplateView, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["categories"] = FormCategory.active.only("id", "name", "slug")
+        context["categories"] = FormCategory.active.only("id", "name", "slug").order_by("-sort_number", "-pk")
         return context
 
 

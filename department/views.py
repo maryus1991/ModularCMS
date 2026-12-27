@@ -21,7 +21,7 @@ class DepartmentListView(SitePageSettingsMixin, BaseTemplateView, ListView):
         "short_description",
         "sort_number",
         "created_at",
-    )
+    ).order_by("-sort_number", "-pk")
     context_object_name = "items"
     template_name = "department/list.html"
 

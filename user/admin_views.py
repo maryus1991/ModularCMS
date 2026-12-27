@@ -298,7 +298,7 @@ class AdminGroupListView(AdminPanelContextMixin, AdminPanelPermissionMixin, List
         q = (self.request.GET.get("q") or "").strip()
         if q:
             qs = qs.filter(name__icontains=q)
-        return qs.order_by("name")
+        return qs.order_by("-pk")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

@@ -62,7 +62,7 @@ class AdminPostCategoryListView(AdminPanelContextMixin, AdminPanelPermissionMixi
         elif active == "0":
             qs = qs.filter(is_active=False)
 
-        return qs.order_by("-sort_number", "-id")
+        return qs.order_by("-sort_number", "-pk")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -194,7 +194,7 @@ class AdminPostListView(AdminPanelContextMixin, AdminPanelPermissionMixin, ListV
         if schema_type in dict(Post.SchemaType.choices):
             qs = qs.filter(schema_type=schema_type)
 
-        return qs.order_by("-sort_number", "-id")
+        return qs.order_by("-sort_number", "-pk")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

@@ -108,7 +108,7 @@ class AdminDepartmentListView(AdminPanelContextMixin, AdminPanelPermissionMixin,
         elif show_main == "0":
             qs = qs.filter(show_in_main_page=False)
 
-        rows = list(qs.order_by("-sort_number", "id"))
+        rows = list(qs.order_by("-sort_number", "-pk"))
         context["department_rows"] = _flatten_department_tree(rows)
         context["search_query"] = q
         context["show_deleted"] = deleted_flag == "1"

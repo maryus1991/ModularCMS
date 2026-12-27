@@ -14,6 +14,7 @@ class PostListView(SitePageSettingsMixin, BaseTemplateView, ListView):
     queryset = (
         Post.active.select_related("department", "category")
         .defer("description")
+        .order_by("-sort_number", "-pk")
     )
     context_object_name = "items"
     template_name = "post/list.html"
@@ -25,7 +26,7 @@ class PostListView(SitePageSettingsMixin, BaseTemplateView, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["categories"] = PostCategory.active.only("id", "name", "slug")
+        context["categories"] = PostCategory.active.only("id", "name", "slug").order_by("-sort_number", "-pk")
         return context
 
 

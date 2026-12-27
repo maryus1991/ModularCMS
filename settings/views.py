@@ -109,7 +109,8 @@ class MainView(SitePageSettingsMixin, BaseTemplateView, TemplateView):
                 "department_id",
                 "department__id",
                 "department__name",
-            )[:12]
+            )
+            .order_by("-sort_number", "-pk")[:12]
         )
 
         categories_map = {}
@@ -169,7 +170,7 @@ class MainView(SitePageSettingsMixin, BaseTemplateView, TemplateView):
                 "parent__id",
                 "parent__name",
             )
-            .order_by("-sort_number", "-id")
+            .order_by("-sort_number", "-pk")
         )
         home_departments = []
         for idx, dept in enumerate(departments_qs):
@@ -207,7 +208,7 @@ class MainView(SitePageSettingsMixin, BaseTemplateView, TemplateView):
                 "department__id",
                 "department__name",
             )
-            .order_by("-sort_number", "-id")[:6]
+            .order_by("-sort_number", "-pk")[:6]
         )
         home_events = [
             {
@@ -252,7 +253,7 @@ class MainView(SitePageSettingsMixin, BaseTemplateView, TemplateView):
                 "event__id",
                 "event__name",
             )
-            .order_by("-sort_number", "-id")[:4]
+            .order_by("-sort_number", "-pk")[:4]
         )
         home_forms = []
         for form in open_forms_qs:

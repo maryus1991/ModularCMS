@@ -385,7 +385,7 @@ def get_nav_departments() -> list[dict]:
     rows = (
         Department.active.filter(show_in_main_page=True)
         .only("id", "name", "sort_number")
-        .order_by("-sort_number", "-id")
+        .order_by("-sort_number", "-pk")
     )
     items = [
         {"pk": row.pk, "name": row.name, "num": f"{idx + 1:02d}"}

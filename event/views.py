@@ -29,6 +29,7 @@ class EventListView(SitePageSettingsMixin, BaseTemplateView, ListView):
             "department__id",
             "department__name",
         )
+        .order_by("-sort_number", "-pk")
     )
     context_object_name = "items"
     template_name = "event/list.html"
