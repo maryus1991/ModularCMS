@@ -4,6 +4,9 @@
 {% block meta_description %}{{ page_settings.seo_description|default:site_settings.seo_description }}{% endblock %}
 {% block data_page %}index{% endblock %}
 {% block data_section %}home{% endblock %}
+{% block preload %}
+<link rel="preload" as="image" href="{{ site_settings.logo_url }}" fetchpriority="high">
+{% endblock %}
 {% block body_class %}relative min-h-screen bg-[#070911] text-[#F8FAFC] opening{% endblock %}
 {% block main_class %}relative z-10 pb-24 lg:pb-0{% endblock %}
 {% block content %}
@@ -111,7 +114,7 @@
 <div class="relative overflow-hidden rounded-2xl">
 <a href="{% url 'post:detail' slide.pk %}" class="block relative overflow-hidden select-none rounded-2xl bg-[#0B0E18] border border-white/12 h-[138px] w-full sm:h-[210px] lg:h-[245px]">
 {% if slide.image_url %}
-<img src="{{ slide.image_url }}" alt="{{ slide.image_alt }}" width="640" height="360" {% if forloop.first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]">
+<img src="{{ slide.image_url }}" alt="{{ slide.image_alt }}" width="640" height="360" {% if forloop.first %}loading="eager" fetchpriority="low"{% else %}loading="lazy"{% endif %} decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]">
 {% else %}
 <div aria-hidden="true" class="absolute inset-0 frame-fill accent-3B3B85 secondary-236535"></div>
 <div aria-hidden="true" class="pointer-events-none absolute inset-0 detail-73"></div>

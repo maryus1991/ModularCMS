@@ -15,10 +15,13 @@
     <meta name="theme-color" content="#070911">
     <title>{% block title %}{{ site_settings.seo_title|default:site_settings.name }}{% endblock %}</title>
     <link rel="icon" href="{{ site_settings.favicon_url }}">
+    <link rel="preload" as="font" type="font/woff2" href="{% static 'fonts/Vazirmatn-Regular.woff2' %}" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="{% static 'fonts/Vazirmatn-Bold.woff2' %}" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="{% static 'fonts/Vazirmatn-ExtraBold.woff2' %}" crossorigin>
+    {% block preload %}{% endblock %}
     <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
     <link rel="stylesheet" href="{% static 'css/animations.css' %}">
-    <link rel="stylesheet" href="{% static 'css/ckeditor_rtl.css' %}">
     {% block extra_css %}{% endblock %}
 <!--    <script defer="" src="{% static 'js/cursor.js' %}"></script>-->
     {% block extra_head_js %}{% endblock %}
@@ -77,17 +80,28 @@
       const dockTop = document.querySelector("#dock [data-top]");
       const dockCircle = document.querySelector("#dock [stroke-dashoffset]");
       const circumference = 2 * Math.PI * 19;
+      let maxScroll = 1;
+      let scrollRaf = 0;
+      let lastCompact = null;
+      let lastDockVis = null;
+      function measureScroll() {
+        maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      }
       function updateScroll() {
-        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const progress = Math.max(0, Math.min(1, window.scrollY / max));
+        scrollRaf = 0;
+        const y = window.scrollY;
+        const progress = Math.max(0, Math.min(1, y / maxScroll));
         document.documentElement.style.setProperty("--scroll", progress);
         if (dockCircle) dockCircle.setAttribute("stroke-dashoffset", circumference * (1 - progress));
-        if (headerEl) {
-          headerEl.classList.toggle("lg:py-2.5", window.scrollY > 36);
-          headerEl.classList.toggle("lg:py-3.5", window.scrollY <= 36);
+        const compact = y > 36;
+        if (headerEl && compact !== lastCompact) {
+          lastCompact = compact;
+          headerEl.classList.toggle("lg:py-2.5", compact);
+          headerEl.classList.toggle("lg:py-3.5", !compact);
         }
-        if (dockTop) {
-          const vis = window.scrollY > 240;
+        const vis = y > 240;
+        if (dockTop && vis !== lastDockVis) {
+          lastDockVis = vis;
           dockTop.classList.toggle("pointer-events-auto", vis);
           dockTop.classList.toggle("scale-100", vis);
           dockTop.classList.toggle("opacity-100", vis);
@@ -96,9 +110,16 @@
           dockTop.classList.toggle("opacity-0", !vis);
         }
       }
-      window.addEventListener("scroll", updateScroll, { passive: true });
-      window.addEventListener("resize", updateScroll, { passive: true });
-      updateScroll();
+      function scheduleScroll(remeasure) {
+        if (remeasure) measureScroll();
+        if (!scrollRaf) scrollRaf = requestAnimationFrame(updateScroll);
+      }
+      window.addEventListener("scroll", () => scheduleScroll(false), { passive: true });
+      window.addEventListener("resize", () => scheduleScroll(true), { passive: true });
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(() => scheduleScroll(true)).observe(document.body);
+      }
+      scheduleScroll(true);
 
       const megaWrap = document.querySelector("[data-mega]");
       const megaBtn = megaWrap?.querySelector("button");

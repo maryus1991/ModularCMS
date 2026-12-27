@@ -1,6 +1,10 @@
+import gzip
+import re
+
 from django.db.models import Q
 from django.http import HttpResponse
 from django.utils import timezone
+from django.utils.cache import patch_vary_headers
 from django.utils.html import strip_tags
 from django.views.generic import TemplateView
 
@@ -14,6 +18,20 @@ from post.models import Post
 
 from .cache import HOME_PAGE_CACHE_TIMEOUT, KEY_HOME_PAGE_HTML, get_cached, set_cached
 from .mixins import SitePageSettingsMixin
+
+_ACCEPT_GZIP_RE = re.compile(r"\bgzip\b(?!\s*;\s*q=0(?:\.0+)?\b)", re.IGNORECASE)
+_home_gzip_cache: tuple[str, bytes] | None = None
+
+
+def _get_gzipped_home_html(html: str) -> bytes:
+    """Reuse pre-compressed homepage bytes as long as the cached HTML string is unchanged."""
+    global _home_gzip_cache
+    cached = _home_gzip_cache
+    if cached is not None and cached[0] == html:
+        return cached[1]
+    compressed = gzip.compress(html.encode("utf-8"), compresslevel=5)
+    _home_gzip_cache = (html, compressed)
+    return compressed
 
 
 def _excerpt_from_html(value, max_len=240):
@@ -30,29 +48,38 @@ class MainView(SitePageSettingsMixin, BaseTemplateView, TemplateView):
     page_settings_key = "main"
 
     def _should_use_page_cache(self, request) -> bool:
-        user = getattr(request, "user", None)
-        is_authenticated = bool(user and user.is_authenticated)
-        return (
-            request.method == "GET"
-            and not request.GET
-            and not is_authenticated
-        )
+        return request.method == "GET" and not request.GET
+
+    def _build_cached_response(self, request, html: str) -> HttpResponse:
+        accept_encoding = request.META.get("HTTP_ACCEPT_ENCODING", "")
+        if _ACCEPT_GZIP_RE.search(accept_encoding):
+            response = HttpResponse(
+                _get_gzipped_home_html(html),
+                content_type="text/html; charset=utf-8",
+            )
+            response["Content-Encoding"] = "gzip"
+        else:
+            response = HttpResponse(html, content_type="text/html; charset=utf-8")
+        patch_vary_headers(response, ("Accept-Encoding",))
+        response["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
+        return response
 
     def get(self, request, *args, **kwargs):
         if self._should_use_page_cache(request):
             cached_html = get_cached(KEY_HOME_PAGE_HTML)
             if cached_html is not None:
-                response = HttpResponse(cached_html, content_type="text/html; charset=utf-8")
-                return response
+                return self._build_cached_response(request, cached_html)
 
         response = super().get(request, *args, **kwargs)
         if self._should_use_page_cache(request) and response.status_code == 200:
             response.render()
+            html = response.content.decode("utf-8")
             set_cached(
                 KEY_HOME_PAGE_HTML,
-                response.content.decode("utf-8"),
+                html,
                 timeout=HOME_PAGE_CACHE_TIMEOUT,
             )
+            return self._build_cached_response(request, html)
         return response
 
     def get_context_data(self, **kwargs):

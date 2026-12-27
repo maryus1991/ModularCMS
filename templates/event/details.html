@@ -1,9 +1,12 @@
 {% extends "Base/base.html" %}
-{% load jalali_filters sanitize_filters %}
+{% load static jalali_filters sanitize_filters %}
 {% block title %}{{ items.name }} | {{ page_settings.detail_seo_middle }} | {{ page_settings.detail_seo_suffix }}{% endblock %}
 {% block meta_description %}{{ items.short_description }}{% endblock %}
 {% block data_page %}course{% endblock %}
 {% block data_section %}course{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/ckeditor_rtl.css' %}">
+{% endblock %}
 {% block content %}
 <div class="min-h-[82vh] bg-transparent pb-24 lg:pb-12" data-block="course-detail-23" data-tab-root="">
   <section class="relative overflow-hidden border-b border-white/10 py-10 sm:py-14 lg:py-20">

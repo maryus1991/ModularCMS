@@ -17,10 +17,14 @@
     let target = 0;
     let frame = 0;
     let range = 1;
+    let stageTop = 0;
     let mx = 0.5;
     let my = 0.5;
     let tx = 0.5;
     let ty = 0.5;
+    let lastOpening = null;
+    let lastExpanded = null;
+    let lastEntered = null;
     const clamp = (n) => Math.min(1, Math.max(0, n));
     const introFace = stage.querySelector(".intro-face");
     const mini = stage.querySelector(".mini");
@@ -32,14 +36,26 @@
       root.style.setProperty("--intro-p", p);
       root.style.setProperty("--mx", mx);
       root.style.setProperty("--my", my);
-      document.body.classList.toggle("opening", p < 0.75);
-      document.body.classList.toggle("expanded", p === 1);
-      document.body.classList.toggle("entered", p > 0.5);
-      if (headerWrap) headerWrap.inert = p < 0.75;
-      if (dockWrap) dockWrap.inert = p < 0.75;
-      if (introFace) introFace.inert = p > 0.5;
-      if (mini) mini.inert = p > 0.5;
-      hero.inert = p <= 0.5;
+      const isOpening = p < 0.75;
+      const isExpanded = p === 1;
+      const isEntered = p > 0.5;
+      if (isOpening !== lastOpening) {
+        lastOpening = isOpening;
+        document.body.classList.toggle("opening", isOpening);
+        if (headerWrap) headerWrap.inert = isOpening;
+        if (dockWrap) dockWrap.inert = isOpening;
+      }
+      if (isExpanded !== lastExpanded) {
+        lastExpanded = isExpanded;
+        document.body.classList.toggle("expanded", isExpanded);
+      }
+      if (isEntered !== lastEntered) {
+        lastEntered = isEntered;
+        document.body.classList.toggle("entered", isEntered);
+        if (introFace) introFace.inert = isEntered;
+        if (mini) mini.inert = isEntered;
+        hero.inert = !isEntered;
+      }
     };
 
     const tick = () => {
@@ -65,13 +81,20 @@
     };
 
     const scrollStage = () => {
-      target = clamp((window.scrollY - stage.offsetTop) / range);
-      if (window.scrollY >= range + window.innerHeight * 0.45) current = 1;
+      const nextTarget = clamp((window.scrollY - stageTop) / range);
+      let snapped = false;
+      if (window.scrollY >= range + window.innerHeight * 0.45 && current !== 1) {
+        current = 1;
+        snapped = true;
+      }
+      if (!snapped && nextTarget === target && current === target && mx === tx && my === ty) return;
+      target = nextTarget;
       schedule();
     };
 
     const measure = () => {
       const h = stage.firstElementChild.offsetHeight;
+      stageTop = stage.offsetTop;
       root.style.setProperty("--page-w", `${stage.clientWidth}px`);
       range = Math.max(1, stage.offsetHeight - h);
       root.style.setProperty("--extra", `${hero.offsetHeight - h}px`);
@@ -80,7 +103,7 @@
 
     const enter = () => {
       window.scrollTo({
-        top: range + stage.offsetTop,
+        top: range + stageTop,
         behavior: reduced.matches ? "instant" : "smooth",
       });
     };

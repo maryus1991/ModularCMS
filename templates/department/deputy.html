@@ -1,9 +1,12 @@
 {% extends "Base/base.html" %}
-{% load jalali_filters sanitize_filters %}
+{% load static jalali_filters sanitize_filters %}
 {% block title %}{{ items.name }} | {{ page_settings.detail_seo_middle }} | {{ page_settings.detail_seo_suffix }}{% endblock %}
 {% block meta_description %}{{ items.short_description }}{% endblock %}
 {% block data_page %}deputy{% endblock %}
 {% block data_section %}deputy{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/ckeditor_rtl.css' %}">
+{% endblock %}
 {% block content %}
 <div class="min-h-[80vh] bg-transparent" data-block="deputy-detail-18" data-tab-root="">
   <svg aria-hidden="true" width="0" height="0" class="absolute pointer-events-none" data-block="minimal-isfahan-accents-1">

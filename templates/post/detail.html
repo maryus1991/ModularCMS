@@ -1,11 +1,14 @@
 {% extends "Base/base.html" %}
-{% load jalali_filters sanitize_filters %}
+{% load static jalali_filters sanitize_filters %}
 {% block title %}{{ items.seo_title|default:items.name }} | {{ page_settings.detail_seo_suffix }}{% endblock %}
 {% block meta_description %}{{ items.seo_description|default:items.short_description }}{% endblock %}
 {% block og_title %}{{ items.seo_title|default:items.name }}{% endblock %}
 {% block og_description %}{{ items.seo_description|default:items.short_description }}{% endblock %}
 {% block data_page %}news-detail{% endblock %}
 {% block data_section %}news{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/ckeditor_rtl.css' %}">
+{% endblock %}
 {% block content %}
 <article class="min-h-[80vh] bg-transparent pb-24">
   <section class="relative overflow-hidden border-b border-white/10 py-12 text-white lg:py-16">
