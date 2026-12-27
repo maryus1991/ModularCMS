@@ -37,7 +37,7 @@
       {% for p in items.all %}
       <article class="liquid-glass-card border-beam-card group flex h-full flex-col overflow-hidden rounded-2xl transition-all duration-200 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.07]" data-block="tpl-news-archive-card">
         <div class="p-4 pb-0">
-          <a href="{% url 'post:detail' p.pk %}" class="block relative overflow-hidden select-none rounded-2xl bg-[#0B0E18] border border-white/12 h-[168px] w-full" data-block="arch-media-frame-2">
+          <a href="{% url 'post:detail' p.slug %}" class="block relative overflow-hidden select-none rounded-2xl bg-[#0B0E18] border border-white/12 h-[168px] w-full" data-block="arch-media-frame-2">
             {% if p.image %}
               <img src="{{ p.image.url }}" alt="{{ p.image_alt|default:p.name }}" loading="lazy" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]">
             {% elif p.logo %}
@@ -63,11 +63,11 @@
             {% endif %}
           </div>
           <h2 class="mt-2.5 line-clamp-2 text-[16.5px] font-bold leading-[1.5] text-white">
-            <a href="{% url 'post:detail' p.pk %}" class="hover:text-[#57D9E4] transition-colors">{{ p.name }}</a>
+            <a href="{% url 'post:detail' p.slug %}" class="hover:text-[#57D9E4] transition-colors">{{ p.name }}</a>
           </h2>
           <p class="mt-2 line-clamp-2 text-[13px] leading-[1.8] text-slate-300">{{ p.short_description }}</p>
           <div class="mt-auto flex items-center justify-between border-t border-white/10 pt-3.5">
-            <a href="{% url 'post:detail' p.pk %}" class="inline-flex items-center gap-1.5 text-[13px] font-bold text-white hover:text-[#57D9E4] transition-colors">
+            <a href="{% url 'post:detail' p.slug %}" class="inline-flex items-center gap-1.5 text-[13px] font-bold text-white hover:text-[#57D9E4] transition-colors">
               <span>{{ page_settings.card_cta_label }}</span>
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-4 w-4" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
             </a>

@@ -125,12 +125,14 @@ class MainView(SitePageSettingsMixin, BaseTemplateView, TemplateView):
             if post.department_id and post.department_id not in latest_post_by_dept:
                 latest_post_by_dept[post.department_id] = {
                     "pk": post.pk,
+                    "slug": post.slug,
                     "name": post.name,
                 }
             display_dt = post.published_at or post.created_at
             post_items.append(
                 {
                     "pk": post.pk,
+                    "slug": post.slug,
                     "name": post.name,
                     "tag": post.tag,
                     "short_description": post.short_description,

@@ -84,6 +84,7 @@ class DepartmentDetailView(SitePageSettingsMixin, BaseTemplateView, DetailView):
                 "posts",
                 queryset=Post.active.select_related("category").only(
                     "id",
+                    "slug",
                     "name",
                     "short_description",
                     "published_at",

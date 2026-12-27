@@ -8,5 +8,5 @@ app_name = 'post'
 urlpatterns = [
     path('category/<int:pk>', PostListView.as_view(), name='list-by-category'),
     path('', PostListView.as_view(), name='list'),
-    path('<int:pk>/detail', PostDetailView.as_view(), name='detail'),
-]
+    path('<slug:slug>/detail', PostDetailView.as_view(), name='detail'),
+ ]

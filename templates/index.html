@@ -112,7 +112,7 @@
 <article data-hero-slide class="slide-reveal relative z-10 flex flex-col{% if not forloop.first %} hidden{% endif %}">
 <div class="p-3 pb-0 sm:p-5 sm:pb-0">
 <div class="relative overflow-hidden rounded-2xl">
-<a href="{% url 'post:detail' slide.pk %}" class="block relative overflow-hidden select-none rounded-2xl bg-[#0B0E18] border border-white/12 h-[138px] w-full sm:h-[210px] lg:h-[245px]">
+<a href="{% url 'post:detail' slide.slug %}" class="block relative overflow-hidden select-none rounded-2xl bg-[#0B0E18] border border-white/12 h-[138px] w-full sm:h-[210px] lg:h-[245px]">
 {% if slide.image_url %}
 <img src="{{ slide.image_url }}" alt="{{ slide.image_alt }}" width="640" height="360" {% if forloop.first %}loading="eager" fetchpriority="low"{% else %}loading="lazy"{% endif %} decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]">
 {% else %}
@@ -138,10 +138,10 @@
 </div>
 <span class="text-[10.5px] font-semibold text-[#34D399] sm:text-[11px]">{{ page_settings.hero_latest_badge }}</span>
 </div>
-<h2 class="mt-1.5 line-clamp-2 text-[14.5px] font-extrabold leading-[1.45] text-white sm:mt-2 sm:text-[19px] sm:leading-[1.5]"><a href="{% url 'post:detail' slide.pk %}" class="hover:text-[#57D9E4] transition-colors">{{ slide.name }}</a></h2>
+<h2 class="mt-1.5 line-clamp-2 text-[14.5px] font-extrabold leading-[1.45] text-white sm:mt-2 sm:text-[19px] sm:leading-[1.5]"><a href="{% url 'post:detail' slide.slug %}" class="hover:text-[#57D9E4] transition-colors">{{ slide.name }}</a></h2>
 <p class="mt-1.5 line-clamp-2 text-[12.5px] leading-[1.7] text-slate-300 sm:text-[13px] sm:leading-[1.8]">{{ slide.short_description }}</p>
 <div class="mt-2.5 flex items-center justify-between gap-2 border-t border-white/10 pt-2.5 sm:mt-4 sm:pt-3.5">
-<a href="{% url 'post:detail' slide.pk %}" class="group/btn inline-flex items-center gap-1.5 text-[13px] font-bold text-white transition-colors hover:text-[#57D9E4] whitespace-nowrap">
+<a href="{% url 'post:detail' slide.slug %}" class="group/btn inline-flex items-center gap-1.5 text-[13px] font-bold text-white transition-colors hover:text-[#57D9E4] whitespace-nowrap">
 <span>{{ page_settings.hero_slide_cta_label }}</span>
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 transition-transform group-hover/btn:-translate-x-1" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
 </a>
@@ -193,7 +193,7 @@
 <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#34D399]/35 bg-[#236535]/30 px-2.5 py-1 text-[11px] font-bold text-[#6EE7B7]"><span class="h-1.5 w-1.5 rounded-full bg-[#34D399]"></span>{{ page_settings.ticker_label }}</span>
 <div class="min-w-0 flex-1">
 {% for item in hero_slides %}
-<a href="{% url 'post:detail' item.pk %}" data-ticker-item class="flex items-center gap-2 text-[13px] font-semibold text-white hover:text-[#57D9E4] transition-colors{% if not forloop.first %} hidden{% endif %}"><span class="truncate">{{ item.name }}</span><span class="hidden shrink-0 text-[11px] text-slate-400 tabular-nums md:inline">{{ item.date_display }}</span></a>
+<a href="{% url 'post:detail' item.slug %}" data-ticker-item class="flex items-center gap-2 text-[13px] font-semibold text-white hover:text-[#57D9E4] transition-colors{% if not forloop.first %} hidden{% endif %}"><span class="truncate">{{ item.name }}</span><span class="hidden shrink-0 text-[11px] text-slate-400 tabular-nums md:inline">{{ item.date_display }}</span></a>
 {% endfor %}
 </div>
 </div>
@@ -234,7 +234,7 @@
 <div data-tilt="5" class="tilt relative h-full transition-shadow duration-300 border-beam-card group rounded-2xl">
 <article class="liquid-glass-card relative flex h-full flex-col overflow-hidden rounded-2xl transition-all duration-300 group-hover:border-white/25 group-hover:bg-white/[0.07]">
 <div class="p-5 pb-0">
-<a href="{% url 'post:detail' headline_post.pk %}" class="block relative overflow-hidden select-none rounded-2xl bg-[#0B0E18] border border-white/12 h-[240px] w-full">
+<a href="{% url 'post:detail' headline_post.slug %}" class="block relative overflow-hidden select-none rounded-2xl bg-[#0B0E18] border border-white/12 h-[240px] w-full">
 {% if headline_post.image_url %}
 <img src="{{ headline_post.image_url }}" alt="{{ headline_post.image_alt }}" width="640" height="360" loading="lazy" decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]">
 {% else %}
@@ -252,10 +252,10 @@
 {% if headline_post.reading_time %}<span aria-hidden="true">·</span><span class="tabular-nums">{{ headline_post.reading_time }} دقیقه</span>{% endif %}
 {% if headline_post.department_name %}<span aria-hidden="true">·</span><a href="{% url 'department:detail' headline_post.department_id %}" class="text-[#D5BC91] hover:text-white">{{ headline_post.department_name }}</a>{% endif %}
 </div>
-<h3 class="mt-3 text-[1.35rem] font-extrabold leading-[1.45] text-white"><a href="{% url 'post:detail' headline_post.pk %}" class="hover:text-[#57D9E4] transition-colors">{{ headline_post.name }}</a></h3>
+<h3 class="mt-3 text-[1.35rem] font-extrabold leading-[1.45] text-white"><a href="{% url 'post:detail' headline_post.slug %}" class="hover:text-[#57D9E4] transition-colors">{{ headline_post.name }}</a></h3>
 <p class="mt-3 text-[14.5px] leading-[1.85] text-slate-300">{{ headline_post.short_description }}</p>
 <div class="mt-auto flex items-center justify-between pt-6">
-<a href="{% url 'post:detail' headline_post.pk %}" class="group/link inline-flex items-center gap-1.5 text-[13.5px] font-bold text-white transition-colors hover:text-[#57D9E4]"><span>{{ page_settings.news_headline_cta_label }}</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 transition-transform group-hover/link:-translate-x-1.5" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></a>
+<a href="{% url 'post:detail' headline_post.slug %}" class="group/link inline-flex items-center gap-1.5 text-[13.5px] font-bold text-white transition-colors hover:text-[#57D9E4]"><span>{{ page_settings.news_headline_cta_label }}</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 transition-transform group-hover/link:-translate-x-1.5" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></a>
 {% if headline_post.tag %}<span class="text-[11.5px] font-semibold text-slate-400">#{{ headline_post.tag }}</span>{% endif %}
 </div>
 </div>
@@ -271,14 +271,14 @@
 <article class="liquid-glass-card flex h-full flex-col overflow-hidden rounded-2xl transition-all duration-300 group-hover:border-white/25 group-hover:bg-white/[0.07]">
 <div class="h-[2px] w-full opacity-75 transition-opacity duration-300 group-hover:opacity-100 unit-fill accent-3B3B85"></div>
 {% if p.image_url %}
-<a href="{% url 'post:detail' p.pk %}" class="block h-[168px] w-full overflow-hidden border-b border-white/10 bg-[#0B0E18]"><img src="{{ p.image_url }}" alt="{{ p.image_alt }}" width="400" height="225" loading="lazy" decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"></a>
+<a href="{% url 'post:detail' p.slug %}" class="block h-[168px] w-full overflow-hidden border-b border-white/10 bg-[#0B0E18]"><img src="{{ p.image_url }}" alt="{{ p.image_alt }}" width="400" height="225" loading="lazy" decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"></a>
 {% endif %}
 <div class="flex flex-1 flex-col p-4 sm:p-5">
 <div class="flex items-center justify-between gap-2 text-[11.5px] text-slate-400"><a href="{% url 'post:list-by-category' p.category_id %}" class="font-bold text-[#D5BC91] hover:text-white truncate">{{ p.category_name }}</a><span class="tabular-nums shrink-0">{{ p.date_display }}</span></div>
-<h3 class="mt-2.5 line-clamp-3 text-[15.5px] font-bold leading-[1.55] text-white"><a href="{% url 'post:detail' p.pk %}" class="hover:text-[#57D9E4] transition-colors">{{ p.name }}</a></h3>
+<h3 class="mt-2.5 line-clamp-3 text-[15.5px] font-bold leading-[1.55] text-white"><a href="{% url 'post:detail' p.slug %}" class="hover:text-[#57D9E4] transition-colors">{{ p.name }}</a></h3>
 <p class="mt-2 line-clamp-2 text-[13px] leading-[1.75] text-slate-300">{{ p.short_description }}</p>
 <div class="mt-auto flex items-center justify-between border-t border-white/10 pt-3.5">
-<a href="{% url 'post:detail' p.pk %}" class="group/link inline-flex items-center gap-1 text-[12.5px] font-bold text-white hover:text-[#57D9E4]"><span>{{ page_settings.news_card_cta_label }}</span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 transition-transform group-hover/link:-translate-x-1" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></a>
+<a href="{% url 'post:detail' p.slug %}" class="group/link inline-flex items-center gap-1 text-[12.5px] font-bold text-white hover:text-[#57D9E4]"><span>{{ page_settings.news_card_cta_label }}</span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 transition-transform group-hover/link:-translate-x-1" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></a>
 {% if p.reading_time %}<span class="inline-flex items-center gap-1 text-[11px] text-slate-400 tabular-nums"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3" aria-hidden="true"><path d="M12 6v6l4 2"></path><circle cx="12" cy="12" r="10"></circle></svg>{{ p.reading_time }} د</span>{% endif %}
 </div>
 </div>
@@ -359,7 +359,7 @@
 <p class="mt-3 max-w-md text-[14.5px] leading-[1.88] text-slate-300">{{ dept.short_description }}</p>
 {% if dept.description_excerpt %}<p class="mt-2.5 max-w-md line-clamp-3 text-[13px] leading-[1.8] text-slate-400">{{ dept.description_excerpt }}</p>{% endif %}
 {% if dept.latest_post %}
-<a href="{% url 'post:detail' dept.latest_post.pk %}" class="mt-5 w-full max-w-md rounded-xl border border-white/12 bg-white/[0.05] px-4 py-3 text-right backdrop-blur-md transition-colors hover:border-white/30 hover:bg-white/[0.09]">
+<a href="{% url 'post:detail' dept.latest_post.slug %}" class="mt-5 w-full max-w-md rounded-xl border border-white/12 bg-white/[0.05] px-4 py-3 text-right backdrop-blur-md transition-colors hover:border-white/30 hover:bg-white/[0.09]">
 <div class="text-[11px] font-semibold text-[#57D9E4]">{{ page_settings.departments_latest_post_label }}</div>
 <div class="mt-1 line-clamp-1 text-[13.5px] font-semibold text-white">{{ dept.latest_post.name }}</div>
 </a>
