@@ -1,0 +1,17 @@
+{% if seo.robots %}<meta name="robots" content="{{ seo.robots }}">{% endif %}
+{% if seo.enabled %}
+{% if seo.description %}<meta name="description" content="{{ seo.description }}">{% endif %}
+{% if seo.canonical_url %}<link rel="canonical" href="{{ seo.canonical_url }}">{% endif %}
+{% if seo.og.type %}<meta property="og:type" content="{{ seo.og.type }}">{% endif %}
+{% if seo.og.title %}<meta property="og:title" content="{{ seo.og.title }}">{% endif %}
+{% if seo.og.description %}<meta property="og:description" content="{{ seo.og.description }}">{% endif %}
+{% if seo.og.url %}<meta property="og:url" content="{{ seo.og.url }}">{% endif %}
+{% if seo.og.image %}<meta property="og:image" content="{{ seo.og.image }}">{% endif %}
+{% if seo.og.site_name %}<meta property="og:site_name" content="{{ seo.og.site_name }}">{% endif %}
+{% if seo.og.locale %}<meta property="og:locale" content="{{ seo.og.locale }}">{% endif %}
+{% if seo.twitter.card %}<meta name="twitter:card" content="{{ seo.twitter.card }}">{% endif %}
+{% if seo.twitter.title %}<meta name="twitter:title" content="{{ seo.twitter.title }}">{% endif %}
+{% if seo.twitter.description %}<meta name="twitter:description" content="{{ seo.twitter.description }}">{% endif %}
+{% if seo.twitter.image %}<meta name="twitter:image" content="{{ seo.twitter.image }}">{% endif %}
+{% if seo.json_ld_script %}<script type="application/ld+json">{{ seo.json_ld_script }}</script>{% endif %}
+{% endif %}
