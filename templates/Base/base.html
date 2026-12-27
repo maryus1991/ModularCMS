@@ -76,7 +76,13 @@
           window.scrollTo({ top: 0, behavior: reduced.matches ? "instant" : "smooth" });
         });
       });
+      const isHome = document.body.dataset.section === "home";
+      const liteScrollQuery = window.matchMedia("(max-width: 1023px), (hover: none) and (pointer: coarse)");
       const headerEl = document.querySelector("#header header");
+      const pageProgressEl = isHome ? headerEl?.querySelector(".page-progress") : null;
+      const washA = isHome ? document.querySelector(".wash-a") : null;
+      const washB = isHome ? document.querySelector(".wash-b") : null;
+      const washDivider = isHome ? document.querySelector(".wash-divider") : null;
       const dockTop = document.querySelector("#dock [data-top]");
       const dockCircle = document.querySelector("#dock [stroke-dashoffset]");
       const circumference = 2 * Math.PI * 19;
@@ -84,30 +90,63 @@
       let scrollRaf = 0;
       let lastCompact = null;
       let lastDockVis = null;
+      let lastProgress = -1;
+      let isDesktopView = window.innerWidth >= 1024;
+      let isLiteMobile = liteScrollQuery.matches;
       function measureScroll() {
         maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        isDesktopView = window.innerWidth >= 1024;
+        isLiteMobile = liteScrollQuery.matches;
+        lastProgress = -1;
       }
       function updateScroll() {
         scrollRaf = 0;
         const y = window.scrollY;
         const progress = Math.max(0, Math.min(1, y / maxScroll));
-        document.documentElement.style.setProperty("--scroll", progress);
-        if (dockCircle) dockCircle.setAttribute("stroke-dashoffset", circumference * (1 - progress));
-        const compact = y > 36;
-        if (headerEl && compact !== lastCompact) {
-          lastCompact = compact;
-          headerEl.classList.toggle("lg:py-2.5", compact);
-          headerEl.classList.toggle("lg:py-3.5", !compact);
+        if (isHome) {
+          // Drive progress & washes directly on target elements to avoid :root style invalidation.
+          if (Math.abs(progress - lastProgress) >= 0.0005) {
+            lastProgress = progress;
+            if (pageProgressEl) pageProgressEl.style.transform = `scaleX(${progress})`;
+            if (!isLiteMobile) {
+              if (washA) {
+                const txA = -18 + progress * 84 - Math.max(0, progress * 152 - 76);
+                washA.style.transform = `translate3d(${txA.toFixed(2)}%,0,0)`;
+              }
+              if (washB) {
+                const txB = 22 - progress * 80 + Math.max(0, progress * 148 - 74);
+                washB.style.transform = `translate3d(${txB.toFixed(2)}%,0,0)`;
+              }
+              if (washDivider) {
+                const opD = Math.min(0.85, Math.max(0.25, progress * 2 - 0.05));
+                washDivider.style.opacity = opD.toFixed(3);
+              }
+            }
+            if (isDesktopView && dockCircle) {
+              dockCircle.setAttribute("stroke-dashoffset", circumference * (1 - progress));
+            }
+          }
+        } else {
+          document.documentElement.style.setProperty("--scroll", progress);
+          if (dockCircle) dockCircle.setAttribute("stroke-dashoffset", circumference * (1 - progress));
         }
-        const vis = y > 240;
-        if (dockTop && vis !== lastDockVis) {
-          lastDockVis = vis;
-          dockTop.classList.toggle("pointer-events-auto", vis);
-          dockTop.classList.toggle("scale-100", vis);
-          dockTop.classList.toggle("opacity-100", vis);
-          dockTop.classList.toggle("pointer-events-none", !vis);
-          dockTop.classList.toggle("scale-90", !vis);
-          dockTop.classList.toggle("opacity-0", !vis);
+        if (!isHome || isDesktopView) {
+          const compact = y > 36;
+          if (headerEl && compact !== lastCompact) {
+            lastCompact = compact;
+            headerEl.classList.toggle("lg:py-2.5", compact);
+            headerEl.classList.toggle("lg:py-3.5", !compact);
+          }
+          const vis = y > 240;
+          if (dockTop && vis !== lastDockVis) {
+            lastDockVis = vis;
+            dockTop.classList.toggle("pointer-events-auto", vis);
+            dockTop.classList.toggle("scale-100", vis);
+            dockTop.classList.toggle("opacity-100", vis);
+            dockTop.classList.toggle("pointer-events-none", !vis);
+            dockTop.classList.toggle("scale-90", !vis);
+            dockTop.classList.toggle("opacity-0", !vis);
+          }
         }
       }
       function scheduleScroll(remeasure) {
@@ -177,7 +216,7 @@
             io.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.08 });
+      }, isHome ? { threshold: 0.04, rootMargin: "0px 0px 80px 0px" } : { threshold: 0.08 });
       document.querySelectorAll(".reveal-on-scroll").forEach((el) => io.observe(el));
 
       document.querySelectorAll("[data-tab-root]").forEach((root) => {

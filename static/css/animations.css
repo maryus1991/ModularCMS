@@ -327,6 +327,15 @@
 .border-beam-card:focus-within::before {
   opacity: 1;
 }
+body[data-section="home"] .border-beam-card::before {
+  animation-play-state: paused;
+}
+@media (hover: hover) and (pointer: fine) {
+  body[data-section="home"] .border-beam-card:hover::before,
+  body[data-section="home"] .border-beam-card:focus-within::before {
+    animation-play-state: running;
+  }
+}
 
 /* Internal magnetic sheen sweep on primary buttons */
 .kinetic-sheen-btn {
@@ -625,6 +634,7 @@ button:disabled{cursor:not-allowed}
 .micro-sparkles{position:fixed;inset:0;pointer-events:none;z-index:11;overflow:hidden}
 .micro-sparkles i{position:absolute;width:1.6px;height:1.6px;border-radius:50%;background:#c9dcff;box-shadow:0 0 5px #abbeff;animation-name:sparkle;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
 .opening .micro-sparkles{opacity:0}
+.opening .micro-sparkles i{animation-play-state:paused}
 @keyframes sparkle{0%,100%{opacity:.08;transform:translateY(4px)}50%{opacity:.68;transform:translateY(-9px)}}
 #pen-nib,#pen-ring{transform:translate3d(var(--x),var(--y),0);pointer-events:none;background:transparent;backdrop-filter:none}
 .pen-cursor-active :is(#pen-nib,#pen-ring){opacity:1}
@@ -650,20 +660,34 @@ button:disabled{cursor:not-allowed}
 .bounce-hint{animation:hint 1.9s ease-in-out infinite}
 @keyframes hint{50%{transform:translateY(5px)}}
 .expanding{
- top:calc((100% - var(--h) - var(--g))*var(--rest));
- left:calc((100% - var(--w) - var(--g))*var(--rest));
- right:calc(var(--g)*var(--rest));bottom:calc(var(--g)*var(--rest));
- border-radius:calc(var(--r)*var(--rest));
- border-color:rgb(255 255 255 / min(calc(.28 - .187 * var(--intro-p)),calc(.56 * var(--rest))));
+ inset:0;
+ border-width:0;
+ border-radius:0;
+ box-shadow:none;
+ clip-path:inset(
+   calc((100% - var(--h) - var(--g))*var(--rest))
+   calc(var(--g)*var(--rest))
+   calc(var(--g)*var(--rest))
+   calc((100% - var(--w) - var(--g))*var(--rest))
+   round calc(var(--r)*var(--rest))
+ );
+ will-change:clip-path;
 }
 .expanding .real{opacity:clamp(0,calc((var(--intro-p) - .25) / .7),1);pointer-events:none}
-.hero-frame{position:absolute;top:0;right:0;width:var(--page-w,100vw)}
-.mini{opacity:clamp(0,calc(1 - var(--intro-p) / .35),1)}
+.hero-frame{position:absolute;top:0;right:0;width:var(--page-w,100%)}
+.mini{
+ top:auto;left:auto;right:var(--g);bottom:var(--g);
+ width:var(--w);height:var(--h);
+ border-radius:var(--r);
+ border:1px solid rgba(255,255,255,.28);
+ opacity:clamp(0,calc(1 - var(--intro-p) / .35),1);
+}
 .entered .mini,.entered .intro-face{pointer-events:none}
 .entered .expanding .real{pointer-events:auto}
 .expanded :is(.intro-pin,.expanding,.real){overflow:visible}
 .expanded .intro-face,.expanded .mini{visibility:hidden}
-.expanded .expanding{border-width:0;box-shadow:none}
+.expanded .expanding{border-width:0;box-shadow:none;clip-path:none;will-change:auto}
+.expanded :is(.intro-face,.intro-rings,.ray-field){will-change:auto}
 .expanded .intro-pin,.expanded .expanding{background:transparent}
 #home-hero{background-color:rgba(7,9,17,.94)}
 @media(max-height:600px){
@@ -741,3 +765,122 @@ body[data-section="home"] #deputies-showcase { contain-intrinsic-size: auto 860p
 body[data-section="home"] #events-showcase { contain-intrinsic-size: auto 760px; }
 body[data-section="home"] #forms-showcase { contain-intrinsic-size: auto 560px; }
 body[data-section="home"] #page-footer { contain-intrinsic-size: auto 620px; }
+
+/* Main-page smooth-scroll mode for mobile & low-tier touch GPUs */
+@media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+  /* Kill expensive multi-pass backdrop blurs and replace with crisp obsidian translucency */
+  body[data-section="home"] [class*="backdrop-blur"],
+  body[data-section="home"] .liquid-glass-card,
+  body[data-section="home"] .liquid-glass-dark,
+  body[data-section="home"] .liquid-glass-urgent,
+  body[data-section="home"] #header header,
+  body[data-section="home"] #dock nav,
+  body[data-section="home"] #dock .active-glass {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  body[data-section="home"] #header header,
+  body[data-section="home"] #dock nav {
+    background-color: rgba(11, 14, 24, 0.94);
+    transition-property: opacity, transform, translate, visibility;
+  }
+
+  body[data-section="home"] #dock .active-glass {
+    background-color: rgba(255, 255, 255, 0.16);
+  }
+
+  body[data-section="home"] #mobile-nav-menu,
+  body[data-section="home"] #mega-departments-menu {
+    background-color: rgba(11, 14, 24, 0.97);
+  }
+
+  body[data-section="home"] .liquid-glass-card,
+  body[data-section="home"] .liquid-glass-dark,
+  body[data-section="home"] .liquid-glass-urgent {
+    background-color: rgba(14, 18, 32, 0.88);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px -12px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Opaque hero & footer backgrounds let tiled mobile GPUs cull hidden background layers */
+  body[data-section="home"] #home-hero,
+  body[data-section="home"] #page-footer {
+    background-color: #070911;
+  }
+
+  /* Remove heavy fixed overlays and continuously animating/blurred decorative layers */
+  body[data-section="home"] .film-grain-overlay,
+  body[data-section="home"] .micro-sparkles,
+  body[data-section="home"] .wash-a,
+  body[data-section="home"] .wash-b,
+  body[data-section="home"] .ray-field,
+  body[data-section="home"] .border-beam-card::before,
+  body[data-section="home"] .kinetic-sheen-btn::after,
+  body[data-section="home"] #bridge .detail-29 {
+    display: none !important;
+  }
+
+  /* Freeze giant fixed aurora orbs & idle animations (keeps static color palette) */
+  body[data-section="home"] .aurora-orb-1,
+  body[data-section="home"] .aurora-orb-2,
+  body[data-section="home"] .aurora-orb-3,
+  body[data-section="home"] .emblem-float-3d,
+  body[data-section="home"] .bounce-hint,
+  body[data-section="home"] .flowing-gradient-text-dark,
+  body[data-section="home"] .flowing-gradient-text {
+    animation: none !important;
+    will-change: auto !important;
+  }
+
+  body[data-section="home"] .flowing-gradient-text-dark,
+  body[data-section="home"] .flowing-gradient-text {
+    background-size: 100% auto;
+  }
+
+  /* Avoid GPU mask/blend/blur passes during intro & scroll */
+  body[data-section="home"] .detail-1 {
+    mask-image: none;
+    -webkit-mask-image: none;
+    opacity: 0.72;
+  }
+  body[data-section="home"] .detail-2 {
+    mix-blend-mode: normal;
+  }
+  body[data-section="home"] .unit-spot {
+    filter: none;
+    opacity: 0.22;
+  }
+
+  /* Keep hero spotlight overlay pill legible without backdrop blur */
+  body[data-section="home"] [data-hero-slide] .backdrop-blur-xl {
+    background-color: rgba(11, 14, 24, 0.9);
+  }
+
+  /* Lighten card transitions so touch scrolling never triggers heavy shadow/filter interpolation */
+  body[data-section="home"] :is(#news-showcase, #events-showcase, #forms-showcase) article {
+    transition-property: border-color, background-color, transform, opacity;
+  }
+
+  /* Disable content-visibility auto on mobile to avoid mid-scroll layout/paint hitch spikes */
+  body[data-section="home"] #urgent-strip,
+  body[data-section="home"] #news-showcase,
+  body[data-section="home"] #deputies-showcase,
+  body[data-section="home"] #events-showcase,
+  body[data-section="home"] #forms-showcase,
+  body[data-section="home"] #page-footer {
+    content-visibility: visible;
+    contain-intrinsic-size: none;
+  }
+
+  /* GPU-only reveal transitions (no clip-path or scale animation while scrolling) */
+  body[data-section="home"] .reveal-on-scroll {
+    transition: opacity 0.36s var(--ease-editorial), transform 0.36s var(--ease-editorial);
+  }
+  body[data-section="home"] :is(.lift, .curtain):not(.is-visible) {
+    transform: translateY(18px);
+  }
+  body[data-section="home"] .curtain:not(.is-visible),
+  body[data-section="home"] .curtain.is-visible {
+    clip-path: none;
+  }
+}

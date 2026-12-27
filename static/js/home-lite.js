@@ -1,9 +1,9 @@
 (() => {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
-  const root = document.documentElement;
   const stage = document.getElementById("home-intro-stage");
   const hero = document.getElementById("home-hero");
+  let introEndY = 0;
 
   // Apply CSS custom property lengths for reveal underlines.
   document.querySelectorAll("[data-line]").forEach((el) => {
@@ -18,10 +18,14 @@
     let frame = 0;
     let range = 1;
     let stageTop = 0;
+    let viewportH = window.innerHeight;
     let mx = 0.5;
     let my = 0.5;
     let tx = 0.5;
     let ty = 0.5;
+    let lastP = null;
+    let lastMx = null;
+    let lastMy = null;
     let lastOpening = null;
     let lastExpanded = null;
     let lastEntered = null;
@@ -30,12 +34,25 @@
     const mini = stage.querySelector(".mini");
     const headerWrap = document.getElementById("header");
     const dockWrap = document.getElementById("dock");
+    const useDesktopEffects = () => fine.matches && !reduced.matches && window.innerWidth >= 1024;
 
     const paint = () => {
       const p = current;
-      root.style.setProperty("--intro-p", p);
-      root.style.setProperty("--mx", mx);
-      root.style.setProperty("--my", my);
+      // Scope intro CSS vars to #home-intro-stage instead of :root to avoid full-DOM style recalcs.
+      if (p !== lastP) {
+        lastP = p;
+        stage.style.setProperty("--intro-p", p);
+      }
+      if (useDesktopEffects()) {
+        if (mx !== lastMx) {
+          lastMx = mx;
+          stage.style.setProperty("--mx", mx);
+        }
+        if (my !== lastMy) {
+          lastMy = my;
+          stage.style.setProperty("--my", my);
+        }
+      }
       const isOpening = p < 0.75;
       const isExpanded = p === 1;
       const isEntered = p > 0.5;
@@ -59,14 +76,21 @@
     };
 
     const tick = () => {
-      current += (target - current) * 0.12;
-      mx += (tx - mx) * 0.1;
-      my += (ty - my) * 0.1;
-      if (Math.abs(target - current) < 0.001) current = target;
-      if (Math.abs(tx - mx) < 0.001) mx = tx;
-      if (Math.abs(ty - my) < 0.001) my = ty;
-      paint();
-      frame = current !== target || mx !== tx || my !== ty ? requestAnimationFrame(tick) : 0;
+      if (useDesktopEffects()) {
+        current += (target - current) * 0.12;
+        mx += (tx - mx) * 0.1;
+        my += (ty - my) * 0.1;
+        if (Math.abs(target - current) < 0.001) current = target;
+        if (Math.abs(tx - mx) < 0.001) mx = tx;
+        if (Math.abs(ty - my) < 0.001) my = ty;
+        paint();
+        frame = current !== target || mx !== tx || my !== ty ? requestAnimationFrame(tick) : 0;
+      } else {
+        // Track native touch/mobile scroll 1:1 with zero trailing rAF lerp lag.
+        frame = 0;
+        current = target;
+        paint();
+      }
     };
 
     const schedule = () => {
@@ -81,9 +105,10 @@
     };
 
     const scrollStage = () => {
-      const nextTarget = clamp((window.scrollY - stageTop) / range);
+      const y = window.scrollY;
+      const nextTarget = clamp((y - stageTop) / range);
       let snapped = false;
-      if (window.scrollY >= range + window.innerHeight * 0.45 && current !== 1) {
+      if (y >= range + viewportH * 0.45 && current !== 1) {
         current = 1;
         snapped = true;
       }
@@ -94,10 +119,13 @@
 
     const measure = () => {
       const h = stage.firstElementChild.offsetHeight;
+      const heroH = hero.offsetHeight;
+      viewportH = h;
       stageTop = stage.offsetTop;
-      root.style.setProperty("--page-w", `${stage.clientWidth}px`);
+      introEndY = stageTop + stage.offsetHeight + heroH;
+      stage.style.setProperty("--page-w", `${stage.clientWidth}px`);
       range = Math.max(1, stage.offsetHeight - h);
-      root.style.setProperty("--extra", `${hero.offsetHeight - h}px`);
+      stage.style.setProperty("--extra", `${heroH - h}px`);
       scrollStage();
     };
 
@@ -123,7 +151,7 @@
         target = 1;
         paint();
         if (location.hash === "#home-hero") {
-          window.scrollTo({ top: range + stage.offsetTop, behavior: "instant" });
+          window.scrollTo({ top: range + stageTop, behavior: "instant" });
         }
       }
     };
@@ -139,7 +167,7 @@
     stage.addEventListener(
       "pointermove",
       (e) => {
-        if (!fine.matches || e.pointerType === "touch" || reduced.matches || current === 1 || window.innerWidth < 1024) {
+        if (!useDesktopEffects() || e.pointerType === "touch" || current === 1) {
           return;
         }
         tx = clamp(e.clientX / window.innerWidth);
@@ -149,6 +177,7 @@
       { passive: true },
     );
     stage.addEventListener("pointerleave", () => {
+      if (!useDesktopEffects()) return;
       tx = 0.5;
       ty = 0.5;
       schedule();
@@ -185,8 +214,8 @@
     ];
     let pIdx = 0;
     window.setInterval(() => {
-      if (document.hidden || reduced.matches) return;
-      if (stage && hero && window.scrollY > stage.offsetHeight + hero.offsetHeight) return;
+      if (document.hidden || reduced.matches || document.body.classList.contains("opening")) return;
+      if (introEndY && window.scrollY > introEndY) return;
       pIdx = (pIdx + 1) % phrases.length;
       phraseEl.classList.remove("flip-phrase");
       void phraseEl.offsetWidth;
@@ -231,8 +260,16 @@
       ticker.addEventListener("mouseleave", () => { paused = false; });
       ticker.addEventListener("focusin", () => { paused = true; });
       ticker.addEventListener("focusout", () => { paused = false; });
+      let tickerVisible = true;
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver((entries) => {
+          tickerVisible = entries[0].isIntersecting;
+        }).observe(ticker);
+      }
       window.setInterval(() => {
-        if (!paused && !document.hidden && !reduced.matches) showItem(tIdx + 1);
+        if (!paused && tickerVisible && !document.hidden && !reduced.matches && !document.body.classList.contains("opening")) {
+          showItem(tIdx + 1);
+        }
       }, 5200);
     }
   }
