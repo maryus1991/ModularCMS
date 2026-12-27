@@ -7,3 +7,4 @@ django-resized>=1.0.3
 django-rust-templates>=0.4.3
 nh3>=0.3.8
 pillow>=13.0.0
+psycopg2-binary

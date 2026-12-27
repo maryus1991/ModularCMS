@@ -377,9 +377,10 @@ JALALI_SUITE = {
 STATIC_URL = '/static/'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+STATIC_ROOT = os.path.join(BASE_DIR, 'static')
 
-if not DEBUG: STATIC_ROOT = os.path.join(BASE_DIR, 'static')
-else: STATICFILES_DIRS = [ BASE_DIR / "static" ]
+# if not DEBUG: STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+# else: STATICFILES_DIRS = [ BASE_DIR / "static" ]
 
 # Security headers, cookies, and CSP
 SESSION_COOKIE_AGE = 60 * 60 * 12  # 24 hours
@@ -739,7 +740,7 @@ CKEDITOR_5_MAX_FILE_SIZE = 5
 CKEDITOR_5_IMAGE_CLEANUP = True
 
 
-if DEBUG:
+if DEBUG and False:
     INTERNAL_IPS = [
 
         "127.0.0.1",
