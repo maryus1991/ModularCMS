@@ -141,7 +141,7 @@
     {% if panel_perms.post or panel_perms.event %}
     <div class="grid gap-6 xl:grid-cols-12">
         {% if panel_perms.post %}
-        <div class="liquid-glass-card {% if panel_perms.event %}xl:col-span-6{% else %}xl:col-span-12{% endif %} rounded-2xl p-6">
+        <div class="liquid-glass-card  xl:col-span-6  rounded-2xl p-6">
             <div class="flex items-center justify-between gap-2 mb-4">
                 <h2 class="text-[15.5px] font-extrabold text-white">آخرین پست‌ها</h2>
                 <a href="{% url 'admin_panel:post_list' %}" class="text-[12px] font-semibold text-[#7C82F8] hover:text-white transition-colors">مدیریت پست‌ها</a>
@@ -165,7 +165,7 @@
         {% endif %}
 
         {% if panel_perms.event %}
-        <div class="liquid-glass-card {% if panel_perms.post %}xl:col-span-6{% else %}xl:col-span-12{% endif %} rounded-2xl p-6">
+        <div class="liquid-glass-card  xl:col-span-6  rounded-2xl p-6">
             <div class="flex items-center justify-between gap-2 mb-4">
                 <h2 class="text-[15.5px] font-extrabold text-white">آخرین رویدادها</h2>
                 <a href="{% url 'admin_panel:event_list' %}" class="text-[12px] font-semibold text-[#7C82F8] hover:text-white transition-colors">مدیریت رویدادها</a>
