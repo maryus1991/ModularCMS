@@ -9,12 +9,12 @@ class User(AbstractUser):
 
 
         MANAGER = "M", "مدیر"
-        WRITER = "W", 'نویسنده'
+        WRITER = "D", 'دپارتمان'
         INSPECTOR = "I", "بازرس"
 
 
-    type_of_user = models.CharField(max_length=255, choices=TypeOfUser, default=TypeOfUser.WRITER , verbose_name="نوع حساب")
-    login_temp = models.PositiveSmallIntegerField(default=0, verbose_name="دفعات ورود")
+    type_of_user = models.CharField(max_length=255, choices=TypeOfUser, default=TypeOfUser.WRITER , verbose_name="نوع  حساب")
+    login_temp = models.PositiveSmallIntegerField(default=0, verbose_name="دفعات  ورود")
 
     department = models.ForeignKey(
         "department.Department",
