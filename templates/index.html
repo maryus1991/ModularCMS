@@ -48,7 +48,7 @@
 <div aria-hidden="true" class="pointer-events-none absolute -inset-5 rounded-full md:-inset-7 detail-24"></div>
 <div class="relative flex h-full w-full items-center justify-center rounded-full border border-white/25 bg-white/[0.08] p-2.5 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.72),inset_0_1px_1px_rgba(255,255,255,0.35)] backdrop-blur-2xl sm:p-3.5 md:p-4">
 <div class="flex h-full w-full items-center justify-center rounded-full bg-white/[0.94] p-2 shadow-[0_8px_24px_rgba(0,0,0,0.28)] sm:p-3 md:p-3.5">
-<img src="{{ site_settings.logo_url }}" alt="{{ site_settings.logo_alt }}" width="128" height="128" fetchpriority="high" decoding="async" class="h-full w-auto object-contain">
+<img src="{{ site_settings.logo_url }}" alt="{{ site_settings.logo_alt|default:'لوگوی بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان' }}" width="128" height="128" fetchpriority="high" decoding="async" class="h-full w-auto object-contain">
 </div>
 </div>
 </div>
@@ -60,7 +60,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-1 md:h-4 md:w-4" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
 </button>
 <div class="relative z-20 mt-4 flex items-center justify-center gap-3 sm:mt-5">
-{% for item in social_media.items %}<a target="_blank" rel="noopener noreferrer" href="{{ item.url }}" aria-label="{{ item.aria_label }}" title="{{ item.tooltip }}" class="group inline-flex items-center gap-2 rounded-lg transition-all duration-200 h-9 w-9 justify-center border border-white/12 bg-white/[0.06] text-white/80 hover:border-white/30 hover:bg-white/[0.12] hover:text-white">{% if item.icon_url %}<img src="{{ item.icon_url }}" alt="" aria-hidden="true" width="20" height="20" decoding="async" class="h-4 w-4 sm:h-5 sm:w-5 object-contain transition-transform duration-200 group-hover:scale-105">{% elif item.svg %}{{ item.svg|safe }}{% endif %}</a>{% endfor %}
+{% for item in social_media.items %}<a target="_blank" rel="noopener noreferrer" href="{{ item.url }}" aria-label="{{ item.aria_label }}" title="{{ item.tooltip }}" class="group inline-flex items-center gap-2 rounded-lg transition-all duration-200 h-9 w-9 justify-center border border-white/12 bg-white/[0.06] text-white/80 hover:border-white/30 hover:bg-white/[0.12] hover:text-white">{% if item.icon_url %}<img src="{{ item.icon_url }}" alt="لوگوی {{ item.title|default:'شبکه اجتماعی' }}" width="20" height="20" decoding="async" class="h-4 w-4 sm:h-5 sm:w-5 object-contain transition-transform duration-200 group-hover:scale-105">{% elif item.svg %}{{ item.svg|safe }}{% endif %}</a>{% endfor %}
 </div>
 <button type="button" class="hidden md:inline-flex items-center gap-2 absolute bottom-8 left-8 text-[12px] font-medium text-slate-300/80 transition-colors hover:text-white" data-enter="">
 <span>{{ page_settings.intro_scroll_label }}</span>
@@ -114,7 +114,7 @@
 <div class="relative overflow-hidden rounded-2xl">
 <a href="{% url 'post:detail' slide.slug %}" class="block relative overflow-hidden select-none rounded-2xl bg-[#0B0E18] border border-white/12 h-[138px] w-full sm:h-[210px] lg:h-[245px]">
 {% if slide.image_url %}
-<img src="{{ slide.image_url }}" alt="{{ slide.image_alt }}" width="640" height="360" {% if forloop.first %}loading="eager" fetchpriority="low"{% else %}loading="lazy"{% endif %} decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]">
+<img src="{{ slide.image_url }}" alt="{{ slide.image_alt|default:slide.name }}" width="640" height="360" {% if forloop.first %}loading="eager" fetchpriority="low"{% else %}loading="lazy"{% endif %} decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]">
 {% else %}
 <div aria-hidden="true" class="absolute inset-0 frame-fill accent-3B3B85 secondary-236535"></div>
 <div aria-hidden="true" class="pointer-events-none absolute inset-0 detail-73"></div>
@@ -236,7 +236,7 @@
 <div class="p-5 pb-0">
 <a href="{% url 'post:detail' headline_post.slug %}" class="block relative overflow-hidden select-none rounded-2xl bg-[#0B0E18] border border-white/12 h-[240px] w-full">
 {% if headline_post.image_url %}
-<img src="{{ headline_post.image_url }}" alt="{{ headline_post.image_alt }}" width="640" height="360" loading="lazy" decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]">
+<img src="{{ headline_post.image_url }}" alt="{{ headline_post.image_alt|default:headline_post.name }}" width="640" height="360" loading="lazy" decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]">
 {% else %}
 <div aria-hidden="true" class="absolute inset-0 frame-fill accent-236535 secondary-20B2BF"></div>
 <div aria-hidden="true" class="pointer-events-none absolute inset-0 detail-73"></div>
@@ -271,7 +271,7 @@
 <article class="liquid-glass-card flex h-full flex-col overflow-hidden rounded-2xl transition-all duration-300 group-hover:border-white/25 group-hover:bg-white/[0.07]">
 <div class="h-[2px] w-full opacity-75 transition-opacity duration-300 group-hover:opacity-100 unit-fill accent-3B3B85"></div>
 {% if p.image_url %}
-<a href="{% url 'post:detail' p.slug %}" class="block h-[168px] w-full overflow-hidden border-b border-white/10 bg-[#0B0E18]"><img src="{{ p.image_url }}" alt="{{ p.image_alt }}" width="400" height="225" loading="lazy" decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"></a>
+<a href="{% url 'post:detail' p.slug %}" class="block h-[168px] w-full overflow-hidden border-b border-white/10 bg-[#0B0E18]"><img src="{{ p.image_url }}" alt="{{ p.image_alt|default:p.name }}" width="400" height="225" loading="lazy" decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"></a>
 {% endif %}
 <div class="flex flex-1 flex-col p-4 sm:p-5">
 <div class="flex items-center justify-between gap-2 text-[11.5px] text-slate-400"><a href="{% url 'post:list-by-category' p.category_id %}" class="font-bold text-[#D5BC91] hover:text-white truncate">{{ p.category_name }}</a><span class="tabular-nums shrink-0">{{ p.date_display }}</span></div>
@@ -311,7 +311,7 @@
 <div class="emblem-float-3d relative mb-5 flex h-20 w-20 items-center justify-center sm:mb-6 sm:h-24 sm:w-24">
 <div aria-hidden="true" class="pointer-events-none absolute -inset-5 rounded-full opacity-55 detail-86"></div>
 <div class="relative flex h-full w-full items-center justify-center rounded-full border border-white/25 bg-white/[0.08] p-3 shadow-[0_20px_50px_-14px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.35)] backdrop-blur-xl">
-<div class="flex h-full w-full items-center justify-center rounded-full bg-white/[0.94] p-2"><img src="{{ site_settings.logo_url }}" alt="{{ site_settings.logo_alt }}" width="80" height="80" loading="lazy" decoding="async" class="h-full w-auto object-contain"></div>
+<div class="flex h-full w-full items-center justify-center rounded-full bg-white/[0.94] p-2"><img src="{{ site_settings.logo_url }}" alt="{{ site_settings.logo_alt|default:'لوگوی بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان' }}" width="80" height="80" loading="lazy" decoding="async" class="h-full w-auto object-contain"></div>
 </div>
 </div>
 <span class="block text-xs font-bold text-[#57D9E4]">{{ page_settings.departments_eyebrow }}</span>
@@ -350,7 +350,7 @@
 <div data-dept-panel="{{ dept.pk }}" class="lift-in relative z-10 flex h-full flex-col items-center text-center{% if not forloop.first %} hidden{% endif %}">
 <div aria-hidden="true" class="pointer-events-none absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full opacity-40 unit-spot accent-3B3B85"></div>
 {% if dept.logo_url %}
-<div class="relative flex h-20 w-full max-w-[260px] items-center justify-center overflow-hidden rounded-2xl border border-white/25 bg-[#070911]/80 p-2 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.65)]"><img src="{{ dept.logo_url }}" alt="{{ dept.name }}" width="160" height="90" loading="lazy" decoding="async" class="h-full w-full object-contain"></div>
+<div class="relative flex h-20 w-full max-w-[260px] items-center justify-center overflow-hidden rounded-2xl border border-white/25 bg-[#070911]/80 p-2 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.65)]"><img src="{{ dept.logo_url }}" alt="لوگوی {{ dept.name }}" width="160" height="90" loading="lazy" decoding="async" class="h-full w-full object-contain"></div>
 {% else %}
 <span class="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-white/25 bg-white/[0.08] text-white shadow-[0_18px_40px_-14px_rgba(0,0,0,0.65)]"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-7 w-7" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg></span>
 {% endif %}
@@ -384,7 +384,7 @@
 {% for dept in home_departments %}
 <div data-dept-mobile-panel="{{ dept.pk }}" class="liquid-glass-dark rounded-2xl p-5 space-y-3.5{% if not forloop.first %} hidden{% endif %}">
 <div class="flex items-center gap-3">
-{% if dept.logo_url %}<img src="{{ dept.logo_url }}" alt="{{ dept.name }}" width="64" height="36" loading="lazy" decoding="async" class="h-10 w-16 shrink-0 rounded-lg border border-white/15 bg-[#070911]/80 object-contain p-1">{% endif %}
+{% if dept.logo_url %}<img src="{{ dept.logo_url }}" alt="لوگوی {{ dept.name }}" width="64" height="36" loading="lazy" decoding="async" class="h-10 w-16 shrink-0 rounded-lg border border-white/15 bg-[#070911]/80 object-contain p-1">{% endif %}
 <div class="min-w-0">
 <div class="text-[11px] font-semibold text-[#D5BC91] tabular-nums">معاونت {{ dept.num }}{% if dept.parent_name %} · {{ dept.parent_name }}{% endif %}</div>
 <h3 class="truncate text-base font-black text-white sm:text-lg">{{ dept.name }}</h3>
@@ -426,7 +426,7 @@
 <div class="p-4 pb-0">
 <a href="{% url 'event:detail' ev.pk %}" class="block relative overflow-hidden select-none rounded-2xl bg-[#0B0E18] border border-white/12 h-[168px] w-full">
 {% if ev.logo_url %}
-<img src="{{ ev.logo_url }}" alt="{{ ev.name }}" width="480" height="270" loading="lazy" decoding="async" class="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-[1.04]">
+<img src="{{ ev.logo_url }}" alt="تصویر رویداد {{ ev.name }}" width="480" height="270" loading="lazy" decoding="async" class="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-[1.04]">
 {% else %}
 <div aria-hidden="true" class="absolute inset-0 frame-fill accent-3B3B85 secondary-236535"></div>
 <div aria-hidden="true" class="pointer-events-none absolute inset-0 detail-73"></div>

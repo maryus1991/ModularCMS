@@ -30,7 +30,7 @@ class RobotsTxtTests(TestCase):
         self.assertIn("Disallow: /_nested_admin/", body)
         self.assertIn("Disallow: /ckeditor5/", body)
         self.assertIn("Disallow: /forms/*/upload", body)
-        self.assertIn("Sitemap: http://testserver/sitemap.xml", body)
+        self.assertIn("Sitemap: https://testserver/sitemap.xml", body)
 
     def test_robots_txt_rejects_post(self):
         resp = self.client.post(reverse("robots_txt"))

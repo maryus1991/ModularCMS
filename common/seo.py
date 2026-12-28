@@ -176,7 +176,7 @@ def resolve_robots_content(
     if page_type == "form_detail":
         return normalize_robots_directive(
             site_settings.get("form_detail_robots_policy"),
-            fallback="noindex, follow",
+            fallback="index, follow",
         )
     return normalize_robots_directive(
         site_settings.get("default_robots_policy"),
@@ -186,7 +186,7 @@ def resolve_robots_content(
 
 def resolve_canonical_origin(request, site_settings: dict) -> str | None:
     """Return a trusted origin (scheme://host[:port]) with zero trailing slash, or None if untrusted."""
-    force_https = bool(site_settings.get("force_https_canonical", False))
+    force_https = bool(site_settings.get("force_https_canonical", True))
     configured = (site_settings.get("canonical_base_url") or "").strip()
 
     if configured and is_safe_url(configured, allow_relative=False, allow_mailto_tel=False):

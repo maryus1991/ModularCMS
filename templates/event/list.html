@@ -23,7 +23,7 @@
         <div class="p-4 pb-0">
           <a href="{% url 'event:detail' ev.pk %}" class="block relative overflow-hidden select-none rounded-2xl bg-[#0B0E18] border border-white/12 h-[168px] w-full">
             {% if ev.logo %}
-              <img src="{{ ev.logo.url }}" alt="{{ ev.name }}" loading="lazy" class="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-[1.04]">
+              <img src="{{ ev.logo.url }}" alt="تصویر رویداد {{ ev.name }}" loading="lazy" class="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-[1.04]">
             {% else %}
               <div aria-hidden="true" class="absolute inset-0 frame-fill accent-3B3B85 secondary-236535"></div>
               <div aria-hidden="true" class="pointer-events-none absolute inset-0 detail-73"></div>

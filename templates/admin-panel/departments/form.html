@@ -111,7 +111,7 @@
                     <h2 class="text-[15px] font-extrabold text-white border-b border-white/10 pb-3">لوگوی دپارتمان</h2>
                     <div id="preview-dept-logo" class="mcms-preview-box" data-auto-preview-for="{{ form.logo.id_for_label }}">
                         {% if form.instance.pk and form.instance.logo %}
-                            <img src="{{ form.instance.logo.url }}" alt="{{ form.instance.name }}">
+                            <img src="{{ form.instance.logo.url }}" alt="لوگوی {{ form.instance.name }}">
                         {% else %}
                             <span class="text-xs text-slate-500">پیش‌نمایش لوگو (۱۶:۹)</span>
                         {% endif %}

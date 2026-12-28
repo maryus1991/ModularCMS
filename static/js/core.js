@@ -437,8 +437,8 @@ function DeputyIcon({ iconKey, className = "h-6 w-6" }) {
 function InstagramGlyph({ className = "h-4 w-4" }) {
   return cloneBlock("social-icons-2", [{ class: className }]);
 }
-function SafeSocialIcon({ id, src }) {
-  return cloneBlock("social-icons-3", [{ src: src }]);
+function SafeSocialIcon({ id, src, alt }) {
+  return cloneBlock("social-icons-3", [{ src: src, alt: alt || "آیکون شبکه اجتماعی" }]);
 }
 function SocialIconLinks({ variant = "light", showLabels = false, className = "" }) {
   const isDark = variant === "dark";
@@ -459,8 +459,8 @@ function SocialIconLinks({ variant = "light", showLabels = false, className = ""
             },
           ],
           [
-            link.id === "eitaa" && SafeSocialIcon({ id: "eitaa", src: BRAND_ASSETS.eitaaLogo }),
-            link.id === "bale" && SafeSocialIcon({ id: "bale", src: BRAND_ASSETS.baleLogo }),
+            link.id === "eitaa" && SafeSocialIcon({ id: "eitaa", src: BRAND_ASSETS.eitaaLogo, alt: `لوگوی ${link.label || "ایتا"}` }),
+            link.id === "bale" && SafeSocialIcon({ id: "bale", src: BRAND_ASSETS.baleLogo, alt: `لوگوی ${link.label || "بله"}` }),
             link.id === "instagram" &&
               InstagramGlyph({
                 className: "h-4 w-4 transition-colors duration-200 group-hover:text-[#E1211C]",

@@ -74,7 +74,7 @@
           <div class="liquid-glass-card overflow-hidden rounded-3xl p-3 sm:p-4">
             <div class="relative overflow-hidden select-none rounded-2xl bg-[#0B0E18] border border-white/12 h-[200px] w-full sm:h-[260px]" data-block="arch-media-frame-2">
               {% if items.logo %}
-                <img src="{{ items.logo.url }}" alt="{{ items.name }}" class="relative z-10 h-full w-full object-contain p-2">
+                <img src="{{ items.logo.url }}" alt="تصویر رویداد {{ items.name }}" class="relative z-10 h-full w-full object-contain p-2">
               {% else %}
                 <div aria-hidden="true" class="absolute inset-0 frame-fill accent-3B3B85 secondary-236535"></div>
                 <div aria-hidden="true" class="pointer-events-none absolute inset-0 detail-73"></div>
@@ -211,7 +211,7 @@
       {% for img in items.gallery.all %}
         {% if img.image %}
         <div class="liquid-glass-card overflow-hidden rounded-2xl p-2.5">
-          <img src="{{ img.image.url }}" alt="{{ items.name }}" loading="lazy" class="h-[220px] w-full rounded-xl object-contain">
+          <img src="{{ img.image.url }}" alt="تصویر {{ forloop.counter }} از گالری رویداد {{ items.name }}" loading="lazy" class="h-[220px] w-full rounded-xl object-contain">
         </div>
         {% endif %}
       {% empty %}

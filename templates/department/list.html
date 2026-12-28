@@ -37,7 +37,7 @@
                     <a href="{% url 'department:detail' d.pk %}"
                        class="block relative overflow-hidden select-none rounded-2xl bg-[#0B0E18] border border-white/12 h-[168px] w-full">
                         {% if d.logo %}
-                        <img src="{{ d.logo.url }}" alt="{{ d.name }}" loading="lazy"
+                        <img src="{{ d.logo.url }}" alt="لوگوی {{ d.name }}" loading="lazy"
                              class="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-[1.04]">
                         {% else %}
                         <div aria-hidden="true"

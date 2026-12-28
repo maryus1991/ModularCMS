@@ -9,7 +9,7 @@
             <div class="h-[1px] flex-1 bg-[linear-gradient(90deg,rgba(255,255,255,0.2),transparent)]"></div>
             <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/[0.08] p-2.5 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.3)] backdrop-blur-xl">
                 <div class="flex h-full w-full items-center justify-center rounded-full bg-white/[0.94] p-2"><img
-                        src="{{ site_settings.logo_url }}" alt="{{ site_settings.footer_logo_alt }}"
+                        src="{{ site_settings.logo_url }}" alt="{{ site_settings.footer_logo_alt|default:'لوگوی بسیج دانشجویی دانشگاه فرهنگیان استان اصفهان' }}"
                         width="48" height="48" loading="lazy" decoding="async"
                         class="h-full w-auto object-contain"></div>
             </div>
@@ -25,7 +25,7 @@
                 </div>
                 <p class="max-w-sm text-[13.5px] leading-[1.9] text-slate-300">{{ footer_settings.description_text }}</p>
                 <div class="pt-1">
-                    <div class="mb-2.5 text-[11.5px] font-medium text-[#D5BC91]">{{ social_media.head_name }}</div><div class="flex items-center gap-1.5 flex-wrap">{% for item in social_media.items %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ item.aria_label }}" title="{{ item.tooltip }}" class="group inline-flex items-center gap-2 rounded-lg transition-all duration-200 px-3 py-2 text-xs font-medium border border-white/12 bg-white/[0.06] text-white/80 hover:border-white/30 hover:bg-white/[0.12] hover:text-white">{% if item.icon_url %}<img src="{{ item.icon_url }}" alt="" aria-hidden="true" width="20" height="20" loading="lazy" decoding="async" class="h-4 w-4 sm:h-5 sm:w-5 object-contain transition-transform duration-200 group-hover:scale-105">{% elif item.svg %}{{ item.svg|safe }}{% endif %}<span>{{ item.title }}</span></a>{% endfor %}</div>
+                    <div class="mb-2.5 text-[11.5px] font-medium text-[#D5BC91]">{{ social_media.head_name }}</div><div class="flex items-center gap-1.5 flex-wrap">{% for item in social_media.items %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ item.aria_label }}" title="{{ item.tooltip }}" class="group inline-flex items-center gap-2 rounded-lg transition-all duration-200 px-3 py-2 text-xs font-medium border border-white/12 bg-white/[0.06] text-white/80 hover:border-white/30 hover:bg-white/[0.12] hover:text-white">{% if item.icon_url %}<img src="{{ item.icon_url }}" alt="لوگوی {{ item.title|default:'شبکه اجتماعی' }}" width="20" height="20" loading="lazy" decoding="async" class="h-4 w-4 sm:h-5 sm:w-5 object-contain transition-transform duration-200 group-hover:scale-105">{% elif item.svg %}{{ item.svg|safe }}{% endif %}<span>{{ item.title }}</span></a>{% endfor %}</div>
                 </div>
             </div>
             <div class="lg:col-span-2 space-y-4">
