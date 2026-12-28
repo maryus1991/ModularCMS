@@ -388,18 +388,181 @@ class CustomAdminPanelTests(TestCase):
 
     def test_form_answers_exclude_uploaded_temps_and_map_fields(self):
         self.client.force_login(self.superuser)
+
+        # 1. Index page lists forms (not individual submissions) and links to per-form table view
         list_resp = self.client.get(reverse("admin_panel:form_answer_list"))
         self.assertEqual(list_resp.status_code, 200)
         list_html = list_resp.content.decode("utf-8")
-        self.assertIn("form-test-001", list_html)
+        table_url = reverse("admin_panel:form_answer_form_table", args=[self.form_obj.pk])
+        self.assertIn(self.form_obj.name, list_html)
+        self.assertIn(table_url, list_html)
+        self.assertIn("۱ پاسخ", list_html)
+        self.assertNotIn("form-test-001", list_html)
         self.assertNotIn("tmp/test.pdf", list_html)
 
+        # Forms management list links directly to the per-form table view
+        forms_list_html = self.client.get(reverse("admin_panel:form_list")).content.decode("utf-8")
+        self.assertIn(table_url, forms_list_html)
+
+        # Legacy ?form=<pk> redirects to the new per-form table view
+        redir_resp = self.client.get(reverse("admin_panel:form_answer_list"), data={"form": self.form_obj.pk})
+        self.assertRedirects(redir_resp, table_url)
+
+        # 2. Per-form table view renders field names in <thead> and answer rows in <tbody>
+        table_resp = self.client.get(table_url)
+        self.assertEqual(table_resp.status_code, 200)
+        table_html = table_resp.content.decode("utf-8")
+        self.assertNotIn("tmp/test.pdf", table_html)
+
+        thead_start = table_html.index("<thead>")
+        thead_end = table_html.index("</thead>")
+        tbody_start = table_html.index("<tbody>")
+        tbody_end = table_html.index("</tbody>")
+        thead_html = table_html[thead_start:thead_end]
+        tbody_html = table_html[tbody_start:tbody_end]
+
+        self.assertIn(self.field_name.name, thead_html)
+        self.assertIn(self.field_choice.name, thead_html)
+        self.assertLess(thead_html.index(self.field_name.name), thead_html.index(self.field_choice.name))
+        self.assertIn("فیلد حذف‌شده یا ناشناس (#99999)", thead_html)
+
+        self.assertIn("form-test-001", tbody_html)
+        self.assertIn("علی رضایی", tbody_html)
+        self.assertIn("علوم تربیتی", tbody_html)
+        self.assertIn("کلید قدیمی حذف‌شده", tbody_html)
+
+        # 3. Single-submission detail view still works and links back to the form's table view
         detail_resp = self.client.get(reverse("admin_panel:form_answer_detail", args=[self.answer.pk]))
         self.assertEqual(detail_resp.status_code, 200)
         detail_html = detail_resp.content.decode("utf-8")
         self.assertIn("علی رضایی", detail_html)
         self.assertIn("علوم تربیتی", detail_html)
         self.assertIn("کلید قدیمی حذف‌شده", detail_html)
+        self.assertIn(table_url, detail_html)
+
+    def test_form_answer_table_cell_types_delete_restore_and_permissions(self):
+        # Create a second form with varied field types and verify isolation
+        other_form = Form.objects.create(
+            name="فرم دوم نظرسنجی",
+            slug="survey-form-2",
+            tag="survey",
+            category=self.form_cat,
+            short_description="فرم دوم",
+            description="<p>نظرسنجی</p>",
+        )
+        f_count = FormField.objects.create(form=other_form, field_type="number", name="تعداد نفرات", description="", sort_number=1)
+        f_tags = FormField.objects.create(form=other_form, field_type="checkbox", name="علاقه‌مندی‌ها", description="", sort_number=2)
+        f_date = FormField.objects.create(form=other_form, field_type="date", name="تاریخ پیشنهادی", description="", sort_number=3)
+        f_file = FormField.objects.create(form=other_form, field_type="file", name="فایل رزومه", description="", sort_number=4)
+        f_unused_deleted = FormField.objects.create(
+            form=other_form, field_type="text", name="فیلد حذف‌شده بدون پاسخ", description="", sort_number=5, is_deleted=True
+        )
+        f_used_deleted = FormField.objects.create(
+            form=other_form, field_type="text", name="فیلد بایگانی‌شده با پاسخ", description="", sort_number=6, is_deleted=True
+        )
+
+        ans_rich = FormAnswer.objects.create(
+            field=f_count,
+            json={
+                "form_id": other_form.pk,
+                "submission_ref": "survey-rich-001",
+                "submitted_at": "2026-12-21T08:30:00+00:00",
+                "answers": {
+                    str(f_count.pk): 0,
+                    str(f_tags.pk): ["فناوری", "رسانه"],
+                    str(f_date.pk): "2026-12-21",
+                    str(f_file.pk): {
+                        "filename": "resume.pdf",
+                        "file_path": "form/answers/2026/resume.pdf",
+                        "file_url": "/media/form/answers/2026/resume.pdf",
+                        "size": 2048,
+                    },
+                    str(f_used_deleted.pk): "مقدار تاریخی",
+                },
+            },
+        )
+        ans_legacy = FormAnswer.objects.create(
+            field=f_count,
+            description="پاسخ قدیمی بدون پاکت JSON",
+            json={},
+        )
+        FormAnswer.objects.create(
+            field=f_file,
+            json={"status": "uploaded", "file_path": "tmp/ignored.pdf"},
+        )
+
+        # Viewer without form_answer permissions is denied
+        self.client.force_login(self.post_viewer)
+        other_table_url = reverse("admin_panel:form_answer_form_table", args=[other_form.pk])
+        self.assertEqual(self.client.get(other_table_url).status_code, 403)
+
+        # Viewer with only view_formanswer can view list & table without delete controls
+        ans_viewer = User.objects.create_user(
+            username="answer_viewer",
+            email="av@example.com",
+            password="StrongPassword123!",
+            type_of_user=User.TypeOfUser.INSPECTOR,
+        )
+        ans_viewer.user_permissions.add(
+            Permission.objects.get(content_type__app_label="form", codename="view_formanswer")
+        )
+        self.client.force_login(ans_viewer)
+        self.assertEqual(self.client.get(reverse("admin_panel:form_answer_list")).status_code, 200)
+        viewer_html = self.client.get(other_table_url).content.decode("utf-8")
+        self.assertIn("survey-rich-001", viewer_html)
+        self.assertNotIn("data-delete-url", viewer_html)
+        self.assertNotIn("ویرایش فرم", viewer_html)
+
+        # Superuser sees all cell types, excludes unused deleted fields & other form answers
+        self.client.force_login(self.superuser)
+        resp = self.client.get(other_table_url)
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode("utf-8")
+        self.assertNotIn("form-test-001", html)
+        self.assertNotIn("tmp/ignored.pdf", html)
+
+        thead_html = html[html.index("<thead>"):html.index("</thead>")]
+        tbody_html = html[html.index("<tbody>"):html.index("</tbody>")]
+
+        self.assertIn("تعداد نفرات", thead_html)
+        self.assertIn("علاقه‌مندی‌ها", thead_html)
+        self.assertIn("تاریخ پیشنهادی", thead_html)
+        self.assertIn("فایل رزومه", thead_html)
+        self.assertNotIn(f_unused_deleted.name, thead_html)
+        self.assertIn(f_used_deleted.name, thead_html)
+
+        # Value assertions inside tbody
+        self.assertIn(">0<", tbody_html)
+        self.assertIn("فناوری", tbody_html)
+        self.assertIn("رسانه", tbody_html)
+        self.assertIn("۱۴۰۵/۰۹/۳۰", tbody_html)
+        self.assertIn("resume.pdf", tbody_html)
+        self.assertIn("/media/form/answers/2026/resume.pdf", tbody_html)
+        self.assertIn("مقدار تاریخی", tbody_html)
+        self.assertIn("پاسخ قدیمی بدون پاکت JSON", tbody_html)
+        self.assertIn("داده قدیمی", tbody_html)
+
+        # Search filter narrows rows
+        filtered_html = self.client.get(other_table_url, data={"q": "survey-rich-001"}).content.decode("utf-8")
+        self.assertIn("survey-rich-001", filtered_html)
+        self.assertNotIn("پاسخ قدیمی بدون پاکت JSON", filtered_html)
+
+        # Soft delete & restore redirect back to the form's table view
+        del_resp = self.client.post(reverse("admin_panel:form_answer_delete", args=[ans_rich.pk]))
+        self.assertRedirects(del_resp, other_table_url)
+        ans_rich.refresh_from_db()
+        self.assertTrue(ans_rich.is_deleted)
+
+        deleted_html = self.client.get(other_table_url, data={"deleted": "1"}).content.decode("utf-8")
+        self.assertIn("survey-rich-001", deleted_html)
+
+        restore_resp = self.client.post(reverse("admin_panel:form_answer_restore", args=[ans_rich.pk]))
+        self.assertRedirects(restore_resp, other_table_url)
+        ans_rich.refresh_from_db()
+        self.assertFalse(ans_rich.is_deleted)
+
+        # Verify legacy row pk is accessible in detail
+        self.assertEqual(self.client.get(reverse("admin_panel:form_answer_detail", args=[ans_legacy.pk])).status_code, 200)
 
     def test_unified_settings_rejects_partial_save_and_saves_atomically(self):
         self.client.force_login(self.superuser)

@@ -972,3 +972,43 @@ input.mcms-jalali-input {
 .mcms-jalali-btn-primary:focus-visible {
   filter: brightness(1.1);
 }
+
+/* ------------------------------------------------------------------
+   Form Answers Spreadsheet Table (Fields as Header Row, Answers Below)
+   ------------------------------------------------------------------ */
+.mcms-table-answers thead th {
+  white-space: normal;
+  min-width: 140px;
+  max-width: 260px;
+  vertical-align: bottom;
+  background: rgba(255, 255, 255, 0.045);
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.mcms-table-answers thead th:first-child,
+.mcms-table-answers thead th:last-child {
+  min-width: auto;
+  white-space: nowrap;
+}
+
+.mcms-table-answers tbody td {
+  vertical-align: top;
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.mcms-table-answers thead th:last-child,
+.mcms-table-answers tbody td:last-child {
+  border-inline-end: none;
+}
+
+.mcms-answer-cell-text {
+  min-width: 120px;
+  max-width: 280px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.65;
+}

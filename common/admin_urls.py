@@ -22,6 +22,7 @@ from form.admin_views import (
     AdminFormAnswerDetailView,
     AdminFormAnswerListView,
     AdminFormAnswerRestoreView,
+    AdminFormAnswerTableView,
     AdminFormCategoryCreateView,
     AdminFormCategoryDeleteView,
     AdminFormCategoryListView,
@@ -121,6 +122,7 @@ urlpatterns = [
 
     # Form Answers
     path("form-answers/", AdminFormAnswerListView.as_view(), name="form_answer_list"),
+    path("form-answers/form/<int:form_pk>/", AdminFormAnswerTableView.as_view(), name="form_answer_form_table"),
     path("form-answers/<int:pk>/", AdminFormAnswerDetailView.as_view(), name="form_answer_detail"),
     path("form-answers/<int:pk>/delete/", AdminFormAnswerDeleteView.as_view(), name="form_answer_delete"),
     path("form-answers/<int:pk>/restore/", AdminFormAnswerRestoreView.as_view(), name="form_answer_restore"),

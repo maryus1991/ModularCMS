@@ -5,7 +5,7 @@ from __future__ import annotations
 from django import forms
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Max, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
@@ -474,35 +474,73 @@ class AdminFormRestoreView(AdminPanelPermissionMixin, View):
         return redirect("admin_panel:form_list")
 
 
+def _answer_form_id(answer: FormAnswer) -> int | None:
+    payload = answer.json if isinstance(answer.json, dict) else {}
+    return safe_int(payload.get("form_id")) or (answer.field.form_id if answer.field_id else None)
+
+
+def _redirect_to_answer_form_or_list(answer: FormAnswer):
+    form_id = _answer_form_id(answer)
+    if form_id:
+        anchor_form_id = answer.field.form_id if answer.field_id else None
+        if form_id == anchor_form_id or Form.objects.filter(pk=form_id).exists():
+            return redirect("admin_panel:form_answer_form_table", form_pk=form_id)
+    return redirect("admin_panel:form_answer_list")
+
+
+def _non_temp_answer_q(prefix: str = "") -> Q:
+    return Q(**{f"{prefix}json__status__isnull": True}) | ~Q(**{f"{prefix}json__status": "uploaded"})
+
+
 class AdminFormAnswerListView(AdminPanelContextMixin, AdminPanelPermissionMixin, ListView):
     template_name = "admin-panel/form-answers/list.html"
-    context_object_name = "answers"
+    context_object_name = "forms_list"
     paginate_by = 20
     required_perms = ("form.view_formanswer", "form.change_formanswer", "form.delete_formanswer")
     require_all_perms = False
     panel_active_nav = "form_answers"
     panel_page_title = "پاسخ‌های فرم‌ها"
-    panel_page_subtitle = "مرور، جستجو و بررسی جزئیات پاسخ‌های ثبت‌شده (بدون فایل‌های موقت)"
+    panel_page_subtitle = "برای مشاهده جدول پاسخ‌ها بر اساس فیلدها، یکی از فرم‌ها را انتخاب کنید"
+
+    def get(self, request, *args, **kwargs):
+        form_id = safe_int(request.GET.get("form"))
+        if form_id:
+            return redirect("admin_panel:form_answer_form_table", form_pk=form_id)
+        return super().get(request, *args, **kwargs)
 
     def get_queryset(self):
         deleted_flag = self.request.GET.get("deleted", "")
+        non_temp = _non_temp_answer_q("fields__answers__")
+        active_answers_filter = Q(fields__answers__is_deleted=False) & non_temp
+        deleted_answers_filter = Q(fields__answers__is_deleted=True) & non_temp
+
         qs = (
-            FormAnswer.objects.select_related("field", "field__form")
-            .filter(Q(json__status__isnull=True) | ~Q(json__status="uploaded"))
+            Form.objects.select_related("category", "department", "event")
+            .annotate(
+                fields_count=Count("fields", filter=Q(fields__is_deleted=False), distinct=True),
+                answers_count=Count("fields__answers", filter=active_answers_filter, distinct=True),
+                deleted_answers_count=Count("fields__answers", filter=deleted_answers_filter, distinct=True),
+                last_answer_at=Max("fields__answers__created_at", filter=active_answers_filter),
+            )
+            .defer("description")
         )
         qs = qs.filter(is_deleted=True) if deleted_flag == "1" else qs.filter(is_deleted=False)
 
-        form_id = safe_int(self.request.GET.get("form"))
-        if form_id:
-            qs = qs.filter(Q(field__form_id=form_id) | Q(json__form_id=form_id))
-
         q = (self.request.GET.get("q") or "").strip()
         if q:
-            qs = qs.filter(
-                Q(field__form__name__icontains=q)
-                | Q(json__submission_ref__icontains=q)
-                | Q(description__icontains=q)
-            )
+            qs = qs.filter(Q(name__icontains=q) | Q(slug__icontains=q) | Q(tag__icontains=q))
+
+        cat_id = safe_int(self.request.GET.get("category"))
+        if cat_id:
+            qs = qs.filter(category_id=cat_id)
+
+        dept_id = safe_int(self.request.GET.get("department"))
+        if dept_id:
+            qs = qs.filter(department_id=dept_id)
+
+        event_id = safe_int(self.request.GET.get("event"))
+        if event_id:
+            qs = qs.filter(event_id=event_id)
 
         active = self.request.GET.get("is_active", "")
         if active == "1":
@@ -514,30 +552,18 @@ class AdminFormAnswerListView(AdminPanelContextMixin, AdminPanelPermissionMixin,
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        rows = []
-        for ans in context["answers"]:
-            payload = ans.json if isinstance(ans.json, dict) else {}
-            answers_map = payload.get("answers") if isinstance(payload.get("answers"), dict) else {}
-            rows.append(
-                {
-                    "obj": ans,
-                    "form_name": ans.field.form.name if ans.field_id and ans.field.form_id else "فرم نامشخص",
-                    "submission_ref": payload.get("submission_ref") or f"#{ans.pk}",
-                    "submitted_at_raw": payload.get("submitted_at") or "",
-                    "answers_count": len(answers_map),
-                }
-            )
-        context["answer_rows"] = rows
-        forms_choices = list(Form.objects.filter(is_deleted=False).order_by("name").values_list("id", "name"))
+        categories = list(FormCategory.objects.filter(is_deleted=False).order_by("name").values_list("id", "name"))
+        departments = list(Department.objects.filter(is_deleted=False).order_by("name").values_list("id", "name"))
+        events = list(Event.objects.filter(is_deleted=False).order_by("name").values_list("id", "name"))
         context["search_query"] = (self.request.GET.get("q") or "").strip()
         context["filter_fields"] = [
-            build_filter_field("form", "فرم", [(str(k), v) for k, v in forms_choices], self.request.GET.get("form", "")),
+            build_filter_field("category", "دسته‌بندی", [(str(k), v) for k, v in categories], self.request.GET.get("category", "")),
+            build_filter_field("department", "معاونت", [(str(k), v) for k, v in departments], self.request.GET.get("department", "")),
+            build_filter_field("event", "رویداد", [(str(k), v) for k, v in events], self.request.GET.get("event", "")),
             build_filter_field("is_active", "وضعیت", [("1", "فعال"), ("0", "غیرفعال")], self.request.GET.get("is_active", "")),
             build_filter_field("deleted", "سطل بازیافت", [("0", "موارد موجود"), ("1", "حذف‌شده")], self.request.GET.get("deleted", "")),
         ]
         context["reset_url"] = reverse("admin_panel:form_answer_list")
-        context["can_change"] = self.request.user.is_superuser or self.request.user.has_perm("form.change_formanswer")
-        context["can_delete"] = self.request.user.is_superuser or self.request.user.has_perm("form.delete_formanswer")
         return context
 
 
@@ -577,6 +603,191 @@ def _resolve_answer_value(field_type: str, raw_val, legacy_files_by_id: dict[int
     return {"kind": "text", "text": str(raw_val)}
 
 
+def _resolve_legacy_answer_cell(answer: FormAnswer) -> dict:
+    """Display a legacy non-envelope FormAnswer row under its attached field column."""
+    if answer.file and getattr(answer.file, "name", ""):
+        try:
+            file_url = _safe_media_url(answer.file.url)
+        except ValueError:
+            file_url = ""
+        return {
+            "kind": "file",
+            "filename": answer.file.name.split("/")[-1],
+            "file_url": file_url,
+            "size_kb": None,
+        }
+    if answer.description:
+        return {"kind": "text", "text": answer.description}
+    return {"kind": "empty", "text": "-"}
+
+
+class AdminFormAnswerTableView(AdminPanelContextMixin, AdminPanelPermissionMixin, ListView):
+    """Spreadsheet-style table of answers for one form: form fields in header, answers in rows."""
+
+    template_name = "admin-panel/form-answers/table.html"
+    context_object_name = "answers"
+    paginate_by = 20
+    required_perms = ("form.view_formanswer", "form.change_formanswer", "form.delete_formanswer")
+    require_all_perms = False
+    panel_active_nav = "form_answers"
+    panel_page_title = "پاسخ‌های فرم"
+    panel_page_subtitle = "نمایش جدولی پاسخ‌ها؛ ستون‌ها فیلدهای فرم و ردیف‌ها پاسخ‌های ثبت‌شده هستند"
+
+    def _get_form_object(self) -> Form:
+        if not hasattr(self, "_form_obj"):
+            self._form_obj = get_object_or_404(
+                Form.objects.select_related("category", "department", "event").defer("description"),
+                pk=self.kwargs["form_pk"],
+            )
+        return self._form_obj
+
+    def get_panel_breadcrumbs(self):
+        form_obj = self._get_form_object()
+        return [
+            {"label": "پاسخ‌های فرم‌ها", "url": reverse("admin_panel:form_answer_list")},
+            {"label": form_obj.name, "url": ""},
+        ]
+
+    def get_queryset(self):
+        form_obj = self._get_form_object()
+        deleted_flag = self.request.GET.get("deleted", "")
+        qs = (
+            FormAnswer.objects.select_related("field")
+            .filter(_non_temp_answer_q())
+            .filter(Q(field__form_id=form_obj.pk) | Q(json__form_id=form_obj.pk))
+        )
+        qs = qs.filter(is_deleted=True) if deleted_flag == "1" else qs.filter(is_deleted=False)
+
+        q = (self.request.GET.get("q") or "").strip()
+        if q:
+            qs = qs.filter(Q(json__submission_ref__icontains=q) | Q(description__icontains=q))
+
+        active = self.request.GET.get("is_active", "")
+        if active == "1":
+            qs = qs.filter(is_active=True)
+        elif active == "0":
+            qs = qs.filter(is_active=False)
+
+        return qs.order_by("-sort_number", "-pk")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        form_obj = self._get_form_object()
+        page_answers = list(context["answers"])
+        all_fields = list(FormField.objects.filter(form_id=form_obj.pk).order_by("sort_number", "id"))
+        known_field_keys = {str(f.pk) for f in all_fields}
+
+        present_keys: set[str] = set()
+        orphan_keys: list[str] = []
+        seen_orphan_keys: set[str] = set()
+        legacy_ids: list[int] = []
+        parsed_entries: list[tuple[FormAnswer, dict, dict | None]] = []
+
+        for ans in page_answers:
+            payload = ans.json if isinstance(ans.json, dict) else {}
+            answers_map = payload.get("answers") if isinstance(payload.get("answers"), dict) else None
+            parsed_entries.append((ans, payload, answers_map))
+            if answers_map is not None:
+                for raw_key, raw_val in answers_map.items():
+                    key = str(raw_key)
+                    present_keys.add(key)
+                    if key not in known_field_keys and key not in seen_orphan_keys:
+                        seen_orphan_keys.add(key)
+                        orphan_keys.append(key)
+                    if isinstance(raw_val, dict) and raw_val.get("answer_id"):
+                        lid = safe_int(raw_val.get("answer_id"))
+                        if lid:
+                            legacy_ids.append(lid)
+            elif ans.field_id:
+                present_keys.add(str(ans.field_id))
+
+        legacy_files_by_id = (
+            {row.pk: row for row in FormAnswer.objects.filter(pk__in=legacy_ids)}
+            if legacy_ids
+            else {}
+        )
+
+        columns: list[dict] = []
+        for field_obj in all_fields:
+            key = str(field_obj.pk)
+            if field_obj.is_deleted and key not in present_keys:
+                continue
+            columns.append(
+                {
+                    "key": key,
+                    "field_id": field_obj.pk,
+                    "label": field_obj.name,
+                    "field_type": field_obj.field_type,
+                    "field_type_label": field_obj.get_field_type_display(),
+                    "is_archived": field_obj.is_deleted or not field_obj.is_active,
+                    "is_orphan": False,
+                }
+            )
+        for key in orphan_keys:
+            columns.append(
+                {
+                    "key": key,
+                    "field_id": key,
+                    "label": f"فیلد حذف‌شده یا ناشناس (#{key})",
+                    "field_type": "text",
+                    "field_type_label": "نامشخص",
+                    "is_archived": True,
+                    "is_orphan": True,
+                }
+            )
+
+        rows: list[dict] = []
+        for ans, payload, answers_map in parsed_entries:
+            cells: list[dict] = []
+            for col in columns:
+                if answers_map is not None:
+                    if col["key"] in answers_map:
+                        cells.append(_resolve_answer_value(col["field_type"], answers_map[col["key"]], legacy_files_by_id))
+                    else:
+                        cells.append({"kind": "empty", "text": "-"})
+                else:
+                    if str(ans.field_id) == col["key"]:
+                        cells.append(_resolve_legacy_answer_cell(ans))
+                    else:
+                        cells.append({"kind": "empty", "text": "-"})
+
+            rows.append(
+                {
+                    "obj": ans,
+                    "submission_ref": payload.get("submission_ref") or f"#{ans.pk}",
+                    "submitted_at_display": (
+                        parse_and_format_start_date(str(payload.get("submitted_at")))
+                        if payload.get("submitted_at")
+                        else ""
+                    ),
+                    "has_envelope": answers_map is not None,
+                    "cells": cells,
+                }
+            )
+
+        context.update(
+            {
+                "panel_page_title": f"پاسخ‌های فرم «{form_obj.name}»",
+                "form_obj": form_obj,
+                "columns": columns,
+                "answer_rows": rows,
+                "active_fields_count": sum(1 for f in all_fields if not f.is_deleted),
+                "total_matching_answers": context["paginator"].count,
+                "show_deleted": self.request.GET.get("deleted", "") == "1",
+                "search_query": (self.request.GET.get("q") or "").strip(),
+                "filter_fields": [
+                    build_filter_field("is_active", "وضعیت", [("1", "فعال"), ("0", "غیرفعال")], self.request.GET.get("is_active", "")),
+                    build_filter_field("deleted", "سطل بازیافت", [("0", "موارد موجود"), ("1", "حذف‌شده")], self.request.GET.get("deleted", "")),
+                ],
+                "reset_url": reverse("admin_panel:form_answer_form_table", args=[form_obj.pk]),
+                "can_change": self.request.user.is_superuser or self.request.user.has_perm("form.change_formanswer"),
+                "can_delete": self.request.user.is_superuser or self.request.user.has_perm("form.delete_formanswer"),
+                "can_edit_form": self.request.user.is_superuser or self.request.user.has_perm("form.change_form"),
+            }
+        )
+        return context
+
+
 class AdminFormAnswerDetailView(AdminPanelContextMixin, AdminPanelPermissionMixin, TemplateView):
     template_name = "admin-panel/form-answers/detail.html"
     required_perms = ("form.view_formanswer", "form.change_formanswer", "form.delete_formanswer")
@@ -598,7 +809,7 @@ class AdminFormAnswerDetailView(AdminPanelContextMixin, AdminPanelPermissionMixi
             pk=self.kwargs["pk"],
         )
         payload = answer.json if isinstance(answer.json, dict) else {}
-        form_id = safe_int(payload.get("form_id")) or (answer.field.form_id if answer.field_id else None)
+        form_id = _answer_form_id(answer)
 
         form_obj = Form.objects.filter(pk=form_id).first() if form_id else None
         all_fields = (
@@ -660,10 +871,26 @@ class AdminFormAnswerDetailView(AdminPanelContextMixin, AdminPanelPermissionMixi
             except ValueError:
                 answer_file_url = ""
 
+        if form_obj:
+            back_url = reverse("admin_panel:form_answer_form_table", args=[form_obj.pk])
+            back_label = "بازگشت به جدول پاسخ‌ها"
+            breadcrumbs = [
+                {"label": "پاسخ‌های فرم‌ها", "url": reverse("admin_panel:form_answer_list")},
+                {"label": form_obj.name, "url": back_url},
+                {"label": f"پاسخ #{answer.pk}", "url": ""},
+            ]
+        else:
+            back_url = reverse("admin_panel:form_answer_list")
+            back_label = "بازگشت به لیست فرم‌ها"
+            breadcrumbs = context["panel_breadcrumbs"]
+
         context.update(
             {
                 "answer": answer,
                 "form_obj": form_obj,
+                "back_url": back_url,
+                "back_label": back_label,
+                "panel_breadcrumbs": breadcrumbs,
                 "submission_ref": payload.get("submission_ref") or f"#{answer.pk}",
                 "submitted_at_display": parse_and_format_start_date(str(payload.get("submitted_at") or ""))
                 if payload.get("submitted_at")
@@ -684,17 +911,17 @@ class AdminFormAnswerDeleteView(AdminPanelPermissionMixin, View):
     required_perms = ("form.delete_formanswer",)
 
     def post(self, request, pk):
-        obj = get_object_or_404(FormAnswer.objects, pk=pk)
+        obj = get_object_or_404(FormAnswer.objects.select_related("field"), pk=pk)
         soft_delete_instance(obj)
         messages.success(request, "پاسخ فرم با موفقیت به سطل بازیافت منتقل شد.")
-        return redirect("admin_panel:form_answer_list")
+        return _redirect_to_answer_form_or_list(obj)
 
 
 class AdminFormAnswerRestoreView(AdminPanelPermissionMixin, View):
     required_perms = ("form.change_formanswer",)
 
     def post(self, request, pk):
-        obj = get_object_or_404(FormAnswer.objects, pk=pk)
+        obj = get_object_or_404(FormAnswer.objects.select_related("field"), pk=pk)
         restore_instance(obj)
         messages.success(request, "پاسخ فرم با موفقیت بازیابی شد.")
-        return redirect("admin_panel:form_answer_list")
+        return _redirect_to_answer_form_or_list(obj)

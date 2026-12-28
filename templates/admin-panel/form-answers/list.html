@@ -8,57 +8,62 @@
 <div class="space-y-6">
     {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=panel_page_subtitle %}
 
-    {% include "admin-panel/includes/search-filter.html" with search_placeholder="جستجو در نام فرم یا کد پیگیری..." %}
+    {% include "admin-panel/includes/search-filter.html" with search_placeholder="جستجو در عنوان، نامک یا تگ فرم..." %}
 
     <div class="liquid-glass-card rounded-2xl p-4 sm:p-5">
-        {% if answer_rows %}
+        {% if forms_list %}
         <div class="mcms-table-wrap">
             <table class="mcms-table">
                 <thead>
                     <tr>
-                        <th>کد پیگیری</th>
-                        <th>فرم</th>
-                        <th>تعداد پاسخ‌ها</th>
-                        <th>تاریخ ثبت</th>
+                        <th>عنوان فرم</th>
+                        <th>دسته‌بندی / معاونت</th>
+                        <th>فیلدها / پاسخ‌ها</th>
+                        <th>آخرین پاسخ</th>
                         <th>وضعیت</th>
                         <th>عملیات</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for row in answer_rows %}
+                    {% for f in forms_list %}
                     <tr>
-                        <td class="font-mono text-[12px] text-[#67e8f9]" dir="ltr">{{ row.submission_ref }}</td>
-                        <td class="font-bold text-white">{{ row.form_name }}</td>
-                        <td class="tabular-nums"><span class="mcms-badge mcms-badge-info">{{ row.answers_count|fa_num }} فیلد</span></td>
-                        <td class="text-slate-300 tabular-nums text-[12px]">{{ row.obj.created_at|jalali_fa_dt }}</td>
                         <td>
-                            {% if row.obj.is_deleted %}
+                            <div class="min-w-[200px]">
+                                <a href="{% url 'admin_panel:form_answer_form_table' f.pk %}" class="font-bold text-white hover:text-[#7C82F8] transition-colors">
+                                    {{ f.name }}
+                                </a>
+                                <div class="text-[11px] text-slate-400 font-mono" dir="ltr">{{ f.slug }}</div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="space-y-1">
+                                <span class="mcms-badge mcms-badge-info">{{ f.category.name }}</span>
+                                {% if f.department %}<div class="text-[11px] text-slate-400">{{ f.department.name }}</div>{% endif %}
+                                {% if f.event %}<div class="text-[11px] text-[#67e8f9]">رویداد: {{ f.event.name }}</div>{% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="mcms-badge mcms-badge-teal">{{ f.fields_count|fa_num }} فیلد</span>
+                                <span class="mcms-badge mcms-badge-success">{{ f.answers_count|fa_num }} پاسخ</span>
+                                {% if f.deleted_answers_count %}
+                                <span class="mcms-badge mcms-badge-muted">{{ f.deleted_answers_count|fa_num }} حذف‌شده</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="text-slate-300 tabular-nums text-[12px]">
+                            {% if f.last_answer_at %}{{ f.last_answer_at|jalali_fa_dt }}{% else %}-{% endif %}
+                        </td>
+                        <td>
+                            {% if f.is_deleted %}
                                 {% include "admin-panel/includes/status-badge.html" with variant="danger" label="حذف‌شده" %}
                             {% else %}
-                                {% include "admin-panel/includes/status-badge.html" with active=row.obj.is_active %}
+                                {% include "admin-panel/includes/status-badge.html" with active=f.is_active %}
                             {% endif %}
                         </td>
                         <td>
                             <div class="flex items-center gap-1.5">
-                                <a href="{% url 'admin_panel:form_answer_detail' row.obj.pk %}" class="mcms-btn mcms-btn-ghost mcms-btn-sm">مشاهده جزئیات</a>
-                                {% if row.obj.is_deleted %}
-                                    {% if can_change %}
-                                    <form method="post" action="{% url 'admin_panel:form_answer_restore' row.obj.pk %}" class="inline">
-                                        {% csrf_token %}
-                                        <button type="submit" class="mcms-btn mcms-btn-ghost mcms-btn-sm">بازیابی</button>
-                                    </form>
-                                    {% endif %}
-                                {% else %}
-                                    {% if can_delete %}
-                                    <button type="button"
-                                            class="mcms-btn mcms-btn-danger mcms-btn-sm"
-                                            data-delete-url="{% url 'admin_panel:form_answer_delete' row.obj.pk %}"
-                                            data-delete-title="حذف پاسخ فرم"
-                                            data-delete-message="آیا از انتقال پاسخ «{{ row.submission_ref }}» به سطل بازیافت اطمینان دارید؟">
-                                        حذف
-                                    </button>
-                                    {% endif %}
-                                {% endif %}
+                                <a href="{% url 'admin_panel:form_answer_form_table' f.pk %}" class="mcms-btn mcms-btn-primary mcms-btn-sm">مشاهده پاسخ‌ها</a>
                             </div>
                         </td>
                     </tr>
@@ -68,7 +73,7 @@
         </div>
         {% include "admin-panel/includes/pagination.html" %}
         {% else %}
-            {% include "admin-panel/includes/empty-state.html" with title="پاسخی یافت نشد" description="هنوز پاسخی با شرایط فیلتر فعلی ثبت نشده است." %}
+            {% include "admin-panel/includes/empty-state.html" with title="فرمی یافت نشد" description="هنوز فرمی با شرایط فیلتر فعلی ثبت نشده است." %}
         {% endif %}
     </div>
 </div>

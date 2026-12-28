@@ -49,7 +49,7 @@
                             <div class="flex flex-wrap gap-1.5">
                                 <span class="mcms-badge mcms-badge-teal">{{ f.fields_count|fa_num }} فیلد</span>
                                 {% if can_view_answers %}
-                                <a href="{% url 'admin_panel:form_answer_list' %}?form={{ f.pk }}" class="mcms-badge mcms-badge-success hover:opacity-85">{{ f.answers_count|fa_num }} پاسخ</a>
+                                <a href="{% url 'admin_panel:form_answer_form_table' f.pk %}" class="mcms-badge mcms-badge-success hover:opacity-85">{{ f.answers_count|fa_num }} پاسخ</a>
                                 {% else %}
                                 <span class="mcms-badge mcms-badge-muted">{{ f.answers_count|fa_num }} پاسخ</span>
                                 {% endif %}

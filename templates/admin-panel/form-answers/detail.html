@@ -6,8 +6,7 @@
 
 {% block admin_content %}
 <div class="space-y-6">
-    {% url 'admin_panel:form_answer_list' as list_url %}
-    {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=submission_ref secondary_url=list_url secondary_label="بازگشت به لیست پاسخ‌ها" %}
+    {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=submission_ref secondary_url=back_url secondary_label=back_label %}
 
     {# Metadata Card #}
     <div class="liquid-glass-card rounded-2xl p-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -124,7 +123,7 @@
     {% endif %}
 
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <a href="{{ list_url }}" class="mcms-btn mcms-btn-ghost">بازگشت به لیست</a>
+        <a href="{{ back_url }}" class="mcms-btn mcms-btn-ghost">{{ back_label }}</a>
         <div class="flex items-center gap-2">
             {% if answer.is_deleted and can_change %}
                 <form method="post" action="{% url 'admin_panel:form_answer_restore' answer.pk %}" class="inline">
