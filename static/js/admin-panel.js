@@ -357,6 +357,7 @@
       if (!card) return;
       fieldsList.appendChild(card);
       bindCard(card);
+      if (typeof enhanceAdminSelects === "function") enhanceAdminSelects(card);
       renumberCards();
       const emptyHint = document.getElementById("mcms-builder-empty");
       if (emptyHint) emptyHint.hidden = true;
@@ -508,6 +509,17 @@
         });
       }, 15000);
     });
+  }
+
+  let closeActiveOverlay = null;
+  function registerActiveOverlay(closeFn) {
+    if (closeActiveOverlay && closeActiveOverlay !== closeFn) {
+      closeActiveOverlay(false);
+    }
+    closeActiveOverlay = closeFn;
+  }
+  function clearActiveOverlay(closeFn) {
+    if (closeActiveOverlay === closeFn) closeActiveOverlay = null;
   }
 
   /* ------------------------------------------------------------------
@@ -906,6 +918,7 @@
       function closePicker(returnFocus = false) {
         if (picker.hidden) return;
         picker.hidden = true;
+        clearActiveOverlay(closePicker);
         if (closeActiveJalali === closePicker) closeActiveJalali = null;
         if (returnFocus) {
           suppressNextFocus = true;
@@ -914,6 +927,7 @@
       }
 
       function openPicker() {
+        registerActiveOverlay(closePicker);
         if (closeActiveJalali && closeActiveJalali !== closePicker) {
           closeActiveJalali(false);
         }
@@ -1097,6 +1111,374 @@
 
     jalaliInputs.forEach(attachJalaliPicker);
   }
+
+  /* ------------------------------------------------------------------
+     13. Custom Accessible Select Dropdown (Firefox / RTL / Glass-Safe)
+         Portals option panels to document.body so backdrop-filter,
+         overflow clipping, and Firefox GTK/Wayland native select popup
+         quirks cannot hide or clip dropdown menus at any width.
+     ------------------------------------------------------------------ */
+  let selectUidSeq = 0;
+
+  function enhanceAdminSelect(select) {
+    if (!select || select.dataset.mcmsSelectReady === "1") return;
+    if (select.multiple) return;
+    if (Number(select.getAttribute("size") || 0) > 1) return;
+    if (select.closest(".ck") || select.closest("template")) return;
+    select.dataset.mcmsSelectReady = "1";
+
+    selectUidSeq += 1;
+    const listboxId = `mcms-select-list-${selectUidSeq}`;
+
+    const wrap = document.createElement("div");
+    wrap.className = "mcms-select-wrap";
+    select.parentNode.insertBefore(wrap, select);
+    wrap.appendChild(select);
+
+    select.classList.add("mcms-select-native");
+    select.setAttribute("tabindex", "-1");
+    select.setAttribute("aria-hidden", "true");
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "mcms-select-trigger";
+    trigger.setAttribute("role", "combobox");
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-controls", listboxId);
+    trigger.disabled = select.disabled;
+
+    if (select.id) {
+      const labelEl = document.querySelector(`label[for="${CSS.escape(select.id)}"]`);
+      if (labelEl) {
+        if (!labelEl.id) labelEl.id = `mcms-select-label-${selectUidSeq}`;
+        trigger.setAttribute("aria-labelledby", `${labelEl.id} ${listboxId}-val`);
+      }
+    }
+
+    const labelSpan = document.createElement("span");
+    labelSpan.id = `${listboxId}-val`;
+    labelSpan.className = "mcms-select-label";
+
+    const chevron = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    chevron.setAttribute("viewBox", "0 0 24 24");
+    chevron.setAttribute("fill", "none");
+    chevron.setAttribute("stroke", "currentColor");
+    chevron.setAttribute("stroke-width", "2.2");
+    chevron.setAttribute("stroke-linecap", "round");
+    chevron.setAttribute("stroke-linejoin", "round");
+    chevron.setAttribute("aria-hidden", "true");
+    chevron.classList.add("mcms-select-chevron");
+    const chevronPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    chevronPath.setAttribute("d", "m6 9 6 6 6-6");
+    chevron.appendChild(chevronPath);
+
+    trigger.append(labelSpan, chevron);
+    wrap.appendChild(trigger);
+
+    const panel = document.createElement("div");
+    panel.id = listboxId;
+    panel.className = "mcms-select-panel";
+    panel.setAttribute("role", "listbox");
+    panel.dir = getComputedStyle(select).direction || "rtl";
+    panel.hidden = true;
+    document.body.appendChild(panel);
+
+    let optionItems = [];
+    let activeIndex = -1;
+    let typeahead = "";
+    let typeaheadTimer = null;
+
+    function syncTrigger() {
+      const opt = select.selectedIndex >= 0 ? select.options[select.selectedIndex] : null;
+      const text = opt ? opt.textContent.trim() : "";
+      labelSpan.textContent = text || "انتخاب کنید...";
+      trigger.classList.toggle("is-placeholder", !opt || opt.value === "");
+      trigger.disabled = select.disabled;
+      if (select.value !== "") {
+        trigger.classList.remove("is-invalid");
+        trigger.removeAttribute("aria-invalid");
+      }
+    }
+
+    function buildCheckSvg() {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "2.5");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("aria-hidden", "true");
+      svg.classList.add("mcms-select-check");
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", "m20 6-11 11-5-5");
+      svg.appendChild(p);
+      return svg;
+    }
+
+    function setActive(index, scroll = true) {
+      optionItems.forEach((item, i) => {
+        item.btn.classList.toggle("is-active", i === index);
+      });
+      activeIndex = index;
+      const current = optionItems[index];
+      if (current) {
+        trigger.setAttribute("aria-activedescendant", current.btn.id);
+        if (scroll) current.btn.scrollIntoView({ block: "nearest" });
+      } else {
+        trigger.removeAttribute("aria-activedescendant");
+      }
+    }
+
+    function renderOptions() {
+      panel.textContent = "";
+      optionItems = [];
+      let optIdx = 0;
+
+      const appendOption = (opt, groupDisabled) => {
+        const idx = optIdx;
+        optIdx += 1;
+        const isDisabled = Boolean(opt.disabled || groupDisabled);
+        const isSelected = opt.index === select.selectedIndex;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = `${listboxId}-opt-${idx}`;
+        btn.className = "mcms-select-option";
+        btn.setAttribute("role", "option");
+        btn.setAttribute("aria-selected", String(isSelected));
+        btn.setAttribute("tabindex", "-1");
+        if (isSelected) btn.classList.add("is-selected");
+        if (isDisabled) {
+          btn.classList.add("is-disabled");
+          btn.setAttribute("aria-disabled", "true");
+        }
+
+        const txt = document.createElement("span");
+        txt.className = "mcms-select-option-text";
+        txt.textContent = opt.textContent.trim();
+        btn.append(txt, buildCheckSvg());
+
+        btn.addEventListener("mouseenter", () => {
+          if (!isDisabled) setActive(idx, false);
+        });
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (isDisabled) return;
+          selectOption(opt.index);
+        });
+
+        panel.appendChild(btn);
+        optionItems.push({ btn, optIndex: opt.index, disabled: isDisabled, text: opt.textContent.trim().toLowerCase() });
+      };
+
+      Array.from(select.children).forEach((child) => {
+        if (child.tagName === "OPTGROUP") {
+          const gl = document.createElement("div");
+          gl.className = "mcms-select-group-label";
+          gl.textContent = child.label || "";
+          panel.appendChild(gl);
+          Array.from(child.children).forEach((sub) => {
+            if (sub.tagName === "OPTION") appendOption(sub, child.disabled);
+          });
+        } else if (child.tagName === "OPTION") {
+          appendOption(child, false);
+        }
+      });
+
+      const selectedItemIdx = optionItems.findIndex((item) => item.optIndex === select.selectedIndex && !item.disabled);
+      const firstEnabledIdx = optionItems.findIndex((item) => !item.disabled);
+      setActive(selectedItemIdx >= 0 ? selectedItemIdx : firstEnabledIdx, true);
+    }
+
+    function positionPanel() {
+      if (panel.hidden) return;
+      const rect = trigger.getBoundingClientRect();
+      const margin = 8;
+      const gap = 6;
+      const maxAllowed = window.innerWidth - margin * 2;
+      const maxWidth = Math.min(Math.max(rect.width, 460), maxAllowed);
+      const minWidth = Math.min(Math.max(rect.width, 160), maxWidth);
+      panel.style.minWidth = `${Math.round(minWidth)}px`;
+      panel.style.maxWidth = `${Math.round(maxWidth)}px`;
+      panel.style.width = rect.width >= 320 ? `${Math.round(Math.min(rect.width, maxAllowed))}px` : "auto";
+      const renderedWidth = Math.min(panel.offsetWidth || minWidth, maxWidth);
+
+      const spaceBelow = window.innerHeight - rect.bottom - margin - gap;
+      const spaceAbove = rect.top - margin - gap;
+      const naturalH = Math.min(panel.scrollHeight || 240, 280);
+
+      let top;
+      let maxH;
+      if (spaceBelow >= Math.min(naturalH, 180) || spaceBelow >= spaceAbove) {
+        maxH = Math.max(100, Math.min(280, spaceBelow));
+        top = rect.bottom + gap;
+      } else {
+        maxH = Math.max(100, Math.min(280, spaceAbove));
+        const usedH = Math.min(naturalH, maxH);
+        top = Math.max(margin, rect.top - gap - usedH);
+      }
+
+      let left = rect.right - renderedWidth;
+      if (panel.dir === "ltr") left = rect.left;
+      if (left < margin) left = margin;
+      if (left + renderedWidth > window.innerWidth - margin) {
+        left = Math.max(margin, window.innerWidth - renderedWidth - margin);
+      }
+
+      panel.style.maxHeight = `${Math.round(maxH)}px`;
+      panel.style.left = `${Math.round(left)}px`;
+      panel.style.top = `${Math.round(top)}px`;
+    }
+
+    function closePanel(returnFocus = false) {
+      if (panel.hidden) return;
+      panel.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.removeAttribute("aria-activedescendant");
+      clearActiveOverlay(closePanel);
+      if (returnFocus) trigger.focus();
+    }
+
+    function openPanel() {
+      if (select.disabled) return;
+      registerActiveOverlay(closePanel);
+      renderOptions();
+      panel.hidden = false;
+      trigger.setAttribute("aria-expanded", "true");
+      positionPanel();
+      if (activeIndex >= 0 && optionItems[activeIndex]) {
+        optionItems[activeIndex].btn.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    function selectOption(nativeIndex) {
+      const changed = select.selectedIndex !== nativeIndex;
+      select.selectedIndex = nativeIndex;
+      syncTrigger();
+      closePanel(true);
+      if (changed) {
+        select.dispatchEvent(new Event("input", { bubbles: true }));
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+
+    function moveActive(step) {
+      if (!optionItems.length) return;
+      let idx = activeIndex;
+      for (let tries = 0; tries < optionItems.length; tries += 1) {
+        idx += step;
+        if (idx < 0) idx = optionItems.length - 1;
+        if (idx >= optionItems.length) idx = 0;
+        if (!optionItems[idx].disabled) {
+          setActive(idx, true);
+          return;
+        }
+      }
+    }
+
+    trigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (panel.hidden) openPanel();
+      else closePanel(false);
+    });
+
+    trigger.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!panel.hidden) {
+          e.preventDefault();
+          e.stopPropagation();
+          closePanel(true);
+        }
+        return;
+      }
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (panel.hidden) openPanel();
+        else moveActive(e.key === "ArrowDown" ? 1 : -1);
+        return;
+      }
+      if (e.key === "Home" && !panel.hidden) {
+        e.preventDefault();
+        const first = optionItems.findIndex((i) => !i.disabled);
+        if (first >= 0) setActive(first, true);
+        return;
+      }
+      if (e.key === "End" && !panel.hidden) {
+        e.preventDefault();
+        for (let i = optionItems.length - 1; i >= 0; i -= 1) {
+          if (!optionItems[i].disabled) {
+            setActive(i, true);
+            break;
+          }
+        }
+        return;
+      }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (panel.hidden) {
+          openPanel();
+        } else if (activeIndex >= 0 && optionItems[activeIndex] && !optionItems[activeIndex].disabled) {
+          selectOption(optionItems[activeIndex].optIndex);
+        }
+        return;
+      }
+      if (e.key === "Tab" && !panel.hidden) {
+        closePanel(false);
+        return;
+      }
+      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (panel.hidden) openPanel();
+        typeahead += e.key.toLowerCase();
+        clearTimeout(typeaheadTimer);
+        typeaheadTimer = setTimeout(() => {
+          typeahead = "";
+        }, 650);
+        const matchIdx = optionItems.findIndex((i) => !i.disabled && i.text.startsWith(typeahead));
+        if (matchIdx >= 0) setActive(matchIdx, true);
+      }
+    });
+
+    select.addEventListener("change", syncTrigger);
+    select.addEventListener("focus", () => {
+      if (!select.disabled) trigger.focus();
+    });
+    select.addEventListener("invalid", () => {
+      trigger.classList.add("is-invalid");
+      trigger.setAttribute("aria-invalid", "true");
+    });
+    select.form?.addEventListener("reset", () => {
+      setTimeout(syncTrigger, 0);
+    });
+
+    panel.addEventListener("click", (e) => e.stopPropagation());
+    document.addEventListener("click", (e) => {
+      if (!panel.hidden && !wrap.contains(e.target) && !panel.contains(e.target)) {
+        closePanel(false);
+      }
+    });
+    window.addEventListener("resize", positionPanel);
+    window.addEventListener(
+      "scroll",
+      (e) => {
+        if (!panel.hidden && !panel.contains(e.target)) positionPanel();
+      },
+      true
+    );
+
+    syncTrigger();
+  }
+
+  function enhanceAdminSelects(scope) {
+    const root = scope || document;
+    root
+      .querySelectorAll(".mcms-admin-form select:not([multiple]), select.mcms-select:not([multiple])")
+      .forEach(enhanceAdminSelect);
+  }
+
+  enhanceAdminSelects(document);
 
   function escapeHtml(str) {
     return String(str)
