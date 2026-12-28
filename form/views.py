@@ -14,6 +14,11 @@ from django.views.generic.base import ContextMixin
 
 from common.path import UploadPath
 from common.ratelimit import is_rate_limited
+from common.seo import (
+    build_canonical_url,
+    build_page_seo,
+    resolve_canonical_origin,
+)
 from common.views import BaseTemplateView
 from settings.mixins import SitePageSettingsMixin
 
@@ -120,7 +125,71 @@ class FormListView(SitePageSettingsMixin, BaseTemplateView, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["categories"] = FormCategory.active.only("id", "name", "slug").order_by("-sort_number", "-pk")
+        categories = list(FormCategory.active.only("id", "name", "slug").order_by("-sort_number", "-pk"))
+        context["categories"] = categories
+
+        site_settings = context["site_settings"]
+        page_settings = context["page_settings"]
+        origin = resolve_canonical_origin(self.request, site_settings)
+        page_obj = context.get("page_obj")
+        page_num = page_obj.number if page_obj is not None else 1
+        forms_list = list(context["items"])
+        context["items"] = forms_list
+
+        cat_pk = self.kwargs.get("pk")
+        if cat_pk is not None:
+            active_cat = next((c for c in categories if c.pk == cat_pk), None)
+            title = (
+                f"{active_cat.name} | {page_settings.get('list_seo_title', '')}".strip(" |")
+                if active_cat
+                else page_settings.get("list_seo_title", "")
+            )
+            robots_override = None if active_cat else "noindex, follow"
+            route_name = "form:list-by-category"
+            route_kwargs = {"pk": cat_pk}
+            page_type = "form_category"
+            about_name = active_cat.name if active_cat else ""
+        else:
+            active_cat = None
+            title = page_settings.get("list_seo_title") or page_settings.get("list_title", "")
+            robots_override = None
+            route_name = "form:list"
+            route_kwargs = None
+            page_type = "form_list"
+            about_name = ""
+
+        breadcrumbs = []
+        rich_items = []
+        if origin:
+            breadcrumbs.append((site_settings.get("brand_title") or site_settings.get("name"), build_canonical_url(origin, "settings:main")))
+            breadcrumbs.append((page_settings.get("list_title") or "فرم‌ها و ثبت‌نام‌ها", build_canonical_url(origin, "form:list")))
+            if active_cat:
+                breadcrumbs.append((active_cat.name, build_canonical_url(origin, "form:list-by-category", route_kwargs={"pk": active_cat.pk})))
+            for fm in forms_list:
+                rich_items.append(
+                    {
+                        "@type": "WebPage",
+                        "name": fm.name,
+                        "url": build_canonical_url(origin, "form:detail", route_kwargs={"pk": fm.pk}),
+                        "description": fm.short_description,
+                    }
+                )
+
+        context["seo"] = build_page_seo(
+            self.request,
+            page_type=page_type,
+            site_settings=site_settings,
+            social_media=context.get("social_media"),
+            title=title,
+            description=page_settings.get("list_seo_description") or site_settings.get("seo_description"),
+            route_name=route_name,
+            route_kwargs=route_kwargs,
+            page_number=page_num,
+            robots_override=robots_override,
+            breadcrumbs=breadcrumbs,
+            rich_items=rich_items,
+            about_name=about_name,
+        )
         return context
 
 
@@ -168,6 +237,29 @@ class FormDetailView(SitePageSettingsMixin, BaseTemplateView, ContextMixin, View
                     },
                 }
             ),
+        )
+        site_settings = context["site_settings"]
+        page_settings = context["page_settings"]
+        origin = resolve_canonical_origin(request, site_settings)
+        breadcrumbs = []
+        if origin:
+            breadcrumbs.append((site_settings.get("brand_title") or site_settings.get("name"), build_canonical_url(origin, "settings:main")))
+            breadcrumbs.append((page_settings.get("list_title") or "فرم‌ها و ثبت‌نام‌ها", build_canonical_url(origin, "form:list")))
+            if form_data.get("category_id") and form_data.get("category_name"):
+                breadcrumbs.append((form_data["category_name"], build_canonical_url(origin, "form:list-by-category", route_kwargs={"pk": form_data["category_id"]})))
+            breadcrumbs.append((form_data["name"], build_canonical_url(origin, "form:detail", route_kwargs={"pk": pk})))
+
+        context["seo"] = build_page_seo(
+            request,
+            page_type="form_detail",
+            site_settings=site_settings,
+            social_media=context.get("social_media"),
+            title=form_data.get("seo_title") or form_data["name"],
+            description=form_data.get("seo_description") or form_data.get("short_description", ""),
+            route_name="form:detail",
+            route_kwargs={"pk": pk},
+            breadcrumbs=breadcrumbs,
+            form_obj=form_data,
         )
         return render(
             request,

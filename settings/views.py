@@ -3,12 +3,20 @@ import re
 
 from django.db.models import Q
 from django.http import HttpResponse
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.cache import patch_vary_headers
 from django.utils.html import strip_tags
 from django.views.generic import TemplateView
 
-from common.jalali import format_jalali_date, parse_and_format_start_date
+from common.jalali import format_jalali_date, parse_and_format_start_date, to_gregorian_iso
+from common.seo import (
+    build_absolute_url,
+    build_canonical_url,
+    build_page_seo,
+    parse_event_start_date_iso,
+    resolve_canonical_origin,
+)
 from common.views import BaseTemplateView
 from department.models import Department
 from event.models import Event
@@ -18,6 +26,7 @@ from post.models import Post
 
 from .cache import HOME_PAGE_CACHE_TIMEOUT, KEY_HOME_PAGE_HTML, get_cached, set_cached
 from .mixins import SitePageSettingsMixin
+from .services import get_header_settings
 
 _ACCEPT_GZIP_RE = re.compile(r"\bgzip\b(?!\s*;\s*q=0(?:\.0+)?\b)", re.IGNORECASE)
 _home_gzip_cache: tuple[str, bytes] | None = None
@@ -68,7 +77,9 @@ class MainView(SitePageSettingsMixin, BaseTemplateView, TemplateView):
         if self._should_use_page_cache(request):
             cached_html = get_cached(KEY_HOME_PAGE_HTML)
             if cached_html is not None:
-                return self._build_cached_response(request, cached_html)
+                origin = resolve_canonical_origin(request, get_header_settings()["site"])
+                if (not origin or f'href="{origin}/"' in cached_html) and 'application/ld+json' in cached_html:
+                    return self._build_cached_response(request, cached_html)
 
         response = super().get(request, *args, **kwargs)
         if self._should_use_page_cache(request) and response.status_code == 200:
@@ -103,6 +114,7 @@ class MainView(SitePageSettingsMixin, BaseTemplateView, TemplateView):
                 "logo_alt",
                 "image",
                 "image_alt",
+                "schema_type",
                 "category_id",
                 "category__id",
                 "category__name",
@@ -295,5 +307,68 @@ class MainView(SitePageSettingsMixin, BaseTemplateView, TemplateView):
                 "stats_posts_count": len(post_items),
                 "stats_events_count": len(home_events),
             }
+        )
+
+        site_settings = context["site_settings"]
+        page_settings = context["page_settings"]
+        origin = resolve_canonical_origin(request := self.request, site_settings)
+        home_sections = {}
+        if origin:
+            home_sections = {
+                "posts": [
+                    {
+                        "@type": p.schema_type if getattr(p, "schema_type", "") in {"Article", "BlogPosting", "NewsArticle"} else "BlogPosting",
+                        "headline": p.name,
+                        "name": p.name,
+                        "url": build_canonical_url(origin, "post:detail", route_kwargs={"slug": p.slug}),
+                        "description": p.short_description,
+                        "datePublished": to_gregorian_iso(p.published_at) if p.published_at else "",
+                        "image": build_absolute_url(origin, p.image.url if p.image else (p.logo.url if p.logo else "")),
+                        "articleSection": p.category.name if p.category_id else "",
+                    }
+                    for p in home_posts
+                ],
+                "departments": [
+                    {
+                        "@type": "Organization",
+                        "name": d["name"],
+                        "url": build_canonical_url(origin, "department:detail", route_kwargs={"pk": d["pk"]}),
+                        "description": d["short_description"],
+                        "logo": build_absolute_url(origin, d["logo_url"]),
+                    }
+                    for d in home_departments
+                ],
+                "events": [
+                    {
+                        "@type": "Event",
+                        "name": ev.name,
+                        "url": build_canonical_url(origin, "event:detail", route_kwargs={"pk": ev.pk}),
+                        "description": ev.short_description,
+                        "startDate": parse_event_start_date_iso(ev.start_date),
+                        "location": {"@type": "Place", "name": ev.location} if ev.location else "",
+                    }
+                    for ev in events_qs
+                ],
+                "forms": [
+                    {
+                        "@type": "WebPage",
+                        "name": fm["name"],
+                        "url": build_canonical_url(origin, "form:detail", route_kwargs={"pk": fm["pk"]}),
+                        "description": fm["short_description"],
+                    }
+                    for fm in home_forms
+                ],
+            }
+
+        context["seo"] = build_page_seo(
+            request,
+            page_type="home",
+            site_settings=site_settings,
+            social_media=context.get("social_media"),
+            title=page_settings.get("seo_title") or site_settings.get("seo_title") or site_settings.get("name"),
+            description=page_settings.get("seo_description") or site_settings.get("seo_description") or site_settings.get("short_description"),
+            image_url=page_settings.get("hero_banner_image_url") or site_settings.get("logo_url"),
+            route_name="settings:main",
+            home_sections=home_sections,
         )
         return context

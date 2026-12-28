@@ -4,13 +4,19 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="description"
-          content="{% block meta_description %}{{ site_settings.seo_description|default:site_settings.short_description }}{% endblock %}">
-    <meta property="og:title" content="{% block og_title %}{{ site_settings.seo_title|default:site_settings.name }}{% endblock %}">
-    <meta property="og:description"
-          content="{% block og_description %}{{ site_settings.seo_description|default:site_settings.short_description }}{% endblock %}">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
+    {% block seo_head %}
+    {% if seo %}
+        {% include "partials/_seo_head.html" %}
+    {% else %}
+        <meta name="description"
+              content="{% block meta_description %}{{ site_settings.seo_description|default:site_settings.short_description }}{% endblock %}">
+        <meta property="og:title" content="{% block og_title %}{{ site_settings.seo_title|default:site_settings.name }}{% endblock %}">
+        <meta property="og:description"
+              content="{% block og_description %}{{ site_settings.seo_description|default:site_settings.short_description }}{% endblock %}">
+        <meta property="og:type" content="website">
+        <meta name="twitter:card" content="summary_large_image">
+    {% endif %}
+    {% endblock %}
     <meta name="color-scheme" content="dark">
     <meta name="theme-color" content="#070911">
     <title>{% block title %}{{ site_settings.seo_title|default:site_settings.name }}{% endblock %}</title>

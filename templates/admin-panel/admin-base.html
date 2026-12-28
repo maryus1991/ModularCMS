@@ -2,6 +2,7 @@
 {% load static %}
 
 {% block title %}{% block admin_title %}{{ panel_page_title|default:"پیشخوان مدیریت" }}{% endblock %} | {{ site_settings.brand_title|default:site_settings.name }}{% endblock %}
+{% block seo_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 {% block data_page %}{% block admin_data_page %}admin-panel{% endblock %}{% endblock %}
 {% block data_section %}admin{% endblock %}
 {% block main_class %}relative z-10 min-h-screen{% endblock %}

@@ -1,6 +1,7 @@
 {% extends "Base/base.html" %}
 {% load static %}
 {% block title %}ورود به پنل مدیریت | {{ site_settings.name }}{% endblock %}
+{% block seo_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 {% block data_page %}admin-login{% endblock %}
 {% block data_section %}admin{% endblock %}
 {% block main_class %}relative z-10 pb-20 lg:pb-0 pt-14 lg:pt-[70px]{% endblock %}

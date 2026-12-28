@@ -310,6 +310,47 @@ def _resolve_same_as(site_settings: dict, social_media: dict | None) -> list[str
     return result
 
 
+def _build_image_object(
+    origin: str | None,
+    raw_url: str | None,
+    *,
+    caption: str = "",
+    node_id: str = "",
+) -> dict | None:
+    """Build a Schema.org ImageObject dict from a safe URL without extra queries."""
+    abs_url = build_absolute_url(origin, raw_url)
+    if not abs_url:
+        return None
+    return _compact_dict(
+        {
+            "@type": "ImageObject",
+            "@id": node_id,
+            "url": abs_url,
+            "contentUrl": abs_url,
+            "caption": _clean_text(caption),
+        }
+    )
+
+
+def _split_keywords(*sources: str | None) -> list[str]:
+    """Split comma/Persian-comma separated keyword/tag strings into unique clean tokens."""
+    items: list[str] = []
+    seen: set[str] = set()
+    for raw in sources:
+        if not raw:
+            continue
+        for part in re.split(r"[,،]+", str(raw)):
+            token = _clean_text(part)
+            if not token:
+                continue
+            key = token.lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            items.append(token)
+    return items
+
+
 def _build_organization_node(
     origin: str | None,
     site_settings: dict,
@@ -318,6 +359,8 @@ def _build_organization_node(
     minimal: bool = False,
 ) -> dict:
     org_name = _clean_text(site_settings.get("organization_name") or site_settings.get("name"))
+    brand_title = _clean_text(site_settings.get("brand_title"))
+    alternate_name = brand_title if brand_title and brand_title != org_name else ""
     org_url_raw = (site_settings.get("organization_url") or "").strip()
     if org_url_raw and is_safe_url(org_url_raw, allow_relative=False, allow_mailto_tel=False):
         parsed = urlsplit(org_url_raw)
@@ -330,17 +373,21 @@ def _build_organization_node(
     else:
         org_url = f"{origin}/" if origin else ""
 
-    logo_abs = build_absolute_url(
+    logo_obj = _build_image_object(
         origin,
         site_settings.get("organization_logo_url") or site_settings.get("logo_url"),
+        caption=site_settings.get("logo_alt") or org_name,
+        node_id=f"{origin}/#logo" if origin else "",
     )
 
     node: dict = {
         "@type": "Organization",
         "@id": f"{origin}/#organization" if origin else "",
         "name": org_name,
+        "alternateName": alternate_name,
         "url": org_url,
-        "logo": logo_abs,
+        "logo": logo_obj,
+        "image": {"@id": logo_obj["@id"]} if logo_obj and logo_obj.get("@id") else "",
     }
     if not minimal:
         org_desc = _clean_text(
@@ -369,12 +416,15 @@ def _build_organization_node(
 
 
 def _build_website_node(origin: str | None, site_settings: dict, lang: str) -> dict:
+    name = _clean_text(site_settings.get("name"))
+    brand_title = _clean_text(site_settings.get("brand_title"))
     return _compact_dict(
         {
             "@type": "WebSite",
             "@id": f"{origin}/#website" if origin else "",
             "url": f"{origin}/" if origin else "",
-            "name": _clean_text(site_settings.get("name")),
+            "name": name,
+            "alternateName": brand_title if brand_title and brand_title != name else "",
             "description": _clean_text(
                 site_settings.get("seo_description") or site_settings.get("short_description")
             ),
@@ -412,6 +462,65 @@ def _build_breadcrumb_node(page_url: str, breadcrumbs: list[tuple[str, str]]) ->
     )
 
 
+def _build_item_list_node(
+    *,
+    node_id: str = "",
+    name: str = "",
+    list_items: list[tuple[str, str]] | None = None,
+    rich_items: list[dict] | None = None,
+) -> dict | None:
+    elements = []
+    if rich_items:
+        for raw_item in rich_items:
+            if not isinstance(raw_item, dict):
+                continue
+            item_url = (raw_item.get("url") or "").strip()
+            item_name = _clean_text(raw_item.get("name") or raw_item.get("headline"))
+            if not item_url or not item_name:
+                continue
+            entry: dict = {
+                "@type": "ListItem",
+                "position": len(elements) + 1,
+                "name": item_name,
+                "url": item_url,
+            }
+            item_type = (raw_item.get("@type") or "").strip()
+            if item_type:
+                entry["item"] = _compact_dict(
+                    {
+                        **raw_item,
+                        "name": item_name,
+                        "url": item_url,
+                    }
+                )
+            elements.append(entry)
+    elif list_items:
+        for raw_name, raw_url in list_items:
+            item_name = _clean_text(raw_name)
+            item_url = (raw_url or "").strip()
+            if not item_name or not item_url:
+                continue
+            elements.append(
+                {
+                    "@type": "ListItem",
+                    "position": len(elements) + 1,
+                    "name": item_name,
+                    "url": item_url,
+                }
+            )
+    if not elements:
+        return None
+    return _compact_dict(
+        {
+            "@type": "ItemList",
+            "@id": node_id,
+            "name": _clean_text(name),
+            "numberOfItems": len(elements),
+            "itemListElement": elements,
+        }
+    )
+
+
 def _build_collection_graph(
     *,
     origin: str | None,
@@ -421,24 +530,24 @@ def _build_collection_graph(
     page_url: str,
     title: str,
     description: str,
+    abs_image: str,
     list_items: list[tuple[str, str]],
+    rich_items: list[dict],
     breadcrumbs: list[tuple[str, str]],
+    about_name: str = "",
 ) -> dict:
-    org_node = _build_organization_node(origin, site_settings, social_media, minimal=True)
-    item_list_elements = []
-    for raw_name, raw_url in list_items:
-        name = _clean_text(raw_name)
-        url = (raw_url or "").strip()
-        if not name or not url:
-            continue
-        item_list_elements.append(
-            {
-                "@type": "ListItem",
-                "position": len(item_list_elements) + 1,
-                "name": name,
-                "url": url,
-            }
-        )
+    org_node = _build_organization_node(origin, site_settings, social_media, minimal=False)
+    website_node = _build_website_node(origin, site_settings, lang)
+    item_list_node = _build_item_list_node(
+        node_id=f"{page_url}#itemlist" if page_url else "",
+        name=title,
+        list_items=list_items,
+        rich_items=rich_items,
+    ) or {
+        "@type": "ItemList",
+        "numberOfItems": 0,
+        "itemListElement": [],
+    }
 
     collection_node = _compact_dict(
         {
@@ -449,16 +558,19 @@ def _build_collection_graph(
             "description": _clean_text(description),
             "inLanguage": lang,
             "isPartOf": {"@id": f"{origin}/#website"} if origin else "",
+            "publisher": {"@id": f"{origin}/#organization"} if origin else "",
+            "about": (
+                {"@type": "Thing", "name": _clean_text(about_name)}
+                if about_name
+                else ({"@id": f"{origin}/#organization"} if origin else "")
+            ),
+            "primaryImageOfPage": _build_image_object(origin, abs_image, caption=title),
             "breadcrumb": {"@id": f"{page_url}#breadcrumb"} if page_url and len(breadcrumbs) >= 2 else "",
-            "mainEntity": {
-                "@type": "ItemList",
-                "numberOfItems": len(item_list_elements),
-                "itemListElement": item_list_elements,
-            },
+            "mainEntity": item_list_node,
         }
     )
 
-    graph = [org_node, collection_node]
+    graph = [org_node, website_node, collection_node]
     if bc := _build_breadcrumb_node(page_url, breadcrumbs):
         graph.append(bc)
     return {"@context": "https://schema.org", "@graph": graph}
@@ -494,9 +606,15 @@ def build_page_seo(
     robots_override: str | None = None,
     breadcrumbs: list[tuple[str, str]] | None = None,
     list_items: list[tuple[str, str]] | None = None,
+    rich_items: list[dict] | None = None,
+    about_name: str = "",
+    home_sections: dict | None = None,
     post=None,
     department=None,
+    department_extra: dict | None = None,
     event=None,
+    event_extra: dict | None = None,
+    form_obj: dict | None = None,
 ) -> dict:
     """Build complete SEO, canonical, robots, OG, Twitter, and JSON-LD context for a view."""
     if page_type in {"login", "admin"}:
@@ -590,9 +708,15 @@ def build_page_seo(
             abs_image=abs_image,
             breadcrumbs=breadcrumbs or [],
             list_items=list_items or [],
+            rich_items=rich_items or [],
+            about_name=about_name,
+            home_sections=home_sections or {},
             post=post,
             department=department,
+            department_extra=department_extra or {},
             event=event,
+            event_extra=event_extra or {},
+            form_obj=form_obj,
         )
         if payload:
             json_ld_script = serialize_json_ld(payload)
@@ -623,13 +747,38 @@ def _build_structured_data(
     abs_image: str,
     breadcrumbs: list[tuple[str, str]],
     list_items: list[tuple[str, str]],
+    rich_items: list[dict],
+    about_name: str,
+    home_sections: dict,
     post=None,
     department=None,
+    department_extra: dict | None = None,
     event=None,
+    event_extra: dict | None = None,
+    form_obj: dict | None = None,
 ) -> dict | None:
     if page_type == "home":
         org_node = _build_organization_node(origin, site_settings, social_media, minimal=False)
         website_node = _build_website_node(origin, site_settings, lang)
+        has_part: list[dict] = []
+        extra_nodes: list[dict] = []
+        section_specs = (
+            ("posts", "latest-posts", "آخرین اخبار و مقالات"),
+            ("departments", "departments", "معاونت‌ها"),
+            ("events", "events", "رویدادها"),
+            ("forms", "forms", "فرم‌های فعال"),
+        )
+        for key, anchor, sec_name in section_specs:
+            sec_items = home_sections.get(key) or []
+            item_list = _build_item_list_node(
+                node_id=f"{origin}/#{anchor}",
+                name=sec_name,
+                rich_items=sec_items,
+            )
+            if item_list:
+                extra_nodes.append(item_list)
+                has_part.append({"@id": item_list["@id"]})
+
         webpage_node = _compact_dict(
             {
                 "@type": "WebPage",
@@ -640,39 +789,120 @@ def _build_structured_data(
                 "inLanguage": lang,
                 "isPartOf": {"@id": f"{origin}/#website"},
                 "about": {"@id": f"{origin}/#organization"},
+                "primaryImageOfPage": _build_image_object(origin, abs_image, caption=title),
+                "hasPart": has_part,
             }
         )
-        return {"@context": "https://schema.org", "@graph": [org_node, website_node, webpage_node]}
+        return {"@context": "https://schema.org", "@graph": [org_node, website_node, webpage_node, *extra_nodes]}
 
     if page_type == "post_detail" and post is not None:
         schema_type = post.schema_type if post.schema_type in VALID_POST_SCHEMA_TYPES else "BlogPosting"
-        org_node = _build_organization_node(origin, site_settings, social_media, minimal=True)
+        org_node = _build_organization_node(origin, site_settings, social_media, minimal=False)
+        website_node = _build_website_node(origin, site_settings, lang)
+        body_text = _clean_text(post.description, max_len=5000)
+        word_count = len(_clean_text(post.description).split()) if post.description else 0
+        image_caption = post.image_alt or post.logo_alt or post.name
+        image_obj = _build_image_object(origin, abs_image, caption=image_caption)
+        thumb_url = build_absolute_url(
+            origin,
+            post.logo.url if getattr(post, "logo", None) and post.logo.name else "",
+        )
+        keywords = _split_keywords(post.focus_keyword, post.tag)
+        about_org = None
+        if post.department_id and getattr(post, "department", None):
+            dept_url = build_canonical_url(
+                origin, "department:detail", route_kwargs={"pk": post.department_id}
+            )
+            about_org = _compact_dict(
+                {
+                    "@type": "Organization",
+                    "name": _clean_text(post.department.name),
+                    "url": dept_url,
+                }
+            )
+        file_media = None
+        if getattr(post, "file", None) and post.file.name:
+            try:
+                file_abs = build_absolute_url(origin, post.file.url)
+            except ValueError:
+                file_abs = ""
+            if file_abs:
+                file_media = _compact_dict(
+                    {
+                        "@type": "MediaObject",
+                        "contentUrl": file_abs,
+                        "name": _clean_text(post.file.name.split("/")[-1]),
+                    }
+                )
+        citation_url = (
+            post.link.strip()
+            if getattr(post, "link", None) and is_safe_url(post.link.strip(), allow_relative=False, allow_mailto_tel=False)
+            else ""
+        )
+
+        headline = _clean_text(post.seo_title or post.name)
+        post_name = _clean_text(post.name)
+        date_pub = to_gregorian_iso(post.published_at) if post.published_at else ""
+        date_mod = to_gregorian_iso(post.updated_at) if post.updated_at else ""
+        article_id = f"{page_url}#article" if page_url else ""
+        webpage_id = f"{page_url}#webpage" if page_url else ""
+
         article_node = _compact_dict(
             {
                 "@type": schema_type,
-                "@id": f"{page_url}#article" if page_url else "",
-                "headline": _clean_text(post.seo_title or post.name),
+                "@id": article_id,
+                "headline": headline,
+                "name": post_name,
+                "alternativeHeadline": post_name if headline and headline != post_name else "",
                 "description": _clean_text(post.seo_description or post.short_description),
-                "image": [abs_image] if abs_image else [],
-                "datePublished": to_gregorian_iso(post.published_at) if post.published_at else "",
-                "dateModified": to_gregorian_iso(post.updated_at) if post.updated_at else "",
+                "articleBody": body_text,
+                "wordCount": word_count if word_count > 0 else None,
+                "timeRequired": f"PT{post.reading_time}M" if getattr(post, "reading_time", 0) else "",
+                "keywords": keywords,
+                "image": [image_obj] if image_obj else [],
+                "thumbnailUrl": thumb_url,
+                "datePublished": date_pub,
+                "dateModified": date_mod,
                 "publisher": {"@id": f"{origin}/#organization"},
-                "mainEntityOfPage": {"@type": "WebPage", "@id": page_url} if page_url else "",
+                "isPartOf": {"@id": f"{origin}/#website"},
+                "mainEntityOfPage": {"@id": webpage_id} if webpage_id else "",
                 "articleSection": _clean_text(post.category.name) if post.category_id else "",
+                "about": about_org,
+                "associatedMedia": file_media,
+                "citation": citation_url,
                 "inLanguage": lang,
                 "url": page_url,
             }
         )
-        graph = [org_node, article_node]
+        webpage_node = _compact_dict(
+            {
+                "@type": "WebPage",
+                "@id": webpage_id,
+                "url": page_url,
+                "name": title,
+                "description": description,
+                "inLanguage": lang,
+                "isPartOf": {"@id": f"{origin}/#website"},
+                "mainEntity": {"@id": article_id} if article_id else "",
+                "primaryImageOfPage": image_obj,
+                "datePublished": date_pub,
+                "dateModified": date_mod,
+                "breadcrumb": {"@id": f"{page_url}#breadcrumb"} if page_url and len(breadcrumbs) >= 2 else "",
+            }
+        )
+        graph = [org_node, website_node, webpage_node, article_node]
         if bc := _build_breadcrumb_node(page_url, breadcrumbs):
             graph.append(bc)
         return {"@context": "https://schema.org", "@graph": graph}
 
     if page_type == "department_detail" and department is not None:
-        org_node = _build_organization_node(origin, site_settings, social_media, minimal=True)
-        dept_logo = build_absolute_url(
+        org_node = _build_organization_node(origin, site_settings, social_media, minimal=False)
+        website_node = _build_website_node(origin, site_settings, lang)
+        extra = department_extra or {}
+        dept_logo = _build_image_object(
             origin,
             department.logo.url if getattr(department, "logo", None) and department.logo.name else "",
+            caption=department.name,
         )
         if department.parent_id and getattr(department, "parent", None):
             parent_url = build_canonical_url(
@@ -688,18 +918,61 @@ def _build_structured_data(
         else:
             parent_org = {"@id": f"{origin}/#organization"}
 
+        sub_orgs: list[dict] = []
+        for child in extra.get("children") or []:
+            child_url = build_canonical_url(origin, "department:detail", route_kwargs={"pk": child.pk})
+            sub_orgs.append(
+                _compact_dict({"@type": "Organization", "name": _clean_text(child.name), "url": child_url})
+            )
+        for wg in extra.get("working_groups") or []:
+            sub_orgs.append(
+                _compact_dict(
+                    {
+                        "@type": "Organization",
+                        "name": _clean_text(wg.name),
+                        "description": _clean_text(wg.short_description),
+                    }
+                )
+            )
+        knows_about = [
+            _clean_text(obj.title)
+            for obj in (extra.get("objectives") or [])
+            if _clean_text(obj.title)
+        ]
+
         dept_id = f"{page_url}#organization" if page_url else ""
         dept_node = _compact_dict(
             {
                 "@type": "Organization",
                 "@id": dept_id,
                 "name": _clean_text(department.name),
-                "description": _clean_text(department.short_description),
+                "description": _clean_text(
+                    department.short_description or department.description, max_len=500
+                ),
                 "url": page_url,
                 "logo": dept_logo,
                 "parentOrganization": parent_org,
+                "subOrganization": sub_orgs,
+                "knowsAbout": knows_about,
             }
         )
+        has_part: list[dict] = []
+        extra_nodes: list[dict] = []
+        if ev_list := _build_item_list_node(
+            node_id=f"{page_url}#events" if page_url else "",
+            name=f"رویدادهای {department.name}",
+            rich_items=extra.get("events_items"),
+        ):
+            extra_nodes.append(ev_list)
+            has_part.append({"@id": ev_list["@id"]})
+        if post_list := _build_item_list_node(
+            node_id=f"{page_url}#posts" if page_url else "",
+            name=f"مطالب و اخبار {department.name}",
+            rich_items=extra.get("posts_items"),
+        ):
+            extra_nodes.append(post_list)
+            has_part.append({"@id": post_list["@id"]})
+
         webpage_node = _compact_dict(
             {
                 "@type": "WebPage",
@@ -710,20 +983,32 @@ def _build_structured_data(
                 "inLanguage": lang,
                 "isPartOf": {"@id": f"{origin}/#website"},
                 "mainEntity": {"@id": dept_id} if dept_id else "",
+                "primaryImageOfPage": dept_logo,
+                "hasPart": has_part,
                 "breadcrumb": {"@id": f"{page_url}#breadcrumb"} if page_url and len(breadcrumbs) >= 2 else "",
             }
         )
-        graph = [org_node, dept_node, webpage_node]
+        graph = [org_node, website_node, dept_node, webpage_node, *extra_nodes]
         if bc := _build_breadcrumb_node(page_url, breadcrumbs):
             graph.append(bc)
         return {"@context": "https://schema.org", "@graph": graph}
 
     if page_type == "event_detail" and event is not None:
-        org_node = _build_organization_node(origin, site_settings, social_media, minimal=True)
+        org_node = _build_organization_node(origin, site_settings, social_media, minimal=False)
+        website_node = _build_website_node(origin, site_settings, lang)
+        extra = event_extra or {}
+        event_images: list[str] = []
         event_logo = build_absolute_url(
             origin,
             event.logo.url if getattr(event, "logo", None) and event.logo.name else "",
         )
+        if event_logo:
+            event_images.append(event_logo)
+        for g_url in extra.get("gallery_urls") or []:
+            abs_g = build_absolute_url(origin, g_url)
+            if abs_g and abs_g not in event_images:
+                event_images.append(abs_g)
+
         location_name = _clean_text(event.location)
         presenter_name = _clean_text(event.presenter)
         if presenter_name:
@@ -742,26 +1027,51 @@ def _build_structured_data(
         else:
             organizer = {"@id": f"{origin}/#organization"}
 
+        potential_actions = [
+            {
+                "@type": "RegisterAction",
+                "name": _clean_text(f_item["name"]),
+                "target": f_item["url"],
+            }
+            for f_item in (extra.get("form_links") or [])
+            if f_item.get("name") and f_item.get("url")
+        ]
+        comments_nodes = [
+            _compact_dict(
+                {
+                    "@type": "Comment",
+                    "name": _clean_text(cm.name),
+                    "text": _clean_text(cm.text),
+                    "author": _compact_dict(
+                        {
+                            "@type": "Person",
+                            "name": _clean_text(cm.person),
+                            "jobTitle": _clean_text(cm.person_title),
+                        }
+                    ),
+                }
+            )
+            for cm in (extra.get("comments") or [])
+            if _clean_text(cm.text) or _clean_text(cm.name)
+        ]
+
+        event_id = f"{page_url}#event" if page_url else ""
         event_node = _compact_dict(
             {
                 "@type": "Event",
-                "@id": f"{page_url}#event" if page_url else "",
+                "@id": event_id,
                 "name": _clean_text(event.name),
-                "description": _clean_text(event.short_description or event.description, max_len=320),
-                "image": [event_logo] if event_logo else [],
+                "description": _clean_text(event.short_description or event.description, max_len=500),
+                "image": event_images,
                 "location": {"@type": "Place", "name": location_name} if location_name else "",
                 "organizer": organizer,
                 "startDate": parse_event_start_date_iso(event.start_date),
+                "inLanguage": lang,
                 "url": page_url,
+                "potentialAction": potential_actions,
+                "comment": comments_nodes,
             }
         )
-        graph = [org_node, event_node]
-        if bc := _build_breadcrumb_node(page_url, breadcrumbs):
-            graph.append(bc)
-        return {"@context": "https://schema.org", "@graph": graph}
-
-    if page_type == "form_detail":
-        org_node = _build_organization_node(origin, site_settings, social_media, minimal=True)
         webpage_node = _compact_dict(
             {
                 "@type": "WebPage",
@@ -771,10 +1081,54 @@ def _build_structured_data(
                 "description": description,
                 "inLanguage": lang,
                 "isPartOf": {"@id": f"{origin}/#website"},
+                "mainEntity": {"@id": event_id} if event_id else "",
+                "primaryImageOfPage": _build_image_object(origin, event_logo, caption=event.name),
                 "breadcrumb": {"@id": f"{page_url}#breadcrumb"} if page_url and len(breadcrumbs) >= 2 else "",
             }
         )
-        graph = [org_node, webpage_node]
+        graph = [org_node, website_node, event_node, webpage_node]
+        if bc := _build_breadcrumb_node(page_url, breadcrumbs):
+            graph.append(bc)
+        return {"@context": "https://schema.org", "@graph": graph}
+
+    if page_type == "form_detail":
+        org_node = _build_organization_node(origin, site_settings, social_media, minimal=False)
+        website_node = _build_website_node(origin, site_settings, lang)
+        about_node = None
+        if isinstance(form_obj, dict):
+            if form_obj.get("event_id") and form_obj.get("event_name"):
+                ev_url = build_canonical_url(
+                    origin, "event:detail", route_kwargs={"pk": form_obj["event_id"]}
+                )
+                about_node = _compact_dict(
+                    {"@type": "Event", "name": _clean_text(form_obj["event_name"]), "url": ev_url}
+                )
+            elif form_obj.get("department_id") and form_obj.get("department_name"):
+                dept_url = build_canonical_url(
+                    origin, "department:detail", route_kwargs={"pk": form_obj["department_id"]}
+                )
+                about_node = _compact_dict(
+                    {
+                        "@type": "Organization",
+                        "name": _clean_text(form_obj["department_name"]),
+                        "url": dept_url,
+                    }
+                )
+        webpage_node = _compact_dict(
+            {
+                "@type": "WebPage",
+                "@id": f"{page_url}#webpage" if page_url else "",
+                "url": page_url,
+                "name": title,
+                "description": description,
+                "inLanguage": lang,
+                "isPartOf": {"@id": f"{origin}/#website"},
+                "publisher": {"@id": f"{origin}/#organization"},
+                "about": about_node,
+                "breadcrumb": {"@id": f"{page_url}#breadcrumb"} if page_url and len(breadcrumbs) >= 2 else "",
+            }
+        )
+        graph = [org_node, website_node, webpage_node]
         if bc := _build_breadcrumb_node(page_url, breadcrumbs):
             graph.append(bc)
         return {"@context": "https://schema.org", "@graph": graph}
@@ -795,8 +1149,11 @@ def _build_structured_data(
             page_url=page_url,
             title=title,
             description=description,
+            abs_image=abs_image,
             list_items=list_items,
+            rich_items=rich_items,
             breadcrumbs=breadcrumbs,
+            about_name=about_name,
         )
 
     return None
