@@ -1,0 +1,431 @@
+/* ==========================================================================
+   ModularCMS Form Answers Export & Print Styles
+   Scoped strictly to form-answers dashboard export controls and print output.
+   ========================================================================== */
+
+.mcms-export-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mcms-export-bar--standalone {
+  margin-bottom: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.mcms-export-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.mcms-export-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* Scope Toggle (Current Page vs All Filtered Pages) */
+.mcms-export-scope {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+  padding: 0.2rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(7, 9, 17, 0.55);
+}
+
+.mcms-export-scope-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.62rem;
+  border-radius: 0.48rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.mcms-export-scope-btn:hover {
+  color: #f8fafc;
+}
+
+.mcms-export-scope-btn.is-active {
+  background: rgba(124, 130, 248, 0.24);
+  border-color: rgba(124, 130, 248, 0.48);
+  color: #ffffff;
+}
+
+.mcms-export-scope-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Export Action Buttons */
+.mcms-export-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.78rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f1f5f9;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+}
+
+.mcms-export-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.mcms-export-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.mcms-export-btn--csv {
+  border-color: rgba(52, 211, 153, 0.38);
+  background: rgba(35, 101, 53, 0.28);
+  color: #a7f3d0;
+}
+
+.mcms-export-btn--csv:hover:not(:disabled) {
+  background: rgba(35, 101, 53, 0.48);
+  border-color: rgba(52, 211, 153, 0.6);
+  color: #ffffff;
+}
+
+.mcms-export-btn--pdf {
+  border-color: rgba(248, 113, 113, 0.4);
+  background: rgba(225, 33, 28, 0.2);
+  color: #fecaca;
+}
+
+.mcms-export-btn--pdf:hover:not(:disabled) {
+  background: rgba(225, 33, 28, 0.38);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #ffffff;
+}
+
+.mcms-export-btn--print {
+  border-color: rgba(124, 130, 248, 0.36);
+  background: rgba(59, 59, 133, 0.28);
+  color: #c7d2fe;
+}
+
+.mcms-export-btn--print:hover:not(:disabled) {
+  background: rgba(59, 59, 133, 0.48);
+  border-color: rgba(124, 130, 248, 0.6);
+  color: #ffffff;
+}
+
+.mcms-export-btn svg {
+  width: 0.92rem;
+  height: 0.92rem;
+  flex-shrink: 0;
+}
+
+/* Status / Progress Banner */
+.mcms-export-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.6rem 0.85rem;
+  margin-bottom: 0.9rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(124, 130, 248, 0.35);
+  background: rgba(59, 59, 133, 0.18);
+  color: #e0e7ff;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.mcms-export-status[hidden] {
+  display: none !important;
+}
+
+.mcms-export-status.is-success {
+  border-color: rgba(52, 211, 153, 0.38);
+  background: rgba(35, 101, 53, 0.22);
+  color: #a7f3d0;
+}
+
+.mcms-export-status.is-error {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: rgba(225, 33, 28, 0.2);
+  color: #fecaca;
+}
+
+.mcms-export-status-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.mcms-export-progress {
+  width: 9rem;
+  height: 0.35rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.mcms-export-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 9999px;
+  background: linear-gradient(270deg, #7c82f8, #34d399);
+  transition: width 180ms ease;
+}
+
+.mcms-export-cancel {
+  padding: 0.22rem 0.6rem;
+  border-radius: 0.45rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mcms-export-cancel:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.mcms-export-progress[hidden],
+.mcms-export-cancel[hidden] {
+  display: none !important;
+}
+
+/* Off-screen PDF Render Sandbox (pure hex colors, no Tailwind oklch) */
+.mcms-pdf-stage {
+  position: fixed;
+  left: -20000px;
+  top: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  direction: rtl;
+  letter-spacing: 0;
+}
+
+/* Print Stage: hidden on screen, replaces dark chrome when printing */
+#mcms-print-stage {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  @page mcms-portrait {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body.mcms-export-print-portrait #mcms-print-stage {
+    page: mcms-portrait;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    direction: rtl !important;
+    font-family: "Vazirmatn", Tahoma, sans-serif !important;
+  }
+
+  body.mcms-export-printing > *:not(#mcms-print-stage) {
+    display: none !important;
+  }
+
+  body.mcms-export-printing #mcms-print-stage {
+    display: block !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-family: "Vazirmatn", Tahoma, sans-serif !important;
+    font-size: 10pt !important;
+    direction: rtl !important;
+  }
+
+  /* Fallback if user presses Ctrl+P directly without clicking Print button */
+  body:not(.mcms-export-printing) .mcms-admin-sidebar,
+  body:not(.mcms-export-printing) .mcms-drawer-panel,
+  body:not(.mcms-export-printing) .mcms-drawer-backdrop,
+  body:not(.mcms-export-printing) .liquid-glass-nav,
+  body:not(.mcms-export-printing) .mcms-export-bar,
+  body:not(.mcms-export-printing) .mcms-export-status,
+  body:not(.mcms-export-printing) form[method="get"],
+  body:not(.mcms-export-printing) nav[aria-label="صفحه‌بندی"],
+  body:not(.mcms-export-printing) #mcms-delete-modal,
+  body:not(.mcms-export-printing) .micro-sparkles,
+  body:not(.mcms-export-printing) #pen-ring,
+  body:not(.mcms-export-printing) #pen-nib,
+  body:not(.mcms-export-printing) #dock {
+    display: none !important;
+  }
+
+  body:not(.mcms-export-printing) .liquid-glass-card {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    color: #0f172a !important;
+  }
+
+  body:not(.mcms-export-printing) .mcms-table-wrap {
+    overflow: visible !important;
+  }
+
+  body:not(.mcms-export-printing) .mcms-table {
+    min-width: 0 !important;
+    width: 100% !important;
+    font-size: 8.5pt !important;
+    border-collapse: collapse !important;
+  }
+
+  body:not(.mcms-export-printing) .mcms-table thead {
+    display: table-header-group;
+  }
+
+  body:not(.mcms-export-printing) .mcms-table thead th,
+  body:not(.mcms-export-printing) .mcms-table tbody td {
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    background: #ffffff !important;
+    padding: 5px 7px !important;
+  }
+
+  body:not(.mcms-export-printing) .mcms-table thead th {
+    background: #f1f5f9 !important;
+  }
+
+  body:not(.mcms-export-printing) .mcms-answer-cell-text {
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    overflow: visible !important;
+    max-width: none !important;
+  }
+
+  body:not(.mcms-export-printing) .mcms-table th:last-child,
+  body:not(.mcms-export-printing) .mcms-table td:last-child {
+    display: none !important;
+  }
+
+  .mcms-print-header {
+    border-bottom: 2px solid #3b3b85;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+
+  .mcms-print-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+    margin-bottom: 14px;
+  }
+
+  .mcms-print-table thead {
+    display: table-header-group;
+  }
+
+  .mcms-print-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .mcms-print-table th,
+  .mcms-print-table td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 7px;
+    text-align: right;
+    vertical-align: top;
+    word-break: break-word;
+  }
+
+  .mcms-print-table th {
+    background: #1e293b !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .mcms-print-table tbody tr:nth-child(even) td {
+    background: #f8fafc !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+@media (max-width: 640px) {
+  .mcms-export-bar {
+    align-items: stretch;
+  }
+
+  .mcms-export-controls {
+    width: 100%;
+  }
+
+  .mcms-export-scope {
+    width: 100%;
+  }
+
+  .mcms-export-scope-btn {
+    flex: 1;
+  }
+
+  .mcms-export-btn {
+    flex: 1;
+  }
+
+  .mcms-export-progress {
+    width: 100%;
+  }
+}

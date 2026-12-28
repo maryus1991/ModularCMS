@@ -1,12 +1,60 @@
 {% extends "admin-panel/admin-base.html" %}
-{% load jalali_filters %}
+{% load static jalali_filters %}
 
 {% block admin_title %}جزئیات پاسخ {{ submission_ref }}{% endblock %}
 {% block admin_data_page %}admin-form-answer-detail{% endblock %}
 
+{% block admin_css %}
+<link rel="stylesheet" href="{% static 'css/form-answers-export.css' %}">
+{% endblock %}
+
+{% block admin_js %}
+<script defer src="{% static 'js/vendor/jspdf.umd.min.js' %}"></script>
+<script defer src="{% static 'js/form-answers-export.js' %}"></script>
+{% endblock %}
+
 {% block admin_content %}
 <div class="space-y-6">
     {% include "admin-panel/includes/page-header.html" with title=panel_page_title subtitle=submission_ref secondary_url=back_url secondary_label=back_label %}
+
+    {# Export Toolbar #}
+    <div class="mcms-export-bar mcms-export-bar--standalone"
+         data-mcms-export="answer-detail"
+         data-submission-ref="{{ submission_ref }}"
+         data-form-name="{% if form_obj %}{{ form_obj.name }}{% endif %}"
+         data-form-slug="{% if form_obj %}{{ form_obj.slug }}{% endif %}"
+         data-submitted-at="{% if submitted_at_display %}{{ submitted_at_display }}{% else %}{{ answer.created_at|jalali_fa_dt }}{% endif %}"
+         data-status-label="{% if answer.is_deleted %}حذف‌شده{% elif answer.is_active %}فعال{% else %}غیرفعال{% endif %}"
+         data-has-envelope="{% if has_envelope %}1{% else %}0{% endif %}"
+         data-site-name="{{ site_settings.brand_title|default:site_settings.name }}"
+         data-font-regular-url="{% static 'fonts/Vazirmatn-Regular.woff2' %}"
+         data-font-bold-url="{% static 'fonts/Vazirmatn-Bold.woff2' %}">
+        <div class="mcms-export-meta">
+            <span class="font-bold text-slate-200">خروجی جزئیات پاسخ</span>
+            <span class="text-slate-400 font-mono text-[11.5px]" dir="ltr">{{ submission_ref }}</span>
+        </div>
+        <div class="mcms-export-controls">
+            <button type="button" class="mcms-export-btn mcms-export-btn--csv" data-export-action="csv">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h2"/><path d="M8 17h2"/><path d="M14 13h2"/><path d="M14 17h2"/></svg>
+                <span>خروجی CSV</span>
+            </button>
+            <button type="button" class="mcms-export-btn mcms-export-btn--pdf" data-export-action="pdf">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+                <span>خروجی PDF</span>
+            </button>
+            <button type="button" class="mcms-export-btn mcms-export-btn--print" data-export-action="print">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>چاپ</span>
+            </button>
+        </div>
+        <div class="mcms-export-status w-full" data-export-status role="status" aria-live="polite" hidden>
+            <span class="mcms-export-status-text" data-export-status-text></span>
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="mcms-export-progress" data-export-progress hidden><div class="mcms-export-progress-fill" data-export-progress-fill></div></div>
+                <button type="button" class="mcms-export-cancel" data-export-cancel hidden>لغو</button>
+            </div>
+        </div>
+    </div>
 
     {# Metadata Card #}
     <div class="liquid-glass-card rounded-2xl p-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -49,15 +97,15 @@
         {% if mapped_rows %}
         <div class="divide-y divide-white/10">
             {% for row in mapped_rows %}
-            <div class="py-4 grid gap-3 md:grid-cols-12 items-start">
+            <div class="py-4 grid gap-3 md:grid-cols-12 items-start" data-export-row="mapped" data-export-archived="{% if row.is_archived %}1{% else %}0{% endif %}">
                 <div class="md:col-span-4 space-y-1">
-                    <div class="text-[13.5px] font-bold text-white">{{ row.label }}</div>
+                    <div class="text-[13.5px] font-bold text-white" data-export-field="label">{{ row.label }}</div>
                     <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
-                        <span class="mcms-badge mcms-badge-muted">{{ row.field_type_label }}</span>
+                        <span class="mcms-badge mcms-badge-muted" data-export-field="type">{{ row.field_type_label }}</span>
                         {% if row.is_archived %}<span class="mcms-badge mcms-badge-warning">بایگانی‌شده</span>{% endif %}
                     </div>
                 </div>
-                <div class="md:col-span-8 text-[13.5px] text-slate-100 leading-relaxed">
+                <div class="md:col-span-8 text-[13.5px] text-slate-100 leading-relaxed" data-export-field="value" data-cell-kind="{{ row.value.kind }}">
                     {% if row.value.kind == 'list' %}
                         <div class="flex flex-wrap gap-1.5">
                             {% for item in row.value.items %}
@@ -66,8 +114,8 @@
                         </div>
                     {% elif row.value.kind == 'file' %}
                         <div class="flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5">
-                            <span class="font-semibold text-white">{{ row.value.filename }}</span>
-                            {% if row.value.size_kb %}<span class="text-[11.5px] text-slate-400 tabular-nums">({{ row.value.size_kb|fa_num }} KB)</span>{% endif %}
+                            <span class="font-semibold text-white" data-export-field="filename">{{ row.value.filename }}</span>
+                            {% if row.value.size_kb %}<span class="text-[11.5px] text-slate-400 tabular-nums" data-export-field="filesize">({{ row.value.size_kb|fa_num }} KB)</span>{% endif %}
                             {% if row.value.file_url %}
                             <a href="{{ row.value.file_url }}" target="_blank" rel="noopener noreferrer" class="mcms-btn mcms-btn-ghost mcms-btn-sm">مشاهده / دانلود</a>
                             {% endif %}
@@ -89,13 +137,13 @@
         <h2 class="text-[14.5px] font-extrabold text-[#FDE68A] border-b border-white/10 pb-3">کلیدهای بدون فیلد متناظر (تاریخی / حذف‌شده)</h2>
         <div class="divide-y divide-white/10">
             {% for row in orphan_rows %}
-            <div class="py-3 grid gap-2 md:grid-cols-12">
-                <div class="md:col-span-4 text-[12.5px] text-slate-300 font-mono" dir="ltr">{{ row.label }}</div>
-                <div class="md:col-span-8 text-[13px] text-slate-200 break-words">
+            <div class="py-3 grid gap-2 md:grid-cols-12" data-export-row="orphan" data-export-archived="1">
+                <div class="md:col-span-4 text-[12.5px] text-slate-300 font-mono" dir="ltr" data-export-field="label">{{ row.label }}</div>
+                <div class="md:col-span-8 text-[13px] text-slate-200 break-words" data-export-field="value" data-cell-kind="{{ row.value.kind }}">
                     {% if row.value.kind == 'list' %}
                         {{ row.value.items|join:"، " }}
                     {% elif row.value.kind == 'file' %}
-                        {% if row.value.file_url %}<a href="{{ row.value.file_url }}" target="_blank" rel="noopener noreferrer" class="text-[#67e8f9] underline">{{ row.value.filename }}</a>{% else %}{{ row.value.filename }}{% endif %}
+                        {% if row.value.file_url %}<a href="{{ row.value.file_url }}" target="_blank" rel="noopener noreferrer" class="text-[#67e8f9] underline" data-export-field="filename">{{ row.value.filename }}</a>{% else %}<span data-export-field="filename">{{ row.value.filename }}</span>{% endif %}
                     {% else %}
                         {{ row.value.text }}
                     {% endif %}
@@ -108,16 +156,16 @@
     {% else %}
     <div class="liquid-glass-card rounded-2xl p-6 space-y-3">
         <h2 class="text-[15px] font-extrabold text-white">داده خام قدیمی</h2>
-        <pre class="rounded-xl bg-[#070911]/80 border border-white/10 p-4 text-[12px] text-slate-200 overflow-x-auto" dir="ltr">{{ legacy_raw_payload }}</pre>
+        <pre class="rounded-xl bg-[#070911]/80 border border-white/10 p-4 text-[12px] text-slate-200 overflow-x-auto" dir="ltr" data-export-field="legacy-payload">{{ legacy_raw_payload }}</pre>
     </div>
     {% endif %}
 
     {% if answer.description or answer_file_url %}
     <div class="liquid-glass-card rounded-2xl p-6 space-y-3">
         <h2 class="text-[15px] font-extrabold text-white border-b border-white/10 pb-3">توضیحات و پیوست مستقیم رکورد</h2>
-        {% if answer.description %}<p class="text-[13.5px] text-slate-200 whitespace-pre-wrap">{{ answer.description }}</p>{% endif %}
+        {% if answer.description %}<p class="text-[13.5px] text-slate-200 whitespace-pre-wrap" data-export-field="record-description">{{ answer.description }}</p>{% endif %}
         {% if answer_file_url %}
-        <a href="{{ answer_file_url }}" target="_blank" rel="noopener noreferrer" class="mcms-btn mcms-btn-ghost mcms-btn-sm">مشاهده فایل ضمیمه</a>
+        <a href="{{ answer_file_url }}" target="_blank" rel="noopener noreferrer" class="mcms-btn mcms-btn-ghost mcms-btn-sm" data-export-field="record-file">مشاهده فایل ضمیمه</a>
         {% endif %}
     </div>
     {% endif %}

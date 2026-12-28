@@ -1,8 +1,17 @@
 {% extends "admin-panel/admin-base.html" %}
-{% load jalali_filters %}
+{% load static jalali_filters %}
 
 {% block admin_title %}پاسخ‌های فرم {{ form_obj.name }}{% endblock %}
 {% block admin_data_page %}admin-form-answers-table{% endblock %}
+
+{% block admin_css %}
+<link rel="stylesheet" href="{% static 'css/form-answers-export.css' %}">
+{% endblock %}
+
+{% block admin_js %}
+<script defer src="{% static 'js/vendor/jspdf.umd.min.js' %}"></script>
+<script defer src="{% static 'js/form-answers-export.js' %}"></script>
+{% endblock %}
 
 {% block admin_content %}
 <div class="space-y-6">
@@ -36,13 +45,61 @@
 
     <div class="liquid-glass-card rounded-2xl p-4 sm:p-5">
         {% if answer_rows %}
+        <div class="mcms-export-bar"
+             data-mcms-export="answers-table"
+             data-form-name="{{ form_obj.name }}"
+             data-form-slug="{{ form_obj.slug }}"
+             data-form-category="{{ form_obj.category.name }}"
+             data-form-department="{% if form_obj.department %}{{ form_obj.department.name }}{% endif %}"
+             data-form-event="{% if form_obj.event %}{{ form_obj.event.name }}{% endif %}"
+             data-site-name="{{ site_settings.brand_title|default:site_settings.name }}"
+             data-num-pages="{{ paginator.num_pages }}"
+             data-current-page="{{ page_obj.number }}"
+             data-show-deleted="{% if show_deleted %}1{% else %}0{% endif %}"
+             data-font-regular-url="{% static 'fonts/Vazirmatn-Regular.woff2' %}"
+             data-font-bold-url="{% static 'fonts/Vazirmatn-Bold.woff2' %}">
+            <div class="mcms-export-meta">
+                <span class="font-bold text-slate-200">خروجی گزارش</span>
+                <span class="text-slate-400 tabular-nums">({{ total_matching_answers|fa_num }} پاسخ{% if show_deleted %} حذف‌شده{% endif %})</span>
+            </div>
+            <div class="mcms-export-controls">
+                {% if is_paginated and page_obj.has_other_pages %}
+                <div class="mcms-export-scope" role="group" aria-label="محدوده خروجی">
+                    <button type="button" class="mcms-export-scope-btn is-active" data-export-scope="page" aria-pressed="true">صفحه فعلی</button>
+                    <button type="button" class="mcms-export-scope-btn" data-export-scope="all" aria-pressed="false">همه صفحات ({{ total_matching_answers|fa_num }})</button>
+                </div>
+                {% endif %}
+                <button type="button" class="mcms-export-btn mcms-export-btn--csv" data-export-action="csv">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h2"/><path d="M8 17h2"/><path d="M14 13h2"/><path d="M14 17h2"/></svg>
+                    <span>خروجی CSV</span>
+                </button>
+                <button type="button" class="mcms-export-btn mcms-export-btn--pdf" data-export-action="pdf">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+                    <span>خروجی PDF</span>
+                </button>
+                <button type="button" class="mcms-export-btn mcms-export-btn--print" data-export-action="print">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                    <span>چاپ</span>
+                </button>
+            </div>
+            <div class="mcms-export-status w-full" data-export-status role="status" aria-live="polite" hidden>
+                <span class="mcms-export-status-text" data-export-status-text></span>
+                <div class="flex items-center gap-2 shrink-0">
+                    <div class="mcms-export-progress" data-export-progress hidden><div class="mcms-export-progress-fill" data-export-progress-fill></div></div>
+                    <button type="button" class="mcms-export-cancel" data-export-cancel hidden>لغو</button>
+                </div>
+            </div>
+        </div>
         <div class="mcms-table-wrap">
             <table class="mcms-table mcms-table-answers">
                 <thead>
                     <tr>
                         <th>کد پیگیری</th>
                         {% for col in columns %}
-                        <th>
+                        <th data-col-key="{{ col.key }}"
+                            data-col-label="{{ col.label }}"
+                            data-col-type="{{ col.field_type_label }}"
+                            data-col-archived="{% if col.is_archived %}1{% else %}0{% endif %}">
                             <div class="space-y-1">
                                 <div class="font-bold text-slate-100 leading-snug">{{ col.label }}</div>
                                 <div class="flex flex-wrap items-center gap-1">
@@ -73,7 +130,7 @@
                             {% endif %}
                         </td>
                         {% for cell in row.cells %}
-                        <td>
+                        <td data-cell-kind="{{ cell.kind }}">
                             {% if cell.kind == 'list' %}
                                 {% if cell.items %}
                                 <div class="flex flex-wrap gap-1 min-w-[120px] max-w-[260px]">
@@ -104,10 +161,10 @@
                             {% endif %}
                         </td>
                         {% endfor %}
-                        <td class="text-slate-300 tabular-nums text-[12px] whitespace-nowrap">
+                        <td class="text-slate-300 tabular-nums text-[12px] whitespace-nowrap" data-export-role="submitted-at">
                             {% if row.submitted_at_display %}{{ row.submitted_at_display }}{% else %}{{ row.obj.created_at|jalali_fa_dt }}{% endif %}
                         </td>
-                        <td class="whitespace-nowrap">
+                        <td class="whitespace-nowrap" data-export-role="status">
                             {% if row.obj.is_deleted %}
                                 {% include "admin-panel/includes/status-badge.html" with variant="danger" label="حذف‌شده" %}
                             {% else %}

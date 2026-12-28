@@ -1,8 +1,17 @@
 {% extends "admin-panel/admin-base.html" %}
-{% load jalali_filters %}
+{% load static jalali_filters %}
 
 {% block admin_title %}پاسخ‌های فرم‌ها{% endblock %}
 {% block admin_data_page %}admin-form-answers{% endblock %}
+
+{% block admin_css %}
+<link rel="stylesheet" href="{% static 'css/form-answers-export.css' %}">
+{% endblock %}
+
+{% block admin_js %}
+<script defer src="{% static 'js/vendor/jspdf.umd.min.js' %}"></script>
+<script defer src="{% static 'js/form-answers-export.js' %}"></script>
+{% endblock %}
 
 {% block admin_content %}
 <div class="space-y-6">
@@ -12,6 +21,45 @@
 
     <div class="liquid-glass-card rounded-2xl p-4 sm:p-5">
         {% if forms_list %}
+        <div class="mcms-export-bar"
+             data-mcms-export="forms-list"
+             data-site-name="{{ site_settings.brand_title|default:site_settings.name }}"
+             data-num-pages="{{ paginator.num_pages }}"
+             data-current-page="{{ page_obj.number }}"
+             data-font-regular-url="{% static 'fonts/Vazirmatn-Regular.woff2' %}"
+             data-font-bold-url="{% static 'fonts/Vazirmatn-Bold.woff2' %}">
+            <div class="mcms-export-meta">
+                <span class="font-bold text-slate-200">خروجی خلاصه فرم‌ها</span>
+                <span class="text-slate-400 tabular-nums">({{ paginator.count|fa_num }} فرم)</span>
+            </div>
+            <div class="mcms-export-controls">
+                {% if is_paginated and page_obj.has_other_pages %}
+                <div class="mcms-export-scope" role="group" aria-label="محدوده خروجی">
+                    <button type="button" class="mcms-export-scope-btn is-active" data-export-scope="page" aria-pressed="true">صفحه فعلی</button>
+                    <button type="button" class="mcms-export-scope-btn" data-export-scope="all" aria-pressed="false">همه صفحات ({{ paginator.count|fa_num }})</button>
+                </div>
+                {% endif %}
+                <button type="button" class="mcms-export-btn mcms-export-btn--csv" data-export-action="csv">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h2"/><path d="M8 17h2"/><path d="M14 13h2"/><path d="M14 17h2"/></svg>
+                    <span>خروجی CSV</span>
+                </button>
+                <button type="button" class="mcms-export-btn mcms-export-btn--pdf" data-export-action="pdf">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+                    <span>خروجی PDF</span>
+                </button>
+                <button type="button" class="mcms-export-btn mcms-export-btn--print" data-export-action="print">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                    <span>چاپ</span>
+                </button>
+            </div>
+            <div class="mcms-export-status w-full" data-export-status role="status" aria-live="polite" hidden>
+                <span class="mcms-export-status-text" data-export-status-text></span>
+                <div class="flex items-center gap-2 shrink-0">
+                    <div class="mcms-export-progress" data-export-progress hidden><div class="mcms-export-progress-fill" data-export-progress-fill></div></div>
+                    <button type="button" class="mcms-export-cancel" data-export-cancel hidden>لغو</button>
+                </div>
+            </div>
+        </div>
         <div class="mcms-table-wrap">
             <table class="mcms-table">
                 <thead>
@@ -38,8 +86,8 @@
                         <td>
                             <div class="space-y-1">
                                 <span class="mcms-badge mcms-badge-info">{{ f.category.name }}</span>
-                                {% if f.department %}<div class="text-[11px] text-slate-400">{{ f.department.name }}</div>{% endif %}
-                                {% if f.event %}<div class="text-[11px] text-[#67e8f9]">رویداد: {{ f.event.name }}</div>{% endif %}
+                                {% if f.department %}<div class="text-[11px] text-slate-400" data-export-role="department">{{ f.department.name }}</div>{% endif %}
+                                {% if f.event %}<div class="text-[11px] text-[#67e8f9]" data-export-role="event">رویداد: {{ f.event.name }}</div>{% endif %}
                             </div>
                         </td>
                         <td>
